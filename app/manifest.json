@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "頁面整理原型",
+  "version": "0.1.0",
+  "description": "框選頁面區域、檢視內容樹狀圖，並隱藏或拉伸區塊。",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "開啟／關閉頁面整理工具（Alt+Shift+D）" },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+D" }
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["lib.js", "apply.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
