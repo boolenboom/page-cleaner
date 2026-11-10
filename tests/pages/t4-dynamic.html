@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動態頁面｜測試</title>
+<!--
+  T4 動態頁面：涵蓋 AC-22、AC-23 與 FR-04 的重新分析。
+  - 定時插入 300×250 廣告（預設每 3 秒一個，?adEvery=0 關閉）
+  - 捲到底部時載入更多文章（模擬無限捲動）
+  - 「下一篇」以 history.pushState 換頁，整個主欄內容替換（模擬 SPA）
+  測試可直接呼叫 window.__t4.insertAd()、loadMore()、navigate(n)，不必等計時器。
+-->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; }
+  header { height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid #E6E7EA; }
+  .layout { display: flex; gap: 30px; width: 950px; margin: 24px auto; }
+  #app { flex: 0 0 620px; width: 620px; }
+  .sidebar { flex: 0 0 300px; width: 300px; }
+  #app p { font-size: 17px; line-height: 1.8; }
+  .feed-item { border-top: 1px solid #E6E7EA; padding: 12px 0; }
+  .dyn-box { width: 300px; height: 250px; background: #F0F0F0; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; color: #888; }
+</style>
+</head>
+<body>
+<header data-t="header"><strong>動態新聞</strong><a href="#n" data-nav>下一篇</a></header>
+<div class="layout">
+  <main id="app" data-t="main-col"></main>
+  <aside class="sidebar" data-t="sidebar"><h2>即時</h2><div class="slots" data-t="slots"></div></aside>
+</div>
+<div class="feed" data-t="feed" style="width:950px;margin:0 auto"></div>
+<script>
+  (() => {
+    const app = document.getElementById('app');
+    const slots = document.querySelector('.slots');
+    const feed = document.querySelector('.feed');
+    let page = 1, feedCount = 0, adCount = 0;
+
+    function render(n) {
+      app.innerHTML = `
+        <article data-t="article">
+          <h1>第 ${n} 篇：動態載入的文章標題</h1>
+          <p>這是第 ${n} 篇文章的第一段。頁面以前端程式渲染，換頁時不重新載入整個網頁，只替換主欄內容並更新網址，用來測試換頁後是否自動重新分析與重新套用規則。</p>
+          <p>第二段補充更多內容，讓正文判定有足夠的文字可以判斷。動態頁面常見的問題是規則套用後，框架重新渲染又把被隱藏的區塊放回來，因此需要監聽頁面變動並重新套用。</p>
+          <p>第三段描述廣告插入：側欄每隔幾秒會出現新的 300×250 廣告，已存「隱藏所有廣告」規則時，新廣告應在一秒內被隱藏。</p>
+        </article>`;
+      document.title = `第 ${n} 篇｜動態頁面`;
+    }
+
+    function insertAd() {
+      adCount++;
+      const d = document.createElement('div');
+      d.className = 'dyn-box';
+      d.dataset.t = 'dyn-ad';
+      d.textContent = `300 × 250 #${adCount}`;
+      slots.appendChild(d);
+      return d;
+    }
+
+    function loadMore(count = 5) {
+      for (let i = 0; i < count; i++) {
+        feedCount++;
+        const d = document.createElement('div');
+        d.className = 'feed-item';
+        d.innerHTML = `<a href="#f${feedCount}">延伸文章 ${feedCount}</a>`;
+        feed.appendChild(d);
+      }
+    }
+
+    function navigate(n = page + 1) {
+      page = n;
+      history.pushState({ page }, '', `?page=${page}`);
+      render(page);
+    }
+
+    document.querySelector('[data-nav]').addEventListener('click', (e) => { e.preventDefault(); navigate(); });
+    window.addEventListener('popstate', (e) => { page = (e.state && e.state.page) || 1; render(page); });
+    window.addEventListener('scroll', () => {
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 50) loadMore();
+    });
+
+    const params = new URLSearchParams(location.search);
+    page = Number(params.get('page')) || 1;
+    render(page);
+    insertAd();
+    loadMore();
+    const every = params.has('adEvery') ? Number(params.get('adEvery')) : 3000;
+    if (every > 0) setInterval(insertAd, every);
+
+    window.__t4 = { insertAd, loadMore, navigate };
+  })();
+</script>
+</body>
+</html>

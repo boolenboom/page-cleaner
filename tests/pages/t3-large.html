@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大型頁面｜測試</title>
+<!--
+  T3 大型頁面：以程式產生 2500 個區塊（每個區塊為一張含標題、摘要、連結的卡片），
+  另有頁首、正文與側欄。涵蓋 UI-04（分析中）、NFR-01（分析效能）。
+  區塊數可用網址參數調整，例如 ?n=500。
+-->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; }
+  header { height: 56px; display: flex; align-items: center; padding: 0 24px; border-bottom: 1px solid #E6E7EA; gap: 16px; }
+  .wrap { display: flex; gap: 24px; width: 1100px; margin: 24px auto; }
+  .content { flex: 1; min-width: 0; }
+  .rail { flex: 0 0 280px; }
+  .intro p { line-height: 1.8; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .card { border: 1px solid #E6E7EA; padding: 8px; font-size: 13px; }
+  .card h3 { font-size: 14px; margin: 0 0 4px; }
+  .card p { margin: 0 0 4px; color: #5E6470; }
+</style>
+</head>
+<body>
+<header data-t="header"><strong>大型目錄站</strong><a href="#1">分類</a><a href="#2">排行</a><a href="#3">搜尋</a></header>
+<div class="wrap">
+  <main class="content" data-t="content">
+    <section class="intro" data-t="article">
+      <h1>本週精選目錄</h1>
+      <p>這個頁面用來測試大量區塊下的分析效能。頁面上方是一段正文介紹，下方是以程式產生的大量卡片，每張卡片都有標題、摘要與連結，模擬大型目錄或電商分類頁的結構。</p>
+      <p>分析模組應在節點數量很多時仍能在時間限制內完成，並在超過 300 毫秒時顯示「分析中」，完成後自動替換為結果。若節點數超過上限，應截斷並提示，而不是讓頁面失去回應。</p>
+    </section>
+    <div class="cards" data-t="cards"></div>
+  </main>
+  <aside class="rail" data-t="sidebar">
+    <h2>排行榜</h2>
+    <ol><li><a href="#a">第一名</a></li><li><a href="#b">第二名</a></li><li><a href="#c">第三名</a></li></ol>
+  </aside>
+</div>
+<script>
+  (() => {
+    const n = Number(new URLSearchParams(location.search).get('n')) || 2500;
+    const cards = document.querySelector('.cards');
+    const frag = document.createDocumentFragment();
+    for (let i = 1; i <= n; i++) {
+      const d = document.createElement('div');
+      d.className = 'card';
+      d.innerHTML = `<h3>項目 ${i}</h3><p>這是第 ${i} 個項目的摘要文字。</p><a href="#item-${i}">查看</a>`;
+      frag.appendChild(d);
+    }
+    cards.appendChild(frag);
+    document.body.dataset.blocks = String(n);
+  })();
+</script>
+</body>
+</html>

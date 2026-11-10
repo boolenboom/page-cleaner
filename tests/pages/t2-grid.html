@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城市步道設計指南｜範例部落格</title>
+<!--
+  T2 grid 版面：三欄 grid（左側欄 240px、中欄正文 640px、右側欄 240px、欄距 24px）。
+  涵蓋 AC-08（偵測 3 個並排欄位，中欄含正文）、AC-17（拉伸行寬）。
+-->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; color: #1B1D21; }
+  .top { height: 56px; display: flex; align-items: center; justify-content: center; gap: 20px; border-bottom: 1px solid #E6E7EA; }
+  .top a { color: #1B1D21; text-decoration: none; }
+  .page { display: grid; grid-template-columns: 240px 640px 240px; gap: 24px; justify-content: center; margin: 24px 0; }
+  .toc, .extras { font-size: 14px; }
+  .toc ul, .extras ul { padding-left: 18px; line-height: 2; }
+  .post h1 { font-size: 30px; margin: 0 0 16px; }
+  .post p { font-size: 17px; line-height: 1.8; margin: 0 0 18px; }
+  .post figure { margin: 0 0 18px; }
+  .post figure div { height: 240px; background: #DDE7F0; }
+  .post table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+  .post td, .post th { border: 1px solid #DDD; padding: 6px; }
+  .tile { width: 160px; height: 600px; background: #F0F0F0; margin-top: 16px; }
+  footer { border-top: 1px solid #E6E7EA; padding: 20px; text-align: center; color: #5E6470; }
+</style>
+</head>
+<body>
+<nav class="top" data-t="nav">
+  <strong>範例部落格</strong><a href="#a">文章</a><a href="#b">分類</a><a href="#c">關於</a>
+</nav>
+<div class="page" data-t="grid">
+  <div class="toc" data-t="left">
+    <h3>本文目錄</h3>
+    <ul>
+      <li><a href="#s1">為什麼需要步道</a></li>
+      <li><a href="#s2">設計原則</a></li>
+      <li><a href="#s3">維護與管理</a></li>
+      <li><a href="#s4">案例比較</a></li>
+    </ul>
+  </div>
+  <article class="post" data-t="article">
+    <h1>城市步道設計指南</h1>
+    <p id="s1">步道是城市裡最容易被忽略的公共空間。好的步道讓人願意走路，也讓沿線的小店有機會被看見；不好的步道則讓行人只想快點離開，甚至寧願開車繞路，造成更多交通問題。</p>
+    <p id="s2">設計步道時，首先要考慮的是連續性。一條步道如果每隔幾十公尺就被車道出入口切斷，行人就得不斷停下來確認來車，走起來既累又危險。其次是遮蔭，台灣夏季炎熱，沒有行道樹或騎樓的路段很少有人願意步行。</p>
+    <figure><div></div><figcaption>圖一：行道樹提供的遮蔭範圍示意</figcaption></figure>
+    <p>鋪面材質同樣重要。透水鋪面能減少積水，但需要定期清潔以免孔隙堵塞；石材鋪面耐用美觀，雨天卻容易濕滑。各縣市可依氣候與預算選擇合適的材質，並在坡道與轉角加強止滑設計。</p>
+    <table>
+      <tr><th>材質</th><th>優點</th><th>缺點</th></tr>
+      <tr><td>透水磚</td><td>減少積水</td><td>需定期清潔</td></tr>
+      <tr><td>石材</td><td>耐用美觀</td><td>雨天濕滑</td></tr>
+      <tr><td>瀝青</td><td>施工快速</td><td>夏季吸熱</td></tr>
+    </table>
+    <p id="s3">完工之後的維護往往比興建更困難。樹根隆起、鋪面破損、違規停車占用，都需要持續巡查與處理。部分城市已開始以市民通報系統搭配定期巡查，縮短修復時間，並公開處理進度供民眾查詢。</p>
+    <pre><code>步道寬度 = 行人通行寬度 + 設施帶寬度 + 緩衝帶寬度</code></pre>
+    <p id="s4">比較國內外案例可以發現，成功的步道計畫多半由小範圍試辦開始，再依使用者回饋調整，而不是一次全面改造。這樣的做法成本較低，也更容易取得沿線居民與店家的支持。</p>
+  </article>
+  <div class="extras" data-t="right">
+    <h3>延伸閱讀</h3>
+    <ul>
+      <li><a href="#x1">自行車道規劃入門</a></li>
+      <li><a href="#x2">騎樓整平計畫回顧</a></li>
+      <li><a href="#x3">無障礙設施檢查表</a></li>
+    </ul>
+    <div class="tile" data-t="right-ad">160 × 600</div>
+  </div>
+</div>
+<footer data-t="footer">© 範例部落格</footer>
+</body>
+</html>

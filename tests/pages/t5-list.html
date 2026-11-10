@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搜尋結果：珊瑚｜範例搜尋</title>
+<!--
+  T5 列表頁：搜尋結果式列表，沒有文章結構（每筆結果只有標題連結與一行摘要）。
+  涵蓋 AC-12（「正文」組為空並顯示「未找到明確正文」）。
+-->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; }
+  header { height: 64px; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid #E6E7EA; }
+  header input { width: 480px; height: 32px; }
+  .results { width: 680px; margin: 16px 0 16px 180px; }
+  .result { margin-bottom: 20px; }
+  .result a { font-size: 18px; }
+  .result .url { color: #0E5F59; font-size: 13px; }
+  .result .snippet { color: #5E6470; font-size: 14px; margin: 2px 0 0; }
+  .pager { display: flex; gap: 8px; margin: 24px 0 24px 180px; }
+</style>
+</head>
+<body>
+<header data-t="header">
+  <strong>範例搜尋</strong>
+  <form role="search"><input type="search" name="q" value="珊瑚"> <button type="submit">搜尋</button></form>
+</header>
+<main class="results" data-t="results">
+  <div class="stats">約 1,230 項結果</div>
+</main>
+<nav class="pager" data-t="pager"><a href="#1">1</a><a href="#2">2</a><a href="#3">3</a><a href="#next">下一頁</a></nav>
+<script>
+  (() => {
+    const topics = ['珊瑚白化', '珊瑚礁生態', '人工魚礁', '海洋保育區', '潛水攝影', '珊瑚復育', '海水溫度', '漁業資源', '海洋污染', '海岸地形'];
+    const main = document.querySelector('.results');
+    topics.forEach((t, i) => {
+      const d = document.createElement('div');
+      d.className = 'result';
+      d.innerHTML = `<div class="url">example.org › ${i + 1}</div><a href="#r${i + 1}">${t}－相關資料整理</a><p class="snippet">${t}的相關介紹與資料。</p>`;
+      main.appendChild(d);
+    });
+  })();
+</script>
+</body>
+</html>

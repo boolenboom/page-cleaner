@@ -1,0 +1,18 @@
+{
+  "name": "page-cleaner",
+  "version": "0.1.0",
+  "private": true,
+  "description": "頁面整理工具（Chrome 擴充功能）的測試環境；擴充功能本體在 app/，無建置步驟",
+  "scripts": {
+    "test": "playwright test",
+    "test:inject": "playwright test --project=inject",
+    "test:extension": "playwright test --project=extension",
+    "test:headed": "playwright test --headed",
+    "serve": "node tests/server.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

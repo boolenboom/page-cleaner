@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>規則管理測試：新聞頁</title>
+<!--
+  T7 規則管理（新聞頁）：測試伺服器把 /news/ 開頭的網址都對應到這個檔案，
+  與 /about（about.html）同網域，用來測試規則限定路徑（AC-34）。
+  網址加上 ?redesign=1 會改變頁面結構，模擬網站改版：
+  熱門新聞區塊換了位置與外層結構，原本以選擇器記錄的「依區塊」規則會找不到目標（AC-26）。
+  涵蓋 AC-24～26、34。
+-->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; }
+  header { height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid #E6E7EA; }
+  .layout { display: flex; gap: 30px; width: 950px; margin: 24px auto; }
+  .main-col { flex: 0 0 620px; width: 620px; }
+  .sidebar { flex: 0 0 300px; width: 300px; }
+  .main-col p { font-size: 17px; line-height: 1.8; }
+  .popular { border: 1px solid #E6E7EA; padding: 0 16px 12px; }
+  .side-box { width: 300px; height: 250px; background: #F0F0F0; margin-top: 16px; }
+  footer { border-top: 1px solid #E6E7EA; padding: 20px; text-align: center; color: #5E6470; }
+</style>
+</head>
+<body>
+<header data-t="header"><strong>規則新聞</strong><a href="/news/">新聞</a><a href="/about">關於我們</a></header>
+<div class="layout">
+  <main class="main-col" data-t="main-col">
+    <article data-t="article">
+      <h1>市區公車路線調整說明</h1>
+      <p>市政府宣布下個月起調整十條公車路線，主要是配合捷運新線通車，減少與捷運重疊的路段，並把班次移到捷運尚未服務的區域。調整後部分站牌會遷移，市府將在站牌張貼說明。</p>
+      <p>交通局表示，路線調整前已經過三個月的搭乘資料分析與兩場公聽會，蒐集通勤族與沿線居民的意見。對調整仍有疑問的民眾，可以撥打市民專線或到交通局網站查詢新的路線圖。</p>
+      <p>調整初期將保留部分舊路線的接駁班次，讓民眾有時間適應。交通局也會持續觀察搭乘人數，必要時再微調班距，並在一個月後公布調整成效的檢討報告。</p>
+    </article>
+  </main>
+  <aside class="sidebar" data-t="sidebar">
+    <section class="popular" id="popular" data-t="popular">
+      <h2>熱門新聞</h2>
+      <ol><li><a href="/news/1">捷運新線通車時程</a></li><li><a href="/news/2">停車費率調整</a></li><li><a href="/news/3">自行車道擴建</a></li></ol>
+    </section>
+    <div class="side-box" data-t="side-ad">300 × 250</div>
+  </aside>
+</div>
+<footer data-t="footer">© 規則新聞</footer>
+<script>
+  // 模擬改版：熱門新聞移出側欄、拿掉 id、外面多包一層
+  if (new URLSearchParams(location.search).has('redesign')) {
+    const pop = document.getElementById('popular');
+    pop.removeAttribute('id');
+    pop.className = 'trending';
+    const wrap = document.createElement('div');
+    wrap.className = 'trending-wrap';
+    wrap.appendChild(pop);
+    document.querySelector('.main-col').appendChild(wrap);
+    document.body.dataset.redesign = '1';
+  }
+</script>
+</body>
+</html>

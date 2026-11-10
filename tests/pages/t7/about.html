@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>規則管理測試：關於我們</title>
+<!--
+  T7 規則管理（關於頁）：由測試伺服器以 /about 提供，與 /news/ 同網域。
+  版面與新聞頁相同（也有右側欄），用來確認限定 /news/ 的規則不會套用到這裡（AC-34）。
+-->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; }
+  header { height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid #E6E7EA; }
+  .layout { display: flex; gap: 30px; width: 950px; margin: 24px auto; }
+  .main-col { flex: 0 0 620px; width: 620px; }
+  .sidebar { flex: 0 0 300px; width: 300px; }
+  .main-col p { font-size: 17px; line-height: 1.8; }
+  footer { border-top: 1px solid #E6E7EA; padding: 20px; text-align: center; color: #5E6470; }
+</style>
+</head>
+<body>
+<header data-t="header"><strong>規則新聞</strong><a href="/news/">新聞</a><a href="/about">關於我們</a></header>
+<div class="layout">
+  <main class="main-col" data-t="main-col">
+    <article data-t="article">
+      <h1>關於規則新聞</h1>
+      <p>規則新聞是一個虛構的新聞網站，只用來測試頁面整理工具的網站規則功能。這一頁與新聞頁位在同一個網域，但路徑不同，用來確認限定路徑的規則只套用在指定的頁面。</p>
+      <p>本頁的右側欄放的是聯絡資訊，使用者通常會想保留。如果「隱藏右側欄」的規則被限定在新聞路徑，這一頁的右側欄應該維持顯示。</p>
+    </article>
+  </main>
+  <aside class="sidebar" data-t="sidebar">
+    <h2>聯絡我們</h2>
+    <p>電話：(02) 0000-0000</p>
+    <p>地址：範例市範例路 1 號</p>
+  </aside>
+</div>
+<footer data-t="footer">© 規則新聞</footer>
+</body>
+</html>

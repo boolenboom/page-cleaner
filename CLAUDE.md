@@ -20,6 +20,7 @@ Chrome 擴充功能（Manifest V3）：分析網頁，把區塊分成正文、�
 | `app/apply.js` | 頁面載入時套用網站規則，並以 MutationObserver 重新套用 |
 | `app/content.js` | 面板介面（Shadow DOM）、框選、分析、操作；v0.1 為 DOM 樹狀圖，將改寫 |
 | `app/Readability.js` | Mozilla Readability 0.6.0，第三方程式碼，**不要修改** |
+| `tests/` | T1–T7 測試頁（`pages/`）與 Playwright 測試，見下方「測試」 |
 | `docs/` | 規格、ADR、設計稿、實作計畫、研究筆記（Obsidian vault，使用 `[[wikilink]]`） |
 | `plan/` | 早期腦力激盪（Obsidian canvas） |
 | `resuorces/` | 參考論文 PDF |
@@ -44,4 +45,13 @@ Chrome 擴充功能（Manifest V3）：分析網頁，把區塊分成正文、�
 ## 測試
 
 - 手動：`chrome://extensions` → 開發人員模式 → 載入未封裝項目 → 選 `app/`。修改後在擴充功能頁按重新整理，再重新整理網頁。
-- 自動：尚未建立。實作計畫的階段 0 會建立 `tests/pages/`（T1–T7 測試頁）與 Playwright 測試；建立後把執行指令補在這裡。
+- 自動（Playwright）：第一次先 `npm install`、`npx playwright install chromium`。
+  - `npm test`：全部測試（約 15 秒）。
+  - `npm run test:inject`：只跑 inject 模式（一般分頁直接注入 `app/` 腳本，測分析與頁面操作）。
+  - `npm run test:extension`：只跑 extension 模式（以擴充功能載入 `app/`，測 manifest、自動套用、儲存區、網路請求）。
+  - `npm run test:headed`：開出瀏覽器視窗看測試過程；單一檔案可用 `npx playwright test tests/inject/v01-t1.spec.js`。
+  - `npm run serve`：只啟動測試頁伺服器，瀏覽器開 <http://localhost:4173/> 手動看 T1–T7（`/news/`、`/about` 為 T7）。
+- 測試檔案：`tests/pages/` 為 T1–T7 測試頁；`tests/server.js` 提供測試頁與 T6 用的 React（不連外網）；`tests/fixtures.js` 為兩種模式的 fixture 與共用工具；`tests/inject/`、`tests/extension/` 為測試。新功能的驗收測試以 AC 編號命名測試標題。
+- `tests/inject/v01-t1.spec.js` 鎖定 v0.1 行為（樹狀圖、只作用在選取元素），階段 2、3 改寫後由新的 AC 測試取代並刪除，不要為了讓它通過而保留舊行為。
+- extension 模式預設用 Playwright 內建 Chromium；這台機器上它無法啟動（Windows side-by-side 錯誤），fixture 會自動改用 Edge 並印出提示，可用環境變數 `PW_EXT_CHANNEL` 指定。品牌版 Chrome 不接受 `--load-extension`，不能用。
+- 無法自動化、需手動測的：實際按 `Alt+Shift+D` 與點工具列圖示（AC-01、AC-02）。

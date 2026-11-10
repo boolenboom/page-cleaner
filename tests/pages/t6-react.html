@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React 頁面｜測試</title>
+<!--
+  T6 React 頁面：以 React 18 渲染（不用 JSX，以 React.createElement 撰寫），含表單與狀態更新。
+  涵蓋 AC-27：隱藏、拉伸後，主控台無新錯誤，連結、按鈕、表單皆正常。
+  React 由測試伺服器從 node_modules 提供（/vendor/），不連外部網路。
+  頁面互動結果寫在 data-* 屬性與畫面文字上，方便測試檢查：
+  - 計數按鈕：#count 顯示次數
+  - 留言表單：送出後新增到留言列表，#form-status 顯示「已送出 N 則」
+  - 側欄每秒更新時間（持續重新渲染）
+-->
+<script src="/vendor/react.production.min.js"></script>
+<script src="/vendor/react-dom.production.min.js"></script>
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; }
+  header { height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid #E6E7EA; }
+  .layout { display: flex; gap: 30px; width: 950px; margin: 24px auto; }
+  .main { flex: 0 0 620px; width: 620px; }
+  .side { flex: 0 0 300px; width: 300px; }
+  .main p { font-size: 17px; line-height: 1.8; }
+  form { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  textarea { height: 60px; }
+  .side-box { width: 300px; height: 250px; background: #F0F0F0; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  (() => {
+    const h = React.createElement;
+    const { useState, useEffect } = React;
+
+    function Clock() {
+      const [now, setNow] = useState(() => new Date());
+      useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
+      return h('p', { 'data-t': 'clock' }, '現在時間 ' + now.toLocaleTimeString('zh-TW'));
+    }
+
+    function App() {
+      const [count, setCount] = useState(0);
+      const [text, setText] = useState('');
+      const [comments, setComments] = useState([]);
+      const [nav, setNav] = useState('home');
+      const onSubmit = (e) => {
+        e.preventDefault();
+        if (!text.trim()) return;
+        setComments((c) => [...c, text.trim()]);
+        setText('');
+      };
+      return h(React.Fragment, null,
+        h('header', { 'data-t': 'header' },
+          h('strong', null, 'React 新聞'),
+          ['home', 'tech', 'life'].map((k) => h('a', {
+            key: k, href: '#' + k, 'data-t': 'nav-' + k,
+            onClick: (e) => { e.preventDefault(); setNav(k); },
+          }, { home: '首頁', tech: '科技', life: '生活' }[k])),
+          h('span', { 'data-t': 'nav-current' }, '目前：' + nav)),
+        h('div', { className: 'layout', 'data-t': 'layout' },
+          h('main', { className: 'main', 'data-t': 'main-col' },
+            h('article', { 'data-t': 'article' },
+              h('h1', null, '前端框架渲染的文章頁面'),
+              h('p', null, '這個頁面由 React 渲染，用來確認隱藏與拉伸區塊之後，框架的狀態更新仍然正常。工具以屬性加樣式表隱藏區塊而不移除節點，所以 React 在重新渲染時不會找不到原本的元素。'),
+              h('p', null, '下方的按鈕與表單會改變元件狀態並觸發重新渲染；側欄的時鐘每秒更新一次，模擬持續變動的區塊。測試會在操作前後比對主控台錯誤，並確認互動結果正確。'),
+              h('p', null, '如果工具直接移除了 React 管理的節點，常見的結果是主控台出現無法移除子節點的錯誤，或是元件重新渲染後被移除的區塊又出現在頁面上。')),
+            h('button', { type: 'button', 'data-t': 'counter', onClick: () => setCount((c) => c + 1) }, '按讚'),
+            h('span', { id: 'count', 'data-t': 'count' }, String(count)),
+            h('form', { onSubmit, 'data-t': 'form' },
+              h('label', { htmlFor: 'msg' }, '留言'),
+              h('textarea', { id: 'msg', value: text, onChange: (e) => setText(e.target.value) }),
+              h('button', { type: 'submit' }, '送出')),
+            h('div', { id: 'form-status', 'data-t': 'form-status' }, '已送出 ' + comments.length + ' 則'),
+            h('ul', { 'data-t': 'comments' }, comments.map((c, i) => h('li', { key: i }, c)))),
+          h('aside', { className: 'side', 'data-t': 'sidebar' },
+            h('h2', null, '即時資訊'),
+            h(Clock),
+            h('div', { className: 'side-box', 'data-t': 'side-ad' }, '300 × 250'))));
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+  })();
+</script>
+</body>
+</html>
