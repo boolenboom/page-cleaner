@@ -4,7 +4,13 @@ const base = require('@playwright/test');
 const { chromium, expect } = base;
 
 const APP = path.join(__dirname, '..', 'app');
-const PANEL_FILES = ['lib.js', 'Readability.js', 'content.js']; // 與 background.js 注入的檔案相同
+// 開面板時注入的檔案：直接讀 background.js，避免兩邊不一致
+const PANEL_FILES = (() => {
+  const src = require('fs').readFileSync(path.join(APP, 'background.js'), 'utf8');
+  const m = src.match(/files:\s*\[([^\]]+)\]/);
+  if (!m) throw new Error('background.js 找不到 files 清單');
+  return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+})();
 
 // ---------- inject 模式 ----------
 // 在一般分頁裡直接注入 app/ 的腳本（main world）。

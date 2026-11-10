@@ -15,9 +15,10 @@ Chrome 擴充功能（Manifest V3）：分析網頁，把區塊分成正文、�
 | --- | --- |
 | `app/` | 擴充功能本體（直接以「載入未封裝項目」載入此資料夾，無建置步驟） |
 | `app/manifest.json` | MV3 設定；`lib.js`、`apply.js` 以 content script 在每頁自動執行 |
-| `app/background.js` | 按工具列圖示或 `Alt+Shift+D` 時注入 `lib.js`、`Readability.js`、`content.js` |
+| `app/background.js` | 按工具列圖示或 `Alt+Shift+D` 時注入 `lib.js`、`Readability.js`、`analyze.js`、`content.js`（測試的 fixture 直接讀這份清單） |
 | `app/lib.js` | 隱藏、拉伸、只保留、選擇器、規則套用（`window.DC`），與 `apply.js` 共用 |
 | `app/apply.js` | 頁面載入時套用網站規則，並以 MutationObserver 重新套用 |
+| `app/analyze.js` | 分析核心（`window.DCAnalyze`）：版面欄位、區塊切分與命名、分類；與介面無關，輸出格式見實作計畫階段 1 |
 | `app/content.js` | 面板介面（Shadow DOM）、框選、分析、操作；v0.1 為 DOM 樹狀圖，將改寫 |
 | `app/Readability.js` | Mozilla Readability 0.6.0，第三方程式碼，**不要修改** |
 | `tests/` | T1–T7 測試頁（`pages/`）與 Playwright 測試，見下方「測試」 |

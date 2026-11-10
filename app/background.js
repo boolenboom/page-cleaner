@@ -5,7 +5,7 @@ chrome.action.onClicked.addListener(async (tab) => {
   try {
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      files: ['lib.js', 'Readability.js', 'content.js'],
+      files: ['lib.js', 'Readability.js', 'analyze.js', 'content.js'],
     });
   } catch (err) {
     // chrome:// 頁面、Chrome 線上應用程式商店等頁面不允許注入

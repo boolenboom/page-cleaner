@@ -98,38 +98,13 @@
     return b;
   }
 
-  // ============ 用 Readability 找出正文元素 ============
+  // ============ 共用工具 ============
   const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
   function lca(a, b) {
     const set = new Set();
     for (let x = a; x; x = x.parentElement) set.add(x);
     for (let y = b; y; y = y.parentElement) if (set.has(y)) return y;
     return null;
-  }
-  function findMain() {
-    if (typeof Readability !== 'function') return null;
-    let article;
-    try { article = new Readability(document.cloneNode(true)).parse(); } catch { return null; }
-    if (!article || !article.content) return null;
-    // 用 DOMParser 解析，內容不會被執行或載入
-    const pdoc = new DOMParser().parseFromString(article.content, 'text/html');
-    const paras = [...pdoc.querySelectorAll('p, li, pre, blockquote, h2, h3')]
-      .map((p) => norm(p.textContent)).filter((t) => t.length >= 30);
-    if (!paras.length) return null;
-    const probe = (snippet) => {
-      let best = null;
-      for (const el of document.body.querySelectorAll('p, li, pre, blockquote, h2, h3, td, div')) {
-        if (el.closest('#dc-host')) continue;
-        const t = norm(el.textContent);
-        if (t.length < 2000 && t.includes(snippet) && (!best || t.length < norm(best.textContent).length)) best = el;
-      }
-      return best;
-    };
-    const first = probe(paras[0].slice(0, 40));
-    const last = probe(paras[paras.length - 1].slice(0, 40));
-    if (!first) return null;
-    if (!last || first === last) return first.parentElement;
-    return lca(first, last);
   }
 
   // ============ 介面 ============
@@ -224,7 +199,8 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;}
   const hoverBox = $('.hover'), selBox = $('.selb'), mainBox = $('.mainb');
   const statusEl = $('.status'), selTitle = $('.seltitle');
 
-  let treeRoot = null, tree = null, selected = null, hoverEl = null, mainEl = null, mainSearched = false;
+  let treeRoot = null, tree = null, selected = null, hoverEl = null, mainEl = null;
+  let analysis = null; // 最近一次 DCAnalyze.analyze() 的結果（FR-04）
   const expanded = new WeakSet(), seen = new WeakSet();
   const undoStack = [];
   let rowOf = new Map();
@@ -284,10 +260,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;}
   // ---- 樹狀圖 ----
   function setRoot(el) {
     treeRoot = el;
-    if (!mainSearched) {
-      mainSearched = true;
-      mainEl = findMain();
-    }
+    if (!analysis) runAnalysis();
     rebuild();
     if (tree) select(tree);
     status(`已分析 ${nodeCount} 個區塊` + (mainEl ? '，綠色虛線為 Readability 判定的正文' : '，Readability 未找到明確的正文'));
@@ -402,6 +375,41 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;}
   }
   requestAnimationFrame(loop);
 
+  // ---- 自動分析（FR-04） ----
+  // 開啟面板時分析整頁；面板開著時，頁面大幅變動（SPA 換頁、正文或欄位被替換）就重新分析。
+  // 階段 2 的分類列表會讀取 analysis；目前先在狀態列顯示摘要。
+  let analyzedHref = '';
+  function runAnalysis() {
+    try {
+      analysis = window.DCAnalyze.analyze();
+    } catch (err) {
+      analysis = null;
+      status('分析失敗：' + err.message);
+      return;
+    }
+    analyzedHref = location.href;
+    mainEl = analysis.main;
+    const cols = analysis.columns.length, blocks = analysis.blocks.length;
+    status(`已分析：${analysis.layoutName}，${cols} 個欄位、${blocks} 個區塊` + (analysis.mainFound ? '' : '，未找到明確正文'));
+    if (treeRoot) rebuild();
+  }
+
+  function analysisStale() {
+    if (!analysis) return true;
+    if (location.href !== analyzedHref) return true;
+    if (analysis.main && !analysis.main.isConnected) return true;
+    return analysis.columns.some((c) => c.els.some((el) => !el.isConnected));
+  }
+
+  let reanalyzeTimer = null;
+  const pageObserver = new MutationObserver(() => {
+    if (!running) return;
+    clearTimeout(reanalyzeTimer);
+    reanalyzeTimer = setTimeout(() => { if (running && analysisStale()) runAnalysis(); }, 500);
+  });
+  pageObserver.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('popstate', () => { if (running) setTimeout(runAnalysis, 0); });
+
   // ---- 操作 ----
   function act(kind) {
     if (!selected) return;
@@ -455,9 +463,10 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;}
   function toggle() {
     const showing = host.style.display !== 'none';
     if (showing) { host.style.display = 'none'; running = false; endPick(); }
-    else { host.style.display = ''; running = true; requestAnimationFrame(loop); }
+    else { host.style.display = ''; running = true; requestAnimationFrame(loop); runAnalysis(); }
   }
 
-  window.__dcUI = { toggle, _debug: { setRoot, select: (el) => { const n = tree && findNode(tree, el); if (n) select(n); return !!n; }, act, getTree: () => tree, getMain: () => mainEl, undoStack } };
+  window.__dcUI = { toggle, _debug: { setRoot, select: (el) => { const n = tree && findNode(tree, el); if (n) select(n); return !!n; }, act, getTree: () => tree, getMain: () => mainEl, getAnalysis: () => analysis, undoStack } };
   updateButtons();
+  runAnalysis();
 })();
