@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>頁面整理 v2：分析產出</title>
+
+
+<style>
+body{margin:0}
+.chip{font-size:11px;line-height:18px;padding:0 6px;border-radius:4px;flex:none;white-space:nowrap}
+.n{width:20px;height:20px;border-radius:10px;background:#1B1D21;color:#FFFFFF;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.col{width:22px;height:22px;border-radius:4px;background:#FFFFFF;border:1.5px solid #1B1D21;color:#1B1D21;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+th{font-size:12px;font-weight:500;color:#5E6470;text-align:left;padding:8px 10px;border-bottom:1px solid #E3E4E7}
+td{font-size:12px;padding:8px 10px;border-bottom:1px solid #EEEFF1;vertical-align:middle;color:#1B1D21}
+</style>
+<style>*{font-family:"Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif}[style*="JetBrains"],.mono{font-family:ui-monospace,monospace!important}</style></head><body>
+<div style="width: 1120px; height: 780px; box-sizing: border-box; padding: 40px; background: #F6F6F4; font-family: 'Noto Sans TC', system-ui, sans-serif; color: #1B1D21; display: flex; gap: 32px">
+
+<section style="width: 480px; flex: none; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">版面欄位與區塊</h2>
+<div role="img" aria-label="範例新聞頁的版面：頁首、主欄、右側欄、頁尾四個欄位，以及七個區塊的位置" style="position: relative; width: 480px; height: 432px; background: #FFFFFF; border: 1px solid #E3E4E7; border-radius: 6px">
+<div style="position: absolute; left: 0; top: 0; width: 480px; height: 27px; border-radius: 6px 6px 0 0; background: #ECE8FB; display: flex; align-items: center; gap: 6px; padding-left: 36px; box-sizing: border-box; font-size: 11px; color: #4B33A8"><span class="n" style="width: 16px; height: 16px; font-size: 10px">6</span>頁首選單</div>
+<div style="position: absolute; left: 19px; top: 42px; width: 298px; height: 245px; border-radius: 3px; background: #E3F3E9; padding: 8px; box-sizing: border-box; font-size: 11px; color: #155C34; display: flex; gap: 6px"><span class="n" style="width: 16px; height: 16px; font-size: 10px">1</span>文章</div>
+<div style="position: absolute; left: 31px; top: 150px; width: 274px; height: 30px; border-radius: 3px; background: #FCE7E6; display: flex; align-items: center; gap: 6px; padding-left: 8px; box-sizing: border-box; font-size: 11px; color: #9A2A1E"><span class="n" style="width: 16px; height: 16px; font-size: 10px">5</span>文中廣告</div>
+<div style="position: absolute; left: 19px; top: 298px; width: 298px; height: 30px; border-radius: 3px; background: #FBF0D9; display: flex; align-items: center; gap: 6px; padding-left: 8px; box-sizing: border-box; font-size: 11px; color: #7A4A05"><span class="n" style="width: 16px; height: 16px; font-size: 10px">2</span>相關新聞</div>
+<div style="position: absolute; left: 331px; top: 42px; width: 144px; height: 52px; border-radius: 3px; background: #FBF0D9; padding: 8px; box-sizing: border-box; font-size: 11px; color: #7A4A05; display: flex; gap: 6px"><span class="n" style="width: 16px; height: 16px; font-size: 10px">3</span>熱門新聞</div>
+<div style="position: absolute; left: 331px; top: 102px; width: 144px; height: 120px; border-radius: 3px; background: #FCE7E6; padding: 8px; box-sizing: border-box; font-size: 11px; color: #9A2A1E; display: flex; gap: 6px"><span class="n" style="width: 16px; height: 16px; font-size: 10px">4</span>側欄廣告</div>
+<div style="position: absolute; left: 0; top: 374px; width: 480px; height: 58px; border-radius: 0 0 6px 6px; background: #ECE8FB; display: flex; align-items: center; gap: 6px; padding-left: 36px; box-sizing: border-box; font-size: 11px; color: #4B33A8"><span class="n" style="width: 16px; height: 16px; font-size: 10px">7</span>頁尾</div>
+
+<div aria-hidden="true" style="position: absolute; left: 2px; top: 2px; width: 476px; height: 23px; box-sizing: border-box; border: 1.5px dashed #1B1D21; border-radius: 4px"></div>
+<div aria-hidden="true" style="position: absolute; left: 13px; top: 36px; width: 310px; height: 298px; box-sizing: border-box; border: 1.5px dashed #1B1D21; border-radius: 4px"></div>
+<div aria-hidden="true" style="position: absolute; left: 325px; top: 36px; width: 152px; height: 298px; box-sizing: border-box; border: 1.5px dashed #1B1D21; border-radius: 4px"></div>
+<div aria-hidden="true" style="position: absolute; left: 2px; top: 372px; width: 476px; height: 58px; box-sizing: border-box; border: 1.5px dashed #1B1D21; border-radius: 4px"></div>
+<span class="col" style="position: absolute; left: 8px; top: 3px">A</span>
+<span class="col" style="position: absolute; left: 290px; top: 306px">B</span>
+<span class="col" style="position: absolute; left: 448px; top: 306px">C</span>
+<span class="col" style="position: absolute; left: 8px; top: 392px">D</span>
+</div>
+<div style="display: flex; gap: 16px; font-size: 12px; color: #464B55">
+<span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 18px; height: 12px; box-sizing: border-box; border: 1.5px dashed #1B1D21; border-radius: 2px"></span>版面欄位（操作對象）</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span class="n" style="width: 16px; height: 16px; font-size: 10px">1</span>區塊（列表項目）</span>
+</div>
+</section>
+
+<section style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">區塊清單</h2>
+<table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #E3E4E7; border-radius: 6px">
+<thead><tr><th style="width: 24px">#</th><th>名稱</th><th>類別</th><th>欄位</th><th>判斷依據</th></tr></thead>
+<tbody>
+<tr><td><span class="n">1</span></td><td>文章｜研究團隊發現…</td><td><span class="chip" style="background: #E3F3E9; color: #155C34">正文</span></td><td>B 主欄</td><td>Readability 判定正文，含 h1 標題</td></tr>
+<tr><td><span class="n">2</span></td><td>相關新聞（3 則連結）</td><td><span class="chip" style="background: #FBF0D9; color: #7A4A05">次要內容</span></td><td>B 主欄</td><td>連結文字佔 92%，位於正文之後</td></tr>
+<tr><td><span class="n">3</span></td><td>熱門新聞（3 則連結）</td><td><span class="chip" style="background: #FBF0D9; color: #7A4A05">次要內容</span></td><td>C 右側欄</td><td>有標題的連結清單，不在正文欄</td></tr>
+<tr><td><span class="n">4</span></td><td>側欄廣告 300×250</td><td><span class="chip" style="background: #FCE7E6; color: #9A2A1E">廣告</span></td><td>C 右側欄</td><td>標準廣告尺寸</td></tr>
+<tr><td><span class="n">5</span></td><td>文中廣告</td><td><span class="chip" style="background: #FCE7E6; color: #9A2A1E">廣告</span></td><td>B 主欄</td><td>含「廣告」標記文字</td></tr>
+<tr><td><span class="n">6</span></td><td>頁首選單（4 個連結）</td><td><span class="chip" style="background: #ECE8FB; color: #4B33A8">導覽</span></td><td>A 頁首</td><td>頁首地標，內容幾乎全是連結</td></tr>
+<tr><td><span class="n">7</span></td><td>頁尾</td><td><span class="chip" style="background: #ECE8FB; color: #4B33A8">導覽</span></td><td>D 頁尾</td><td>頁尾地標</td></tr>
+</tbody>
+</table>
+<div style="font-size: 12px; line-height: 1.7; color: #5E6470">名稱依序取：區塊內的標題文字 → 內容類型加數量（例如「3 則連結」）→ 廣告尺寸 → 位置描述。</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">版面欄位</h2>
+<table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #E3E4E7; border-radius: 6px">
+<thead><tr><th style="width: 24px"></th><th>欄位</th><th>寬度</th><th>隱藏時</th><th>拉伸時</th></tr></thead>
+<tbody>
+<tr><td><span class="col">A</span></td><td>頁首</td><td>全寬</td><td>內容上移</td><td>不需要</td></tr>
+<tr><td><span class="col">B</span></td><td>主欄</td><td>620px</td><td>—</td><td>吃下隔壁欄空間，文字限 45em</td></tr>
+<tr><td><span class="col">C</span></td><td>右側欄</td><td>300px</td><td>釋出 330px 給主欄</td><td>不建議</td></tr>
+<tr><td><span class="col">D</span></td><td>頁尾</td><td>全寬</td><td>頁面變短</td><td>不需要</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</body></html>
