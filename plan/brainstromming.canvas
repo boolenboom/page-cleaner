@@ -1,0 +1,43 @@
+{
+	"nodes":[
+		{"id":"bc29198ae1253281","x":-550,"y":-290,"width":610,"height":190,"type":"group","label":"你的頁面，你做主"},
+		{"id":"6cd0a3bacfeaa5e7","x":-558,"y":-40,"width":278,"height":60,"type":"text","text":"輕型 AI 輔助識別頁面元素重要性"},
+		{"id":"44237e8135be64a5","x":-30,"y":-40,"width":250,"height":60,"type":"text","text":"從畫面框選頁面元素"},
+		{"id":"662e3f50d6845f7e","x":-880,"y":-40,"width":250,"height":60,"type":"text","text":"方案"},
+		{"id":"079ec0287839d3b6","x":-683,"y":160,"width":250,"height":60,"type":"text","text":"提供 MCP / API 給外部 LLM"},
+		{"id":"1471690e9404ef3e","x":-1069,"y":151,"width":250,"height":60,"type":"text","text":"自建 LLM server 來運算"},
+		{"id":"1c156c578f3158cd","x":-530,"y":-270,"width":250,"height":60,"type":"text","text":"將重要資訊的容器放大"},
+		{"id":"e4bcab324c8ed2df","x":-200,"y":-270,"width":250,"height":60,"type":"text","text":"自由操作頁面元素"},
+		{"id":"c40f1acb17250318","x":-360,"y":-180,"width":250,"height":60,"type":"text","text":"將畫面上的次要資訊隱藏"},
+		{"id":"fa42f5e2b85dba75","x":329,"y":-141,"width":131,"height":50,"type":"text","text":"框選演算法"},
+		{"id":"24324481de7489b3","x":145,"y":-270,"width":250,"height":60,"type":"text","text":"物件偵測"},
+		{"id":"97480abeaf86fba0","x":420,"y":-270,"width":250,"height":60,"type":"text","text":"父層篩選"},
+		{"id":"aa61df25960ba83f","x":-1073,"y":-222,"width":250,"height":60,"type":"text","text":"塞入輕量模型提供運算"},
+		{"id":"cd181daedca43f53","x":420,"y":-418,"width":250,"height":60,"type":"text","text":"元素語意辨識"},
+		{"id":"351a88608c898b77","x":145,"y":-418,"width":250,"height":60,"type":"text","text":"四元樹 QuanTree"},
+		{"id":"1720e294f647bfdd","x":-155,"y":160,"width":250,"height":60,"type":"text","text":"單選元素"},
+		{"id":"17367495fb230695","x":-352,"y":331,"width":250,"height":60,"type":"text","text":"元素操作"},
+		{"id":"3fde31d10c9eaa59","x":145,"y":160,"width":250,"height":60,"type":"text","text":"複選元素"},
+		{"id":"afa9b030eaf6d576","x":145,"y":331,"width":250,"height":60,"type":"text","text":"元素隱藏"}
+	],
+	"edges":[
+		{"id":"d1307892f9fcf0ea","fromNode":"c40f1acb17250318","fromSide":"bottom","toNode":"44237e8135be64a5","toSide":"left"},
+		{"id":"fb5d3aa76de84146","fromNode":"6cd0a3bacfeaa5e7","fromSide":"right","toNode":"44237e8135be64a5","toSide":"left"},
+		{"id":"019a6c18e8d3c2db","fromNode":"6cd0a3bacfeaa5e7","fromSide":"left","toNode":"662e3f50d6845f7e","toSide":"right"},
+		{"id":"3a611efe5969586b","fromNode":"662e3f50d6845f7e","fromSide":"bottom","toNode":"079ec0287839d3b6","toSide":"top"},
+		{"id":"565ae47a406ee1ef","fromNode":"662e3f50d6845f7e","fromSide":"bottom","toNode":"1471690e9404ef3e","toSide":"top"},
+		{"id":"2da9b2075e7850f4","fromNode":"1c156c578f3158cd","fromSide":"bottom","toNode":"44237e8135be64a5","toSide":"left"},
+		{"id":"3ae603c097dc979f","fromNode":"e4bcab324c8ed2df","fromSide":"bottom","toNode":"44237e8135be64a5","toSide":"left"},
+		{"id":"d8fa42036317da18","fromNode":"44237e8135be64a5","fromSide":"bottom","toNode":"1720e294f647bfdd","toSide":"top"},
+		{"id":"06a2abdef829e95c","fromNode":"44237e8135be64a5","fromSide":"right","toNode":"fa42f5e2b85dba75","toSide":"left"},
+		{"id":"9213e326df779c9a","fromNode":"fa42f5e2b85dba75","fromSide":"top","toNode":"24324481de7489b3","toSide":"bottom"},
+		{"id":"31204c9920118e2e","fromNode":"24324481de7489b3","fromSide":"top","toNode":"351a88608c898b77","toSide":"bottom"},
+		{"id":"a101b96197c9a58b","fromNode":"fa42f5e2b85dba75","fromSide":"top","toNode":"97480abeaf86fba0","toSide":"bottom"},
+		{"id":"cd46029dc6a97e72","fromNode":"662e3f50d6845f7e","fromSide":"top","toNode":"aa61df25960ba83f","toSide":"bottom"},
+		{"id":"fd9655146f1102be","fromNode":"97480abeaf86fba0","fromSide":"top","toNode":"cd181daedca43f53","toSide":"bottom"},
+		{"id":"aff5a70091d9937a","fromNode":"44237e8135be64a5","fromSide":"bottom","toNode":"3fde31d10c9eaa59","toSide":"top"},
+		{"id":"8fff16f68b1ae091","fromNode":"1720e294f647bfdd","fromSide":"bottom","toNode":"17367495fb230695","toSide":"top"},
+		{"id":"8a22a403bc22af03","fromNode":"3fde31d10c9eaa59","fromSide":"bottom","toNode":"afa9b030eaf6d576","toSide":"top"},
+		{"id":"1e2d33f8a1445de2","fromNode":"1720e294f647bfdd","fromSide":"bottom","toNode":"afa9b030eaf6d576","toSide":"top"}
+	]
+}
