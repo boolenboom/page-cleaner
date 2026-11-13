@@ -8,7 +8,7 @@ const PORT = 4173;
 module.exports = defineConfig({
   testDir: './tests',
   fullyParallel: true,
-  reporter: [['list']],
+  reporter: [['list'], ['html', { open: 'never' }]], // UI-07、UI-08 的灰階截圖附在 HTML 報告
   timeout: 30_000,
   use: {
     baseURL: `http://localhost:${PORT}`,

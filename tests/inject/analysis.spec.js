@@ -127,7 +127,7 @@ test('AC-06 T1 開啟面板即自動分析，2 秒內有結果', async ({ page }
   await openPanel(page);
   await page.waitForFunction(() => !!window.__dcUI._debug.getAnalysis(), null, { timeout: 2000 });
   expect(Date.now() - t0).toBeLessThan(2000);
-  await expect(page.locator('#dc-host .status')).toContainText('4 個欄位、7 個區塊');
+  await expect(page.locator('#dc-host .layout .n')).toHaveText('4 個欄位 · 7 個區塊');
 });
 
 test('NFR-01 T3 大型頁面（2500 個區塊）分析在 1.5 秒內完成', async ({ page }) => {
