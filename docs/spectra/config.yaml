@@ -1,20 +1,50 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+# 產生 proposal、design、specs、tasks 時提供給 AI 的專案背景
+context: |
+  產品：page-cleaner（頁面整理工具），Chrome 擴充功能（Manifest V3）。分析網頁，把區塊分成
+  正文、次要內容、導覽、廣告四類，讓使用者隱藏雜訊、把空間讓給正文，並存成網站規則自動套用。
+  目前依 v2 設計把 v0.1 原型改寫成 v1。
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  技術：純 JavaScript，沒有建置步驟與執行期相依套件；app/ 直接以「載入未封裝項目」載入。
+  - app/background.js：按工具列圖示或 Alt+Shift+D 時注入 lib.js、Readability.js、analyze.js、content.js
+  - app/lib.js（window.DC）：隱藏、拉伸、只保留、選擇器、規則套用；與 apply.js 共用
+  - app/apply.js：content script，頁面載入時套用網站規則，MutationObserver 重新套用
+  - app/analyze.js（window.DCAnalyze）：與介面無關的分析核心，輸出版面欄位與區塊
+  - app/content.js：面板（Shadow DOM），window.__dcUI._debug 供測試使用
+  - app/Readability.js：Mozilla Readability 0.6.0，第三方程式碼，不得修改
+
+  文件來源：
+  - 需求以 docs/spectra/specs/ 為準；docs/頁面整理工具 v1 規格文件.md 為產品概覽（背景、範圍、
+    使用情境、真實網站手動測試、待決議題），需求編號 FR／UI／NFR／AC 沿用該文件
+  - 長期架構決策在 docs/adr/（ADR-001～008）；ADR-003、005、006、007、008 為 v1 核心
+  - 介面依 docs/design/ 的截圖與 html/ 匯出檔實作；設計稿由 claude.ai 製作，不得自行修改或改變設計方向
+  - 規格待決議題中未勾選的項目不得自行決定，採最保守做法並標出
+
+  不可違反的限制：
+  - 不移除頁面節點，一律以 data-dc-hidden 屬性加樣式表隱藏；所有修改都能復原（ADR-003、NFR-09）
+  - 不發出任何網路請求，不加入遙測或外部服務；規則只存在 chrome.storage.local（NFR-07）
+  - 面板「這個頁面」分頁不得出現 HTML 標籤名、class、id 或選擇器（UI-14）
+  - 介面文字、文件、程式註解使用繁體中文；程式識別字用英文
+  - docs/ 是 Obsidian vault：文件保留前置資料（frontmatter），文件互相引用用 [[wikilink]]
+
+  測試：Playwright。npm test 跑全部；tests/pages/ 為 T1–T7 測試頁；tests/inject/ 直接注入腳本，
+  tests/extension/ 以擴充功能模式載入。測試名稱以 AC／UI／FR 編號開頭。
+  快捷鍵與工具列圖示（AC-01、AC-02）只能手動測。
+
+  Git：在 dev 或從 dev 開出的分支工作；commit 訊息寫出處理的 FR／UI／AC 編號；push 前先詢問。
+
+# 各 artifact 的規則
+rules:
+  proposal:
+    - 列出這個變更處理的規格編號（FR／UI／NFR／AC）與相關 ADR
+    - 介面變更寫明對應的設計稿檔案（docs/design/ 下）；設計稿沒畫到的狀態列為待補設計，不自行設計
+  specs:
+    - Requirement 標題結尾附規格編號，例如「Layout column detection (FR-05)」
+    - Scenario 標題結尾附驗收條件編號，例如「Detect four columns on T1 (AC-07)」；沒有對應 AC 的情境不附
+    - 面板上的中文介面文字以原文引用，例如「熱門新聞（3 則連結）」
+  design:
+    - 引用相關 ADR；需要偏離 ADR 或影響架構時，另寫一筆狀態為「提議中」的 ADR（docs/adr/template.md）
+  tasks:
+    - 每個功能任務寫出驗收方式：對應的 AC 編號與 Playwright 測試名稱，或明確的手動檢查步驟
+    - 完成功能的最後一個任務是跑 npm test 全部通過

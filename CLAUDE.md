@@ -35,9 +35,9 @@ Chrome 擴充功能（Manifest V3）：分析網頁，把區塊分成正文、�
 
 ## 開始任何工作前
 
-1. 讀 `docs/頁面整理工具 v1 規格文件.md`：功能需求（FR）、介面需求（UI）、非功能需求（NFR）、驗收條件（AC）、測試清單都在這裡。
-2. 讀 `docs/adr/README.md` 與相關 ADR。ADR-005～007 是這次改版的核心：分類列表取代 DOM 樹狀圖、操作預設作用在版面欄位、規則以人類可讀方式呈現。
-3. 讀 `docs/實作計畫.md`，確認目前在哪個階段。
+1. 需求以 Spectra 規格為準：`docs/spectra/specs/` 的六份規格（panel-shell、page-analysis、page-overview、page-actions、site-rules、privacy-safety）描述已實作的行為；尚未實作的工作是 `docs/spectra/changes/` 下的 Spectra 變更，用 `spectra list` 查看（暫存的變更存在 `.git/spectra-app/`，不會進版本控制，所以規劃好的變更不暫存，直接 commit）。
+2. 讀 `docs/頁面整理工具 v1 規格文件.md`：產品背景、範圍、使用情境、需求編號索引（FR／UI／NFR／AC）、真實網站手動測試與待決議題。與 Spectra 規格不一致時以 Spectra 為準。
+3. 讀 `docs/adr/README.md` 與相關 ADR。ADR-005～007 是這次改版的核心：分類列表取代 DOM 樹狀圖、操作預設作用在版面欄位、規則以人類可讀方式呈現。`docs/實作計畫.md` 只保留階段 0～2 的歷史紀錄與階段對照。
 4. 介面照 `docs/design/` 的截圖與說明實作；`docs/design/html/` 可用瀏覽器直接開啟，看實際版面與顏色。設計稿由 claude.ai 製作後匯出到這裡，不要自行修改 `docs/design/` 或改變設計方向；設計稿沒畫到的狀態，先用最接近的現有樣式實作，並在說明中列出，由使用者補設計。
 
 ## 專案結構
@@ -53,21 +53,22 @@ Chrome 擴充功能（Manifest V3）：分析網頁，把區塊分成正文、�
 | `app/content.js` | 面板介面（Shadow DOM）：分頁、版面縮圖、分類列表、頁面反白、框選、操作與復原；`window.__dcUI._debug` 供測試使用 |
 | `app/Readability.js` | Mozilla Readability 0.6.0，第三方程式碼，**不要修改** |
 | `tests/` | T1–T7 測試頁（`pages/`）與 Playwright 測試，見下方「測試」 |
-| `docs/` | 規格、ADR、設計稿、實作計畫、研究筆記（Obsidian vault，使用 `[[wikilink]]`） |
+| `docs/spectra/` | Spectra：`specs/` 為現行規格、`changes/` 為進行中的變更、`config.yaml` 為專案背景與撰寫規則 |
+| `docs/` | 規格文件（產品概覽與需求索引）、ADR、設計稿、實作計畫（歷史）、研究筆記（Obsidian vault，使用 `[[wikilink]]`） |
 | `plan/` | 早期腦力激盪（Obsidian canvas） |
 | `resuorces/` | 參考論文 PDF |
 
 ## 工作規則
 
 - 每次改動對應到規格的編號：commit 訊息與說明寫出處理的 FR／UI／AC，例如 `feat: 版面欄位偵測 (FR-05, AC-07)`。
-- 一個功能完成後，對照它的驗收條件實際跑過，才算完成；並把規格功能需求表的「原型狀態」更新為「原型已完成」。
-- 遇到規格沒寫到、或需要偏離規格／ADR 的地方：小事自行決定並在說明中寫出；影響架構或使用者看得到的行為，先停下來問，或新增一筆狀態為「提議中」的 ADR（複製 `docs/adr/template.md`，編號接續，更新 `docs/adr/README.md` 索引）。
+- 新功能從 Spectra 變更開始：`/spectra-propose`（或已規劃好的變更 `/spectra-apply <名稱>`）→ 實作 → `/spectra-verify`、`/spectra-review` → `/spectra-archive`。對照驗收條件實際跑過、`npm test` 通過，才算完成；archive 會把變更的規格併入 `docs/spectra/specs/`。規格文件的需求索引表「規格／變更」欄同步更新。
+- 遇到規格沒寫到、或需要偏離規格／ADR 的地方：小事自行決定並寫進變更的 `design.md` 與說明；影響架構或使用者看得到的行為，先停下來問，或新增一筆狀態為「提議中」的 ADR（複製 `docs/adr/template.md`，編號接續，更新 `docs/adr/README.md` 索引）。實作中需求改變時用 `/spectra-ingest` 更新變更。
 - 規格的待決議題：已勾選的兩項依 ADR-006、ADR-007 現行寫法實作；未勾選的不要自行決定，用最保守的做法並在說明中標出。
 - 不移除頁面節點，一律以屬性加樣式表隱藏（ADR-003）；所有修改都要能復原。
 - 不發出任何網路請求（NFR-07），不加入任何遙測或外部服務。
 - 面板內「這個頁面」分頁不得出現 HTML 標籤名、class、id 或選擇器（UI-14）。
 - 介面文字、文件、程式註解使用繁體中文；程式識別字用英文。
-- 文件保持 Obsidian 格式：前置資料（frontmatter）與 `[[wikilink]]`。
+- 文件保持 Obsidian 格式：前置資料（frontmatter）與 `[[wikilink]]`。例外：`docs/spectra/` 由 Spectra 產生與合併，照 Spectra 的格式（不加 frontmatter）；Spectra 規格一律英文，proposal、design、tasks 用繁體中文。專案背景與各文件的撰寫規則在 `docs/spectra/config.yaml`，工作規則改變時一併更新。
 
 ## Git
 
