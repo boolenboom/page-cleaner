@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>絕對定位版面｜測試</title>
+<!--
+  T9 絕對定位版面（column-scoped-actions 驗證後補充）：正文欄與右側欄都以 position: absolute 排版。
+  這種版面無法自動擴展（ADR-006）：拉伸應被拒絕並說明原因，隱藏右側欄只會隱藏、不承諾擴展寬度。
+-->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; }
+  header { height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid #E6E7EA; }
+  .stage { position: relative; width: 950px; height: 760px; margin: 24px auto; }
+  .main { position: absolute; left: 0; top: 0; width: 620px; }
+  .side { position: absolute; left: 650px; top: 0; width: 300px; height: 400px; }
+  .main p { font-size: 17px; line-height: 1.8; }
+  footer { border-top: 1px solid #E6E7EA; padding: 20px; text-align: center; color: #5E6470; }
+</style>
+</head>
+<body>
+<header data-t="header"><strong>定位週刊</strong><a href="#1">首頁</a><a href="#2">專欄</a></header>
+<div class="stage" data-t="stage">
+  <main class="main" data-t="main-col">
+    <article data-t="article">
+      <h1>社區圖書館延長開放時間</h1>
+      <p>市立圖書館宣布自下個月起，社區分館的開放時間延長到晚上九點，讓上班族與學生在下課、下班後也有地方閱讀與自習。延長開放的經費來自今年度追加的文化預算，先試辦半年再檢討成效。</p>
+      <p>館方表示，延長時段將增派志工協助借還書與自習室管理，並在晚間加開兒童說故事活動，讓親子可以一起使用圖書館。各分館也會依照使用人數調整冷氣與照明，以控制電費支出。</p>
+      <p>不少讀者對延長開放表示歡迎，認為晚上有安靜的閱讀空間很重要。館方也提醒，晚間時段仍需遵守館內規定，飲食請到指定區域，並請保持安靜，讓每位讀者都能專心閱讀。</p>
+    </article>
+  </main>
+  <aside class="side" data-t="sidebar">
+    <h2>本週活動</h2>
+    <ul><li><a href="#a">繪本共讀</a></li><li><a href="#b">二手書市集</a></li><li><a href="#c">作家座談</a></li></ul>
+  </aside>
+</div>
+<footer data-t="footer">© 定位週刊</footer>
+</body>
+</html>

@@ -55,12 +55,22 @@ Hiding a side column whose layout can release space SHALL also stretch the main 
 
 ### Requirement: Impact preview (FR-23)
 
-Before an operation runs, the page SHALL highlight the current scope with the scope highlight and the label 「作用範圍：<scope name>」. The expanded item SHALL state the width of the scope column and list the other blocks in the same column with their hidden state, and SHALL show the expected space change: for a side column that can release space, 「隱藏後正文欄可從 <current>px 擴展到 <expanded>px」; for a header or footer column, 「隱藏後下方內容上移」; for an absolute layout, no expansion is promised.
+Before an operation runs, the page SHALL highlight the current scope. When the scope is a whole column, the page SHALL draw the scope highlight around the column with the label 「作用範圍：<column name>」. When the scope is the block itself, the selected highlight SHALL mark the scope and no separate scope highlight or label SHALL be drawn, because both would surround the same element. The expanded item SHALL state the current width of the block's column and list the other blocks in the same column with their hidden state. For a column scope it SHALL show the expected space change: for a side column whose space the main column can absorb, 「隱藏後正文欄可從 <current>px 擴展到 <expanded>px」; for a header or footer column, 「隱藏後下方內容上移」; when the layout cannot be expanded (absolute positioning, or a grid whose tracks do not match its columns), 「這個版面無法自動擴展，只會隱藏」 and no width is promised.
 
 #### Scenario: Preview the right column (AC-30)
 
 - **WHEN** the user selects 「熱門新聞（3 則連結）」 on T1 without running an operation
 - **THEN** the page shows the scope highlight around the right column with 「作用範圍：右側欄」, the panel says the right column is 300 px wide and also contains 「側欄廣告 300×250」, and shows 「隱藏後正文欄可從 620px 擴展到 950px」
+
+#### Scenario: Block scope uses the selected highlight
+
+- **WHEN** the user selects the article on T1, whose scope defaults to 「只有此區塊」
+- **THEN** the article has the selected highlight and no scope highlight or 「作用範圍」 label is drawn
+
+#### Scenario: Grid that cannot expand
+
+- **WHEN** the T2 grid has more tracks than columns and the user selects the left column
+- **THEN** the preview reads 「這個版面無法自動擴展，只會隱藏」, and hiding the left column hides it without stretching the main column or marking it 「已拉伸」
 
 ### Requirement: Reading measure (FR-14, ADR-008)
 

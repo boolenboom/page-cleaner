@@ -20,13 +20,14 @@ The tab SHALL list blocks in four groups in the order 「正文」, 「次要內
 - **WHEN** the panel opens on T5
 - **THEN** the 「正文」 group shows `0` and the text 「未找到明確正文」
 
+---
 ### Requirement: Item states (UI-08)
 
-A hidden item SHALL be shown with reduced opacity and a line-through name, its eye button SHALL be labelled 「顯示<name>」, and it SHALL carry the chip 「本次」 when the hiding element was hidden during this panel session or 「規則」 otherwise. An item whose element is hidden only because an ancestor is hidden SHALL show the position 「<column> · 隨欄位隱藏」. An item that is stretched, contains a stretched element or sits inside one SHALL carry the chip 「已拉伸」. State SHALL NOT be conveyed by colour alone.
+A hidden item SHALL be shown with reduced opacity and a line-through name, its eye button SHALL be labelled 「顯示<name>」, and it SHALL carry the chip 「本次」 when the hiding element was hidden during this panel session or 「規則」 otherwise. An item whose element is hidden only because an ancestor is hidden SHALL show the position 「<column> · 隨欄位隱藏」. The chip 「已拉伸」 SHALL appear on an item whose element is stretched or contains a stretched element, and on the main content item when it sits inside the stretched main column; other items inside the stretched column SHALL NOT carry it. State SHALL NOT be conveyed by colour alone.
 
 #### Scenario: Mixed states on T1
 
-- **WHEN** the side ad was hidden before the panel opened, the user hides 「相關新聞（3 則連結）」 with its eye button and stretches the article
+- **WHEN** the side ad was hidden before the panel opened, the user hides 「相關新聞（3 則連結）」 with its eye button and stretches the main column
 - **THEN** 「相關新聞（3 則連結）」 is struck through with chip 「本次」, 「側欄廣告 300×250」 has chip 「規則」, and the article has chip 「已拉伸」
 
 #### Scenario: Hidden with its column
@@ -34,15 +35,57 @@ A hidden item SHALL be shown with reduced opacity and a line-through name, its e
 - **WHEN** the right column of T1 is hidden before the panel opens
 - **THEN** 「熱門新聞（3 則連結）」 shows 「右側欄 · 隨欄位隱藏」 and the layout summary reads 「單欄（已整理）」
 
+#### Scenario: Only the article is marked stretched
+
+- **WHEN** the user hides the right column of T1, which stretches the main column
+- **THEN** the article carries 「已拉伸」 and 「相關新聞（3 則連結）」 does not
+
+
+<!-- @trace
+source: column-scoped-actions
+updated: 2026-11-14
+code:
+  - tests/pages/t8-float.html
+  - app/content.js
+  - tests/pages/t9-absolute.html
+  - CLAUDE.md
+  - app/lib.js
+tests:
+  - tests/inject/layout-ops.spec.js
+  - tests/inject/panel.spec.js
+-->
+
+---
 ### Requirement: Inline expansion (UI-15)
 
-Clicking an item SHALL select it and expand it in place with its operation buttons; clicking the expanded item again SHALL collapse it. At most one item SHALL be expanded at a time. The expanded item currently offers 「隱藏」, 「拉伸」 and 「只保留」, each acting on the block element itself.
+Clicking an item SHALL select it and expand it in place; clicking the expanded item again SHALL collapse it. At most one item SHALL be expanded at a time. The expanded item SHALL show, in order: the scope switch (when the block has a column), one line describing the scope column and its other blocks, the operation buttons, and one line with the expected space change. The primary button SHALL name its target, for example 「隱藏右側欄」 for a column scope and 「隱藏」 for a block scope, followed by 「拉伸」 and 「只保留」.
 
 #### Scenario: Select two items in a row
 
 - **WHEN** the user clicks 「熱門新聞（3 則連結）」 and then 「相關新聞（3 則連結）」
-- **THEN** only 「相關新聞（3 則連結）」 is expanded and shows 「隱藏」, 「拉伸」, 「只保留」
+- **THEN** only 「相關新聞（3 則連結）」 is expanded
 
+#### Scenario: Expanded sidebar item
+
+- **WHEN** the user selects 「熱門新聞（3 則連結）」 on T1
+- **THEN** the expanded item shows the scope switch with 「整個右側欄」 selected, the buttons 「隱藏右側欄」, 「拉伸」, 「只保留」, and the line 「隱藏後正文欄可從 620px 擴展到 950px」
+
+
+<!-- @trace
+source: column-scoped-actions
+updated: 2026-11-14
+code:
+  - tests/pages/t8-float.html
+  - app/content.js
+  - tests/pages/t9-absolute.html
+  - CLAUDE.md
+  - app/lib.js
+tests:
+  - tests/inject/layout-ops.spec.js
+  - tests/inject/panel.spec.js
+-->
+
+---
 ### Requirement: Layout thumbnail (FR-24)
 
 The tab SHALL show the layout name, the column and block counts, and a thumbnail with the header column as a top band, the side-by-side columns in a row with widths proportional to their real widths, and the footer column as a bottom band. Top-level blocks SHALL appear as chips coloured by category; hidden blocks SHALL be striped and struck through; a fully hidden column SHALL collapse to a narrow striped strip; the selected block SHALL be outlined; the column in the current scope SHALL have a dashed outline. Clicking a chip SHALL select and expand the matching list item.
@@ -57,6 +100,7 @@ The tab SHALL show the layout name, the column and block counts, and a thumbnail
 - **WHEN** the user clicks 「熱門新聞」 in the thumbnail
 - **THEN** 「熱門新聞（3 則連結）」 is selected and expanded in the list
 
+---
 ### Requirement: Page highlights (FR-07, UI-07)
 
 The panel SHALL draw three kinds of highlight on the page that follow scrolling: hover (2 px dashed blue) for the block under the pointer in the list or thumbnail, selected (3 px solid orange) for the expanded block, and scope (2 px dashed orange with diagonal hatching and a label 「作用範圍：<name>」) for the current operation scope. The three SHALL be distinguishable in a grayscale screenshot. Highlights SHALL NOT be drawn for hidden elements.
@@ -71,6 +115,7 @@ The panel SHALL draw three kinds of highlight on the page that follow scrolling:
 - **WHEN** a block is selected, the right column is set as scope, and another block is hovered
 - **THEN** the hover box is dashed 2 px blue, the selected box is solid 3 px orange, the scope box is dashed 2 px orange with hatching and the label 「作用範圍：右側欄」
 
+---
 ### Requirement: No technical structure in the tab (UI-14)
 
 No text, tooltip or accessible label anywhere in the 「這個頁面」 tab, including expanded items, SHALL contain an HTML tag name, CSS selector syntax, or an id or class name used on the page.
@@ -80,6 +125,7 @@ No text, tooltip or accessible label anywhere in the 「這個頁面」 tab, inc
 - **WHEN** the panel opens on each of T1 to T7 and every item is expanded in turn
 - **THEN** the tab's visible text and its `title` and `aria-label` attributes contain no tag name, selector character, or page id or class name
 
+---
 ### Requirement: Marquee adds a custom block (FR-03)
 
 Pressing 「框選」 SHALL cover the page with a crosshair shield; dragging SHALL draw a rectangle and, on release, take the nearest common ancestor of the elements under the rectangle. If that element is already a block it SHALL be selected; otherwise it SHALL be added to 「次要內容」 as a custom block named after its first heading or 「<column>的自訂區塊」, with position 「<column> · 框選加入」, and selected. `Esc` SHALL cancel and report 「已取消框選」.
@@ -93,3 +139,32 @@ Pressing 「框選」 SHALL cover the page with a crosshair shield; dragging SHA
 
 - **WHEN** the user drags a rectangle around the article byline on T1
 - **THEN** 「次要內容」 grows to 3 items and 「主欄的自訂區塊」 is selected with position 「主欄 · 框選加入」
+
+---
+### Requirement: Group batch actions (FR-25)
+
+Each category group header SHALL offer 「全部隱藏」 while any block in the group is visible, and 「全部顯示」 when every block in the group is hidden. Either action SHALL be one undo step.
+
+#### Scenario: Hide all ads (AC-32)
+
+- **WHEN** the user presses 「全部隱藏」 on the 「廣告」 group on T1
+- **THEN** the side ad and the in-article ad are both hidden, the group header reads 「2 · 已全部隱藏」 and offers 「全部顯示」
+
+#### Scenario: Undo the batch
+
+- **WHEN** the user hides all ads with 「全部隱藏」 and presses 「復原」 once
+- **THEN** both ads are displayed again
+
+<!-- @trace
+source: column-scoped-actions
+updated: 2026-11-14
+code:
+  - tests/pages/t8-float.html
+  - app/content.js
+  - tests/pages/t9-absolute.html
+  - CLAUDE.md
+  - app/lib.js
+tests:
+  - tests/inject/layout-ops.spec.js
+  - tests/inject/panel.spec.js
+-->

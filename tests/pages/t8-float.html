@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浮動版面｜測試</title>
+<!--
+  T8 浮動版面（column-scoped-actions 驗證後補充）：右側欄以 float: right 排版，
+  正文欄以 margin-right: 330px 為側欄保留空間，另有與側欄無關的 margin-left: 100px。
+  容器寬 1100px：正文欄 670px；隱藏右側欄並拉伸後應為 1000px（只清右側外距，左側 100px 保留）。
+-->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; }
+  header { height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid #E6E7EA; }
+  .wrap { width: 1100px; margin: 24px auto; overflow: hidden; }
+  .side { float: right; width: 300px; min-height: 400px; }
+  .content { margin-left: 100px; margin-right: 330px; }
+  .content p { font-size: 17px; line-height: 1.8; }
+  footer { border-top: 1px solid #E6E7EA; padding: 20px; text-align: center; color: #5E6470; }
+</style>
+</head>
+<body>
+<header data-t="header"><strong>浮動日報</strong><a href="#1">首頁</a><a href="#2">專題</a></header>
+<div class="wrap" data-t="wrap">
+  <aside class="side" data-t="sidebar">
+    <h2>最新消息</h2>
+    <ul><li><a href="#a">港口擴建計畫</a></li><li><a href="#b">夜市整修完成</a></li><li><a href="#c">公園新增步道</a></li></ul>
+  </aside>
+  <main class="content" data-t="main-col">
+    <article data-t="article">
+      <h1>老街保存計畫進入第二階段</h1>
+      <p>縣政府宣布老街保存計畫進入第二階段，將針對街屋立面與騎樓進行修繕，並在修繕期間維持商家正常營業。第一階段已完成排水與管線地下化，讓街道景觀更為整齊，也減少了颱風季節的淹水問題。</p>
+      <p>第二階段的重點是恢復街屋原本的立面樣式。團隊參考了早期的照片與文獻，確認每一棟街屋的窗框、山牆與裝飾，並與屋主逐戶溝通修繕方式，希望在保存歷史風貌的同時兼顧居住需求。</p>
+      <p>地方商家表示，修繕期間雖然會有施工圍籬，但縣府承諾分段施工，避免整條街同時封閉。預計明年完工後，老街將成為結合文化導覽與在地小吃的觀光路線，帶動周邊產業發展。</p>
+    </article>
+  </main>
+</div>
+<footer data-t="footer">© 浮動日報</footer>
+</body>
+</html>

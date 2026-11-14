@@ -12,6 +12,7 @@
     close: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>',
     side: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>',
     eye: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg>',
+    arrow: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"></path></svg>',
     eyeOff: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><path d="M2.5 2.5l11 11"></path></svg>',
   };
   // 類別：顏色與圖示依設計稿；每個類別另有線條圖示，不只靠顏色區分
@@ -21,7 +22,6 @@
     { key: 'nav', label: '導覽', icon: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#4B33A8" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"></path></svg>' },
     { key: 'ad', label: '廣告', icon: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9A2A1E" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h2.5l6-3v9l-6-3H2.5z"></path><path d="M5 9.5l1 3.5"></path></svg>' },
   ];
-  const ACTION_NAMES = { hide: '隱藏', show: '顯示', stretch: '拉伸', focus: '只保留' };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
@@ -118,6 +118,20 @@ button{font-family:inherit;}
 .item.off .nm{text-decoration:line-through;}
 .item .more{padding:2px 16px 14px;display:flex;flex-direction:column;gap:10px;cursor:default;}
 .item .ops{display:flex;gap:6px;flex-wrap:wrap;}
+/* 作用範圍切換與預覽（FR-22、FR-23；依設計稿 01-select-scope） */
+.scope-row{display:flex;align-items:center;gap:10px;}
+.scope-row .k{font-size:12px;color:var(--mut);flex:none;}
+.seg{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--btnline);border-radius:6px;overflow:hidden;background:#fff;}
+.seg button{font-size:12px;height:30px;border:0;background:#fff;color:var(--fg2);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;}
+.seg button[aria-checked="true"]{background:var(--fg);color:#fff;font-weight:500;}
+.info{font-size:12px;line-height:1.6;color:var(--fg2);}
+.pv{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.5;padding:6px 10px;border-radius:6px;background:#EFF8F2;color:#155C34;}
+.pv.warn{background:var(--sub);color:var(--fg2);}
+/* 行寬上限開關：設計稿未畫，暫用說明文字樣式 */
+.mtog{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2);cursor:pointer;}
+/* 組標題批次操作（FR-25）：「全部顯示」依設計稿，「全部隱藏」沿用同樣式 */
+.ghead.has-btn{padding-right:8px;}
+.glink{margin-left:auto;font-size:12px;height:24px;border:0;background:transparent;color:var(--pri);cursor:pointer;padding:0 8px;}
 /* 狀態列與復原列 */
 .status{padding:6px 16px;font-size:12px;color:var(--mut);border-top:1px solid var(--line);min-height:30px;}
 .bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--sub);}
@@ -170,22 +184,43 @@ button{font-family:inherit;}
   let customBlocks = [];      // 框選加入的區塊
   let selectedEl = null;      // 已選取（展開）的區塊元素；以元素記錄，重新分析後仍能對應
   let hoverEl = null;         // 滑鼠所指
-  let scope = null;           // 作用範圍 { el, label }；階段 3 由作用範圍選擇設定
+  let scope = null;           // 作用範圍 { kind: 'block'|'column', el, els, label, column }（FR-22）
   let ruleCount = 0;
   let running = true;
-  const undoStack = [];       // { undo, rule, label }
+  const undoStack = [];       // { undo, rules: [{ sel, action }], label }；一個操作可對應多條規則
   const sessionHidden = new Set(); // 本次開啟面板後由使用者隱藏的元素（區分「本次」與「規則」）
 
   const status = (t) => { statusEl.textContent = t; };
   const allBlocks = () => (analysis ? [...analysis.blocks, ...customBlocks] : customBlocks);
   const blockByEl = (el) => allBlocks().find((b) => b.el === el) || null;
   const blockById = (id) => allBlocks().find((b) => b.id === id) || null;
-  const colOf = (b) => (analysis && analysis.columns.find((c) => c.id === b.columnId)) || null;
+  const colOf = (b) => (analysis && b && analysis.columns.find((c) => c.id === b.columnId)) || null;
+  const mainColumn = () => (analysis && analysis.columns.find((c) => c.role === 'main')) || null;
+  const isHidden = (el) => !!el.closest('[' + DC.HIDE + ']');
+
+  // ---- 作用範圍（FR-22、ADR-006） ----
+  const blockScope = (b) => ({ kind: 'block', el: b.el, els: [b.el], label: b.name, column: colOf(b) });
+  const columnScope = (c) => ({ kind: 'column', el: c.els[0], els: c.els, label: c.name, column: c });
+  /** 欄位含正文時預設只有此區塊，否則預設整個欄位；不屬於欄位的區塊只有區塊範圍 */
+  function defaultScope(b) {
+    const c = colOf(b);
+    return c && c.role !== 'main' ? columnScope(c) : blockScope(b);
+  }
+  /** 正文欄所在的版面容器：並排欄位的共同祖先；單欄時為正文欄的父元素 */
+  function layoutContainer() {
+    const main = mainColumn();
+    if (!main) return null;
+    const row = analysis.columns.filter((c) => c.role === 'main' || c.role === 'side').flatMap((c) => c.els);
+    if (row.length < 2) return main.els[0].parentElement;
+    return row.reduce((a, el) => lca(a, el) || a);
+  }
 
   /** 區塊目前的狀態（UI-08） */
   function stateOf(b) {
     const hiddenBy = b.el.closest('[' + DC.HIDE + ']');
-    const stretched = !!(b.el.closest('[' + DC.STRETCH + ']') || b.el.querySelector('[' + DC.STRETCH + ']'));
+    // 「已拉伸」標在被拉伸的區塊、包含被拉伸元素的區塊，以及位在拉伸欄位內的正文（依設計稿 02-after-hide）
+    const stretched = b.el.hasAttribute(DC.STRETCH) || !!b.el.querySelector('[' + DC.STRETCH + ']')
+      || (b.category === 'main' && !!b.el.closest('[' + DC.STRETCH + ']'));
     return {
       hidden: !!hiddenBy,
       viaParent: !!hiddenBy && hiddenBy !== b.el,
@@ -208,6 +243,10 @@ button{font-family:inherit;}
     analyzedHref = location.href;
     customBlocks = customBlocks.filter((b) => b.el.isConnected && !analysis.blocks.some((x) => x.el === b.el));
     if (selectedEl && !blockByEl(selectedEl)) selectedEl = null;
+    if (selectedEl) {
+      const b = blockByEl(selectedEl), c = colOf(b);
+      scope = scope && scope.kind === 'column' && c ? columnScope(c) : blockScope(b);
+    } else scope = null;
     status(analysis.blocks.length
       ? `已分析整頁，找到 ${analysis.blocks.length} 個區塊` + (analysis.mainFound ? '' : '，未找到明確正文')
       : '這個頁面沒有找到可整理的區塊，可以用「框選」自己指定');
@@ -275,7 +314,7 @@ button{font-family:inherit;}
     const row = analysis.columns.filter((x) => x.role === 'main' || x.role === 'side').sort((a, b) => a.rect.x - b.rect.x);
     html += '<div class="trow">' + row.map((c) => {
       if (colHidden(c)) return `<div class="tcol off" title="${esc(c.name)}（已隱藏）"></div>`;
-      const inScope = scope && c.els.includes(scope.el);
+      const inScope = scope && scope.kind === 'column' && c.els.includes(scope.el);
       return `<div class="tcol${inScope ? ' scope' : ''}" style="flex:${Math.max(1, c.width)} 1 0">${topLevel(c).map((b) => chip(b, shortName(b))).join('')}</div>`;
     }).join('') + '</div>';
     for (const c of analysis.columns.filter((x) => x.role === 'footer')) html += band(c, 'bottom');
@@ -292,7 +331,8 @@ button{font-family:inherit;}
     for (const cat of CATS) {
       const items = blocks.filter((b) => b.category === cat.key);
       const allHidden = items.length && items.every((b) => stateOf(b).hidden);
-      html += `<div class="ghead g-${cat.key}" role="heading" aria-level="3">${cat.icon}<span class="gl">${cat.label}</span><span class="gn">${items.length}${allHidden ? ' · 已全部隱藏' : ''}</span></div>`;
+      const batchBtn = items.length ? `<button class="glink" type="button" data-a="batch" data-cat="${cat.key}">${allHidden ? '全部顯示' : '全部隱藏'}</button>` : '';
+      html += `<div class="ghead g-${cat.key}${batchBtn ? ' has-btn' : ''}"><span role="heading" aria-level="3" style="display:contents">${cat.icon}<span class="gl">${cat.label}</span><span class="gn">${items.length}${allHidden ? ' · 已全部隱藏' : ''}</span></span>${batchBtn}</div>`;
       if (!items.length) {
         if (cat.key === 'main') html += '<div class="gempty">未找到明確正文</div>';
         continue;
@@ -318,23 +358,75 @@ button{font-family:inherit;}
         ${chips}
         <button class="ghost" type="button" data-a="eye" aria-label="${esc(eyeLabel)}" title="${esc(eyeLabel)}">${st.hidden ? ICON.eyeOff : ICON.eye}</button>
       </div>`;
-    if (open) {
-      // 原地展開（UI-15）。作用範圍切換與影響預覽（FR-22、FR-23）在階段 3 加入。
-      html += `<div class="more">
-        <div class="ops">
-          <button class="btn btn-pri" type="button" data-a="hide"${st.hidden ? ' disabled' : ''}>隱藏</button>
-          <button class="btn" type="button" data-a="stretch"${st.stretched || st.hidden ? ' disabled' : ''}>拉伸</button>
-          <button class="btn" type="button" data-a="focus"${st.hidden ? ' disabled' : ''}>只保留</button>
-        </div>
-      </div>`;
-    }
+    if (open) html += moreHtml(b);
     return html + '</div>';
+  }
+
+  /** 原地展開的內容（UI-15）：作用範圍切換、欄位說明、操作按鈕、空間變化預覽 */
+  function moreHtml(b) {
+    const col = colOf(b);
+    const sc = scope && (scope.kind === 'column' || scope.el === b.el) ? scope : blockScope(b);
+    const isCol = sc.kind === 'column' && !!col;
+    const targetHidden = sc.els.every(isHidden);
+    const main = mainColumn();
+    const mainEl = main && main.els[0];
+    // 無法擴展的版面也保持可按，按下後在狀態列說明原因（FR-13）
+    const canStretch = !!mainEl && !mainEl.hasAttribute(DC.STRETCH) && !isHidden(mainEl);
+    let h = '<div class="more">';
+    if (col) {
+      h += `<div class="scope-row"><span class="k">作用範圍</span><div class="seg" role="radiogroup" aria-label="作用範圍">
+        <button type="button" role="radio" data-a="scope-block" aria-checked="${!isCol}">只有此區塊</button>
+        <button type="button" role="radio" data-a="scope-column" aria-checked="${isCol}">整個${esc(col.name)}</button>
+      </div></div>`;
+      h += `<div class="info">${esc(columnInfo(col, b))}</div>`;
+    }
+    h += `<div class="ops">
+        <button class="btn btn-pri" type="button" data-a="hide"${targetHidden ? ' disabled' : ''}>${isCol ? '隱藏' + esc(col.name) : '隱藏'}</button>
+        <button class="btn" type="button" data-a="stretch"${canStretch ? '' : ' disabled'}>拉伸</button>
+        <button class="btn" type="button" data-a="focus"${targetHidden ? ' disabled' : ''}>只保留</button>
+      </div>`;
+    const pv = isCol ? previewOf(col) : null;
+    if (pv) h += `<div class="pv${pv.warn ? ' warn' : ''}">${pv.warn ? '' : ICON.arrow}${esc(pv.text)}</div>`;
+    if (col && col.role === 'main' && mainEl && mainEl.hasAttribute(DC.STRETCH)) {
+      h += `<label class="mtog"><input type="checkbox" data-a="measure"${mainEl.hasAttribute(DC.MEASURE) ? ' checked' : ''}>限制文字行寬（45em）</label>`;
+    }
+    return h + '</div>';
+  }
+
+  /** 例：「右側欄寬 300px，同一欄還有：側欄廣告 300×250（已由規則隱藏）」 */
+  function columnInfo(col, b) {
+    // 用目前的寬度（拉伸後會改變）；欄位整個被隱藏時用分析時的寬度
+    const live = col.els.every(isHidden) ? col.width : Math.round(col.els[0].getBoundingClientRect().width);
+    const w = col.fullWidth ? `${col.name}為全寬` : `${col.name}寬 ${live}px`;
+    const others = allBlocks().filter((x) => x.columnId === col.id && x !== b && !x.el.contains(b.el) && !b.el.contains(x.el));
+    if (!others.length) return `${w}，同一欄沒有其他區塊`;
+    return `${w}，同一欄還有：` + others.map((x) => {
+      const st = stateOf(x);
+      return x.name + (st.hidden ? (st.source === 'rule' ? '（已由規則隱藏）' : '（已隱藏）') : '');
+    }).join('、');
+  }
+
+  /** 隱藏整個欄位前的空間變化預覽（FR-23） */
+  function previewOf(col) {
+    if (col.role === 'header' || col.role === 'footer') return { text: '隱藏後下方內容上移' };
+    if (col.role !== 'side') return null;
+    const main = mainColumn();
+    // 正文欄已由網站規則拉伸（不是本次拉伸的）時無法重新計算，不承諾擴展
+    const foreign = main && main.els[0].hasAttribute(DC.STRETCH) && !(stretchState && stretchState.el === main.els[0]);
+    if (!main || foreign || col.layout === 'absolute' || !col.releasable || main.layout === 'absolute'
+      || !DC.canStretchColumn(main.els[0], layoutContainer())) {
+      return { text: '這個版面無法自動擴展，只會隱藏', warn: true };
+    }
+    const hiddenSides = analysis.columns.filter((c) => c.role === 'side' && c !== col && c.els.every(isHidden)).map((c) => c.id);
+    const from = window.DCAnalyze.expandedWidth(analysis, hiddenSides);
+    const to = window.DCAnalyze.expandedWidth(analysis, [...hiddenSides, col.id]);
+    return { text: `隱藏後正文欄可從 ${from}px 擴展到 ${to}px` };
   }
 
   function renderButtons() {
     $('[data-a="undo"]').disabled = !undoStack.length;
     $('[data-a="reset"]').disabled = !undoStack.length;
-    $('[data-a="save"]').disabled = !undoStack.some((u) => u.rule);
+    $('[data-a="save"]').disabled = !undoStack.some((u) => u.rules.length);
     $('[data-a="clear"]').disabled = !ruleCount;
     $('.tab .count').textContent = String(ruleCount);
     $('.rules-sum').textContent = ruleCount
@@ -352,6 +444,7 @@ button{font-family:inherit;}
   function select(b, { toggle = true } = {}) {
     if (!b) return;
     selectedEl = toggle && selectedEl === b.el ? null : b.el;
+    scope = selectedEl ? defaultScope(b) : null;
     render();
     if (selectedEl) {
       const row = listEl.querySelector(`.item[data-block="${CSS.escape(b.id)}"]`);
@@ -362,10 +455,84 @@ button{font-family:inherit;}
   // ============ 操作 ============
   const hiddenNow = () => new Set(document.querySelectorAll('[' + DC.HIDE + ']'));
 
+  /** 執行 fn 並找出它新隱藏的元素，記為本次隱藏；回傳 { result, forget() } */
+  function trackHides(fn) {
+    const before = hiddenNow();
+    const result = fn();
+    const added = [...hiddenNow()].filter((x) => !before.has(x));
+    added.forEach((x) => sessionHidden.add(x));
+    return { result, forget() { added.forEach((x) => sessionHidden.delete(x)); } };
+  }
+  const ruleFor = (el, action) => ({ sel: DC.cssPath(el), action });
+  const widthOf = (el) => Math.round(el.getBoundingClientRect().width);
+
+  // 本次在面板中拉伸正文欄的狀態；同一時間只有一份，隱藏另一側欄時依新的隱藏狀態重新拉伸
+  let stretchState = null; // { el, undo }
+
+  /** 拉伸正文欄並套用行寬上限（FR-13、FR-14）；失敗回傳 { error } */
+  function stretchMain({ measure = true } = {}) {
+    const main = mainColumn();
+    if (!main) return { error: '這個頁面沒有找到正文欄，無法拉伸' };
+    if (main.layout === 'absolute') return { error: '這個版面是絕對定位，無法拉伸' };
+    const el = main.els[0];
+    if (el.hasAttribute(DC.STRETCH)) return { error: '正文欄已經拉伸過了' };
+    const container = layoutContainer();
+    if (!DC.canStretchColumn(el, container)) return { error: '這個版面無法自動擴展，正文欄維持原本寬度' };
+    const s = DC.stretchColumn(el, container);
+    if (!s) return { error: '正文欄無法拉伸' };
+    const m = measure ? DC.setMeasure(el, true) : null;
+    stretchState = { el, undo() { if (m) m.undo(); s.undo(); } };
+    return stretchState;
+  }
+
+  /** 取消本次的拉伸；回傳原本的行寬上限是否開啟（供重新拉伸時沿用） */
+  function unstretch() {
+    if (!stretchState) return null;
+    const measure = stretchState.el.hasAttribute(DC.MEASURE);
+    stretchState.undo();
+    stretchState = null;
+    return { measure };
+  }
+
+  /** 依目前的隱藏狀態重新拉伸（沿用原本的行寬上限設定） */
+  function restretch(prev) {
+    if (!prev) return null;
+    const r = stretchMain({ measure: prev.measure });
+    return r.error ? null : r;
+  }
+
+  /** 隱藏範圍；可釋出空間的側欄同一步驟拉伸正文欄（一筆復原、兩條規則） */
+  function hideScope(sc) {
+    const t = trackHides(() => sc.els.map((el) => DC.hide(el)).filter(Boolean));
+    const undos = t.result;
+    if (!undos.length) { status(`${sc.label}已經是隱藏狀態`); return false; }
+    const rules = sc.els.map((el) => ruleFor(el, 'hide'));
+    let stretched = null, prev = null;
+    const col = sc.kind === 'column' ? sc.column : null;
+    if (col && col.role === 'side' && col.releasable > 0) {
+      // 正文欄已經拉伸過（例如先隱藏了另一側的側欄）：取消原本的拉伸，依新的隱藏狀態重新拉伸
+      prev = unstretch();
+      const r = prev ? stretchMain({ measure: prev.measure }) : stretchMain();
+      if (!r.error) { stretched = r; if (!prev) rules.push(ruleFor(r.el, 'stretch')); }
+      else if (prev) restretch(prev);
+    }
+    undoStack.push({
+      label: `隱藏${sc.label}`, rules,
+      undo() {
+        if (stretched) unstretch();
+        [...undos].reverse().forEach((u) => u.undo());
+        t.forget();
+        restretch(prev);
+      },
+    });
+    status(stretched ? `已隱藏${sc.label}，正文欄擴展到 ${widthOf(stretched.el)}px` : `已隱藏${sc.label}`);
+    return true;
+  }
+
   /** 執行一個操作並記錄到復原堆疊；回傳是否成功 */
   function perform(kind, b) {
-    const el = b.el;
     if (kind === 'show') {
+      const el = b.el;
       // 顯示：移除隱藏屬性（本次或規則加上的皆可），可再復原
       if (!el.hasAttribute(DC.HIDE)) {
         status(`${b.name}是隨所在欄位一起隱藏的，請顯示該欄位或按復原`);
@@ -375,28 +542,69 @@ button{font-family:inherit;}
       el.removeAttribute(DC.HIDE);
       sessionHidden.delete(el);
       undoStack.push({
-        label: `顯示${b.name}`, rule: null,
+        label: `顯示${b.name}`, rules: [],
         undo() { el.setAttribute(DC.HIDE, ''); if (wasSession) sessionHidden.add(el); },
       });
       status(`已顯示${b.name}`);
       return true;
     }
-    const fn = { hide: DC.hide, stretch: DC.stretch, focus: DC.focus }[kind];
-    const before = hiddenNow();
-    const result = fn(el);
-    if (!result) {
-      status(kind === 'hide' ? `${b.name}已經是隱藏狀態` : `${b.name}已經拉伸過了`);
-      return false;
+    if (kind === 'eye-hide') return hideScope(blockScope(b));
+    const sc = scope && selectedEl === b.el ? scope : blockScope(b);
+    if (kind === 'hide') return hideScope(sc);
+    if (kind === 'stretch') {
+      const r = stretchMain();
+      if (r.error) { status(r.error); return false; }
+      undoStack.push({ label: '拉伸正文欄', rules: [ruleFor(r.el, 'stretch')], undo() { unstretch(); } });
+      status(`已拉伸正文欄到 ${widthOf(r.el)}px，文字行寬維持 45em`);
+      return true;
     }
-    const added = [...hiddenNow()].filter((x) => !before.has(x));
-    added.forEach((x) => sessionHidden.add(x));
+    if (kind === 'focus') {
+      // 欄位由多個元素組成時（例如頁首）全部保留
+      const t = trackHides(() => DC.focusMany(sc.els));
+      if (!t.result) { status(`無法只保留${sc.label}：找不到它在頁面上的位置`); return false; }
+      // 目前的規則格式只能保留單一元素；多個元素的欄位先不存規則，避免下次套用時隱藏同欄的其他元素
+      const rules = sc.els.length === 1 ? [ruleFor(sc.el, 'focus')] : [];
+      undoStack.push({ label: `只保留${sc.label}`, rules, undo() { t.result.undo(); t.forget(); } });
+      status(`已只保留${sc.label}，其他區塊都已隱藏`);
+      return true;
+    }
+    if (kind === 'measure') {
+      const main = mainColumn();
+      const el = main && main.els[0];
+      if (!el) return false;
+      const on = !el.hasAttribute(DC.MEASURE);
+      const m = DC.setMeasure(el, on);
+      undoStack.push({ label: on ? '開啟行寬上限' : '關閉行寬上限', rules: [], undo: m.undo });
+      status(on ? '已限制文字行寬為 45em' : '已取消文字行寬限制');
+      return true;
+    }
+    return false;
+  }
+
+  /** 組標題的全部隱藏／全部顯示（FR-25），各為一筆復原紀錄 */
+  function batch(catKey) {
+    const cat = CATS.find((c) => c.key === catKey);
+    const items = allBlocks().filter((b) => b.category === catKey);
+    if (!cat || !items.length) return false;
+    if (items.every((b) => stateOf(b).hidden)) {
+      const els = items.map((b) => b.el).filter((el) => el.hasAttribute(DC.HIDE));
+      if (!els.length) { status(`${cat.label}是隨所在欄位一起隱藏的，請顯示該欄位或按復原`); return false; }
+      const wasSession = els.filter((el) => sessionHidden.has(el));
+      els.forEach((el) => { el.removeAttribute(DC.HIDE); sessionHidden.delete(el); });
+      undoStack.push({
+        label: `全部顯示${cat.label}`, rules: [],
+        undo() { els.forEach((el) => el.setAttribute(DC.HIDE, '')); wasSession.forEach((el) => sessionHidden.add(el)); },
+      });
+      status(`已顯示全部${cat.label}（${els.length} 個）`);
+      return true;
+    }
+    const targets = items.filter((b) => !stateOf(b).hidden).map((b) => b.el);
+    const t = trackHides(() => targets.map((el) => DC.hide(el)).filter(Boolean));
     undoStack.push({
-      label: `${ACTION_NAMES[kind]}${b.name}`,
-      rule: { sel: DC.cssPath(el), action: kind },
-      undo() { result.undo(); added.forEach((x) => sessionHidden.delete(x)); },
+      label: `全部隱藏${cat.label}`, rules: targets.map((el) => ruleFor(el, 'hide')),
+      undo() { [...t.result].reverse().forEach((u) => u.undo()); t.forget(); },
     });
-    const done = { hide: `已隱藏${b.name}`, stretch: `已拉伸${b.name}`, focus: `已只保留${b.name}，其他區塊都已隱藏` };
-    status(done[kind]);
+    status(`已隱藏全部${cat.label}（${t.result.length} 個）`);
     return true;
   }
 
@@ -433,9 +641,8 @@ button{font-family:inherit;}
     const key = DC.storageKey();
     const data = await chrome.storage.local.get(key);
     const merged = [...(data[key] || [])];
-    for (const u of undoStack) {
-      const r = u.rule;
-      if (r && !merged.some((m) => m.sel === r.sel && m.action === r.action)) merged.push(r);
+    for (const r of undoStack.flatMap((u) => u.rules)) {
+      if (!merged.some((m) => m.sel === r.sel && m.action === r.action)) merged.push(r);
     }
     await chrome.storage.local.set({ [key]: merged });
     ruleCount = merged.length;
@@ -523,6 +730,7 @@ button{font-family:inherit;}
     };
     customBlocks.push(b);
     selectedEl = el;
+    scope = defaultScope(b);
     render();
     status(`已加入${b.name}`);
   }
@@ -539,7 +747,7 @@ button{font-family:inherit;}
     if (!running) return;
     place(hl.hover, hoverEl, 2);
     place(hl.sel, selectedEl, 4);
-    const sr = place(hl.scope, scope && scope.el, 6);
+    const sr = place(hl.scope, scope && scope.kind === 'column' ? scope.el : null, 6);
     if (sr) {
       hl.label.textContent = `作用範圍：${scope.label}`;
       Object.assign(hl.label.style, { display: 'block', left: sr.left + 4 + 'px', top: Math.max(4, sr.bottom - 34) + 'px' });
@@ -560,8 +768,11 @@ button{font-family:inherit;}
     const item = t.closest('.item');
     const b = item ? blockById(item.dataset.block) : null;
     if (a === 'select') select(b);
-    else if (a === 'eye') act(stateOf(b).hidden ? 'show' : 'hide', b);
-    else if (a === 'hide' || a === 'stretch' || a === 'focus') act(a, b);
+    else if (a === 'eye') act(stateOf(b).hidden ? 'show' : 'eye-hide', b);
+    else if (a === 'hide' || a === 'stretch' || a === 'focus' || a === 'measure') act(a, b);
+    else if (a === 'scope-block' && b) { scope = blockScope(b); render(); }
+    else if (a === 'scope-column' && b && colOf(b)) { scope = columnScope(colOf(b)); render(); }
+    else if (a === 'batch') { if (batch(t.dataset.cat)) render(); }
     else if (a === 'pick') startPick();
     else if (a === 'close') toggle();
     else if (a === 'side') panel.classList.toggle('left');
@@ -597,7 +808,13 @@ button{font-family:inherit;}
       getMain: () => (analysis ? analysis.main : null),
       select: (el) => { const b = blockByEl(el); if (b) select(b, { toggle: false }); return !!b; },
       getSelected: () => selectedEl,
-      setScope: (el, label) => { scope = el ? { el, label } : null; render(); },
+      // el 可為陣列：模擬由多個元素組成的欄位
+      setScope: (el, label) => {
+        const els = Array.isArray(el) ? el : el ? [el] : [];
+        scope = els.length ? { kind: 'column', el: els[0], els, label, column: null } : null;
+        render();
+      },
+      getScope: () => (scope ? { kind: scope.kind, label: scope.label, el: scope.el } : null),
       undoStack,
     },
   };

@@ -223,16 +223,149 @@ test.describe('T1', () => {
     for (const a of ['undo', 'reset', 'save']) await expect(btn(page, a)).toBeEnabled();
   });
 
-  test('FR-13 拉伸：隱藏右側欄區塊後拉伸文章，主欄變寬且沒有水平捲軸（v0.1 行為）', async ({ page }) => {
+  // ---- column-scoped-actions：作用範圍、預覽、依範圍的操作 ----
+  const POP = '熱門新聞（3 則連結）';
+  const scopeOf = (page) => page.evaluate(() => window.__dcUI._debug.getScope());
+  const mainWidth = (page) => t(page, 'main-col').evaluate((el) => Math.round(el.getBoundingClientRect().width));
+  const hOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+  test('AC-29 選取文章時作用範圍預設為只有此區塊', async ({ page }) => {
+    await row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('.r').click();
+    expect((await scopeOf(page)).kind).toBe('block');
+    await expect(row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('[role="radio"][aria-checked="true"]')).toHaveText('只有此區塊');
+    await expect(row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('button[data-a="hide"]')).toHaveText('隱藏');
+    // FR-23：區塊範圍只用「已選取」反白，不另畫作用範圍與標籤
+    await expect(page.locator(`${P} .hl-sel`)).toBeVisible();
+    await expect(page.locator(`${P} .hl-scope`)).toBeHidden();
+    await expect(page.locator(`${P} .hl-label`)).toBeHidden();
+  });
+
+  test('FR-22 選取熱門新聞時預設整個右側欄', async ({ page }) => {
+    await row(page, POP).locator('.r').click();
+    expect(await scopeOf(page)).toMatchObject({ kind: 'column', label: '右側欄' });
+    await expect(row(page, POP).locator('[role="radio"]')).toHaveText(['只有此區塊', '整個右側欄']);
+    await expect(row(page, POP).locator('[role="radio"][aria-checked="true"]')).toHaveText('整個右側欄');
+    await expect(row(page, POP).locator('.ops button')).toHaveText(['隱藏右側欄', '拉伸', '只保留']);
+  });
+
+  test('FR-22 切換為只有此區塊後只隱藏熱門新聞', async ({ page }) => {
+    await row(page, POP).locator('.r').click();
+    await row(page, POP).locator('[data-a="scope-block"]').click();
+    await expect(row(page, POP).locator('button[data-a="hide"]')).toHaveText('隱藏');
+    await row(page, POP).locator('button[data-a="hide"]').click();
+    expect(await isDisplayed(t(page, 'popular'))).toBe(false);
+    expect(await isDisplayed(t(page, 'sidebar'))).toBe(true);
+    expect(await t(page, 'sidebar').evaluate((el) => el.getBoundingClientRect().width)).toBe(300);
+    expect(await mainWidth(page)).toBe(620);
+  });
+
+  test('AC-30 選取熱門新聞時預覽整個右側欄與 620→950px', async ({ page }) => {
+    await row(page, POP).locator('.r').click();
+    await expect(page.locator(`${P} .hl-scope`)).toBeVisible();
+    await expect(page.locator(`${P} .hl-label`)).toHaveText('作用範圍：右側欄');
+    const [box, side] = await Promise.all([page.locator(`${P} .hl-scope`).boundingBox(), t(page, 'sidebar').boundingBox()]);
+    expect(box.x <= side.x && box.x + box.width >= side.x + side.width).toBe(true);
+    await expect(row(page, POP).locator('.info')).toHaveText('右側欄寬 300px，同一欄還有：側欄廣告 300×250');
+    await expect(row(page, POP).locator('.pv')).toHaveText('隱藏後正文欄可從 620px 擴展到 950px');
+    await expect(page.locator(`${P} .trow .tcol`).nth(1)).toHaveClass(/scope/);
+    // 只預覽，頁面不變
+    expect(await isDisplayed(t(page, 'sidebar'))).toBe(true);
+    expect(await mainWidth(page)).toBe(620);
+  });
+
+  test('FR-23 頁首欄位的預覽為「隱藏後下方內容上移」', async ({ page }) => {
+    await row(page, '頁首選單（4 個連結）').locator('.r').click();
+    await expect(row(page, '頁首選單（4 個連結）').locator('.pv')).toHaveText('隱藏後下方內容上移');
+    await expect(row(page, '頁首選單（4 個連結）').locator('.info')).toHaveText('頁首為全寬，同一欄沒有其他區塊');
+  });
+
+  test('AC-16 隱藏右側欄後主欄 950px 且無水平捲軸', async ({ page }) => {
+    await row(page, POP).locator('.r').click();
+    await row(page, POP).locator('button[data-a="hide"]').click();
+    expect(await isDisplayed(t(page, 'sidebar'))).toBe(false);
+    expect(Math.abs((await mainWidth(page)) - 950)).toBeLessThanOrEqual(4);
+    expect(await hOverflow(page)).toBeLessThanOrEqual(0);
+    await expect(status(page)).toHaveText('已隱藏右側欄，正文欄擴展到 950px');
+    await expect(row(page, POP).locator('.ps')).toHaveText('右側欄 · 隨欄位隱藏');
+    await expect(row(page, POP).locator('.chip')).toHaveText('本次');
+    await expect(row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('.chip')).toHaveText('已拉伸');
+    await expect(row(page, '相關新聞（3 則連結）').locator('.chip')).toHaveCount(0); // UI-08：只有正文標示已拉伸
+    await expect(page.locator(`${P} .layout .v`)).toHaveText('單欄（已整理）');
+  });
+
+  test('FR-13 隱藏右側欄後復原一次即恢復 620px', async ({ page }) => {
+    const s0 = await snapshot(page);
+    await row(page, POP).locator('.r').click();
+    await row(page, POP).locator('button[data-a="hide"]').click();
+    await btn(page, 'undo').click();
+    expect(await isDisplayed(t(page, 'sidebar'))).toBe(true);
+    expect(await mainWidth(page)).toBe(620);
+    expect(await snapshot(page)).toEqual(s0);
+    await expect(status(page)).toHaveText('已復原：隱藏右側欄');
+  });
+
+  test('AC-17 拉伸後段落 ≤ 45em 置中、相關新聞使用全寬', async ({ page }) => {
+    await row(page, POP).locator('.r').click();
+    await row(page, POP).locator('button[data-a="hide"]').click();
+    await row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('.r').click();
+    await expect(row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('button[data-a="stretch"]')).toBeDisabled(); // 已隨隱藏右側欄拉伸
+    const ps = await t(page, 'article').locator('p').evaluateAll((els) => els.map((p) => {
+      const r = p.getBoundingClientRect(), a = p.parentElement.getBoundingClientRect();
+      return { w: r.width, max: parseFloat(getComputedStyle(p).fontSize) * 45, l: r.left - a.left, r: a.right - r.right };
+    }));
+    for (const p of ps) { expect(p.w).toBeLessThanOrEqual(p.max + 0.5); expect(Math.abs(p.l - p.r)).toBeLessThanOrEqual(1); }
+    const grid = await t(page, 'related').locator('.related-grid').evaluate((el) => Math.round(el.getBoundingClientRect().width));
+    expect(grid).toBe(await mainWidth(page));
+    // 標題、作者列與段落左緣對齊（依設計稿 02-after-hide）
+    const lefts = await t(page, 'article').evaluate((a) => ['h1', '.byline', 'p'].map((s) => Math.round(a.querySelector(s).getBoundingClientRect().left)));
+    expect(new Set(lefts).size).toBe(1);
+    await expect(row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('.info')).toContainText('主欄寬 950px');
+  });
+
+  test('FR-14 關閉行寬上限後段落回到全寬', async ({ page }) => {
+    await row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('.r').click();
+    await row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('button[data-a="stretch"]').click();
+    const box = row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('input[data-a="measure"]');
+    await expect(box).toBeChecked();
+    await box.click();
+    await expect(row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('input[data-a="measure"]')).not.toBeChecked();
+    const full = await t(page, 'article').locator('p').first().evaluate((p) => Math.round(p.getBoundingClientRect().width) === Math.round(p.parentElement.getBoundingClientRect().width));
+    expect(full).toBe(true);
+    await btn(page, 'undo').click(); // 復原：行寬上限回來
+    expect(await t(page, 'main-col').evaluate((el) => el.hasAttribute('data-dc-measure'))).toBe(true);
+  });
+
+  test('FR-13 拉伸停在 950px 不撐到視窗寬', async ({ page }) => {
     await page.evaluate(() => window.DC.hide(document.querySelector('[data-t="sidebar"]')));
     await row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('.r').click();
     await row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('button[data-a="stretch"]').click();
-    expect(await t(page, 'main-col').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(620);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-    await expect(status(page)).toHaveText('已拉伸文章｜研究團隊發現新的珊瑚復育方法');
+    expect(await mainWidth(page)).toBe(950);
+    expect(await t(page, 'layout').evaluate((el) => el.getBoundingClientRect().width)).toBe(950);
+    await expect(status(page)).toHaveText('已拉伸正文欄到 950px，文字行寬維持 45em');
   });
 
-  test('FR-15 只保留文章：其他區塊全部隱藏', async ({ page }) => {
+  test('AC-32 廣告組全部隱藏後兩個廣告同時隱藏並顯示全部顯示', async ({ page }) => {
+    const ad = group(page, '廣告');
+    await expect(ad.locator('.glink')).toHaveText('全部隱藏');
+    await ad.locator('.glink').click();
+    expect(await isDisplayed(t(page, 'side-ad'))).toBe(false);
+    expect(await isDisplayed(t(page, 'inline-ad'))).toBe(false);
+    await expect(group(page, '廣告').locator('.gn')).toHaveText('2 · 已全部隱藏');
+    await expect(group(page, '廣告').locator('.glink')).toHaveText('全部顯示');
+    await group(page, '廣告').locator('.glink').click();
+    expect(await isDisplayed(t(page, 'side-ad'))).toBe(true);
+    expect(await isDisplayed(t(page, 'inline-ad'))).toBe(true);
+  });
+
+  test('FR-25 全部隱藏後復原一次兩個廣告都恢復', async ({ page }) => {
+    await group(page, '廣告').locator('.glink').click();
+    await btn(page, 'undo').click();
+    expect(await isDisplayed(t(page, 'side-ad'))).toBe(true);
+    expect(await isDisplayed(t(page, 'inline-ad'))).toBe(true);
+    await expect(btn(page, 'undo')).toBeDisabled();
+  });
+
+  test('AC-18 只保留文章時其他區塊全部隱藏', async ({ page }) => {
     await row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('.r').click();
     await row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('button[data-a="focus"]').click();
     for (const name of ['header', 'sidebar', 'related', 'footer']) expect(await isDisplayed(t(page, name)), name).toBe(false);
@@ -241,7 +374,7 @@ test.describe('T1', () => {
     await expect(row(page, '頁尾').locator('.chip')).toHaveText('本次');
   });
 
-  test('FR-16 隱藏、拉伸、只保留後復原三次，每次撤銷一步並回到原狀', async ({ page }) => {
+  test('AC-19 隱藏、拉伸、只保留後復原三次，每次撤銷一步並回到原狀', async ({ page }) => {
     const article = '文章｜研究團隊發現新的珊瑚復育方法';
     const s0 = await snapshot(page);
     await rowBtn(page, '熱門新聞（3 則連結）', 'eye').click();
@@ -256,13 +389,13 @@ test.describe('T1', () => {
     expect(await snapshot(page)).toEqual(s2);
     await btn(page, 'undo').click();
     expect(await snapshot(page)).toEqual(s1);
-    await expect(status(page)).toHaveText(`已復原：拉伸${article}`);
+    await expect(status(page)).toHaveText('已復原：拉伸正文欄');
     await btn(page, 'undo').click();
     expect(await snapshot(page)).toEqual(s0);
     await expect(btn(page, 'undo')).toBeDisabled();
   });
 
-  test('FR-16 全部還原回到開啟面板時的狀態', async ({ page }) => {
+  test('AC-20 全部還原回到開啟面板時的狀態', async ({ page }) => {
     const s0 = await snapshot(page);
     await rowBtn(page, '相關新聞（3 則連結）', 'eye').click();
     await rowBtn(page, '側欄廣告 300×250', 'eye').click();
@@ -292,6 +425,67 @@ test.describe('T1', () => {
     await expect(row(page, '主欄的自訂區塊').locator('.ps')).toHaveText('主欄 · 框選加入');
     await expect(row(page, '主欄的自訂區塊')).toHaveClass(/open/);
   });
+});
+
+test('AC-27 T6 React 頁面隱藏與拉伸後互動正常', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto('/t6-react.html');
+  await openPanel(page);
+  const side = page.locator(`${P} .item`).filter({ hasText: '即時資訊' });
+  await side.locator('.r').click();
+  await expect(side.locator('button[data-a="hide"]')).toHaveText('隱藏右側欄');
+  await side.locator('button[data-a="hide"]').click();
+  expect(await isDisplayed(t(page, 'sidebar'))).toBe(false);
+  expect(Math.round(await t(page, 'main-col').evaluate((el) => el.getBoundingClientRect().width))).toBe(950);
+  // 時鐘仍在重新渲染被隱藏的側欄，頁面互動照常
+  await page.waitForTimeout(1200);
+  await t(page, 'counter').click();
+  await expect(t(page, 'count')).toHaveText('1');
+  await page.locator('#msg').fill('隱藏後留言');
+  await page.getByRole('button', { name: '送出' }).click();
+  await expect(t(page, 'form-status')).toHaveText('已送出 1 則');
+  await t(page, 'nav-tech').click();
+  await expect(t(page, 'nav-current')).toHaveText('目前：tech');
+  expect(errors).toEqual([]);
+});
+
+test('FR-23 grid 無法擴展時預覽寫明只會隱藏，隱藏後不標示已拉伸', async ({ page }) => {
+  await page.goto('/t2-grid.html');
+  await t(page, 'grid').evaluate((el) => { el.style.gridTemplateColumns = '240px 640px 240px 40px'; });
+  await openPanel(page);
+  const toc = page.locator(`${P} .item`).filter({ hasText: '本文目錄' });
+  await toc.locator('.r').click();
+  await expect(toc.locator('.pv')).toHaveText('這個版面無法自動擴展，只會隱藏');
+  await toc.locator('button[data-a="hide"]').click();
+  await expect(page.locator(`${P} .status`)).toHaveText('已隱藏左側欄');
+  await expect(page.locator(`${P} .item`).filter({ hasText: '文章｜' }).locator('.chip')).toHaveCount(0);
+});
+
+test('FR-13 T9 絕對定位版面拒絕拉伸並說明，側欄預覽不承諾擴展', async ({ page }) => {
+  await page.goto('/t9-absolute.html');
+  await openPanel(page);
+  const art = page.locator(`${P} .item`).filter({ hasText: '文章｜' });
+  await art.locator('.r').click();
+  await art.locator('button[data-a="stretch"]').click();
+  await expect(page.locator(`${P} .status`)).toHaveText('這個版面是絕對定位，無法拉伸');
+  expect(await t(page, 'main-col').evaluate((el) => el.hasAttribute('data-dc-stretch'))).toBe(false);
+  await expect(btn(page, 'undo')).toBeDisabled();
+  const side = page.locator(`${P} .item`).filter({ hasText: '本週活動' });
+  await side.locator('.r').click();
+  await expect(side.locator('.pv')).toHaveText('這個版面無法自動擴展，只會隱藏');
+});
+
+test('FR-13 T8 浮動版面隱藏右側欄後正文欄 1000px，左側外距保留', async ({ page }) => {
+  await page.goto('/t8-float.html');
+  await openPanel(page);
+  const side = page.locator(`${P} .item`).filter({ hasText: '最新消息' });
+  await side.locator('.r').click();
+  await expect(side.locator('.pv')).toHaveText('隱藏後正文欄可從 670px 擴展到 1000px');
+  await side.locator('button[data-a="hide"]').click();
+  expect(await t(page, 'main-col').evaluate((el) => [el.getBoundingClientRect().width, getComputedStyle(el).marginLeft])).toEqual([1000, '100px']);
+  await expect(page.locator(`${P} .status`)).toHaveText('已隱藏右側欄，正文欄擴展到 1000px');
 });
 
 test('AC-12 T5 列表頁：「正文」組為空並顯示「未找到明確正文」', async ({ page }) => {
@@ -332,3 +526,45 @@ for (const url of ['/t1-news.html', '/t2-grid.html', '/t3-large.html?n=200', '/t
     }
   });
 }
+
+// ---- 程式審查後補充 ----
+
+test('FR-13 T2 先後隱藏左右兩側欄：正文欄依新的隱藏狀態重新擴展，復原逐步回到原狀', async ({ page }) => {
+  await page.goto('/t2-grid.html');
+  await openPanel(page);
+  const w = (n) => t(page, n).evaluate((el) => Math.round(el.getBoundingClientRect().width));
+  const full = 240 + 24 + 640 + 24 + 240;
+  const left = page.locator(`${P} .item`).filter({ hasText: '本文目錄' });
+  await left.locator('.r').click();
+  await left.locator('button[data-a="hide"]').click();
+  expect(await w('article')).toBe(240 + 24 + 640);
+  const right = page.locator(`${P} .item`).filter({ hasText: '延伸閱讀' });
+  await right.locator('.r').click();
+  await expect(right.locator('.pv')).toHaveText(`隱藏後正文欄可從 904px 擴展到 ${full}px`);
+  await right.locator('button[data-a="hide"]').click();
+  expect(await w('article')).toBe(full);
+  await expect(status(page)).toHaveText(`已隱藏右側欄，正文欄擴展到 ${full}px`);
+  // 規則只存一條拉伸
+  const rules = await page.evaluate(() => window.__dcUI._debug.undoStack.flatMap((u) => u.rules.map((r) => r.action)));
+  expect(rules.filter((a) => a === 'stretch')).toHaveLength(1);
+  await btn(page, 'undo').click();
+  expect(await w('article')).toBe(904);
+  await btn(page, 'undo').click();
+  expect(await w('article')).toBe(640);
+  expect(await t(page, 'article').evaluate((el) => el.hasAttribute('data-dc-stretch'))).toBe(false);
+});
+
+test('FR-15 只保留多個元素組成的欄位：兩者都保留，但不存成網站規則', async ({ page }) => {
+  await page.goto('/t1-news.html');
+  await openPanel(page);
+  await page.evaluate(() => {
+    const d = window.__dcUI._debug;
+    d.select(document.querySelector('[data-t="header"]'));
+    d.setScope([document.querySelector('[data-t="header"]'), document.querySelector('[data-t="footer"]')], '頁首');
+  });
+  await page.locator(`${P} .item.open button[data-a="focus"]`).click();
+  const shown = (n) => t(page, n).evaluate((el) => el.getClientRects().length > 0);
+  expect([await shown('header'), await shown('footer'), await shown('layout')]).toEqual([true, true, false]);
+  const last = await page.evaluate(() => window.__dcUI._debug.undoStack.at(-1).rules);
+  expect(last).toEqual([]);
+});

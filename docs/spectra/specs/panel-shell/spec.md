@@ -20,6 +20,7 @@ The extension SHALL inject the panel when the user presses the toolbar icon or `
 - **WHEN** the user presses the toolbar icon on a `chrome://` page
 - **THEN** no panel appears and the background script logs a warning without raising an error
 
+---
 ### Requirement: Panel side (FR-02)
 
 The panel SHALL open on the right edge of the viewport and SHALL provide a header button that moves it to the left edge and back.
@@ -29,6 +30,7 @@ The panel SHALL open on the right edge of the viewport and SHALL provide a heade
 - **WHEN** the panel is on the right and the user presses the side button twice
 - **THEN** the panel moves to the left edge after the first press and returns to the right edge after the second
 
+---
 ### Requirement: Panel structure (UI-01)
 
 The panel SHALL show, from top to bottom: a header with the title 「頁面整理」, the current hostname, a 「框選」 button, a side button and a close button; a tab bar with 「這個頁面」 and 「網站規則」, where the latter shows the number of saved rules for the hostname. The 「這個頁面」 tab SHALL contain, in order, the layout summary with thumbnail, the category list, a status line, and an undo bar with 「復原」, 「全部還原」 and 「儲存為網站規則」.
@@ -43,6 +45,7 @@ The panel SHALL show, from top to bottom: a header with the title 「頁面整�
 - **WHEN** the user selects the 「網站規則」 tab
 - **THEN** the category list is hidden and the tab shows the rule count summary and a 「清除全部規則」 button
 
+---
 ### Requirement: Button availability (UI-02)
 
 「復原」 and 「全部還原」 SHALL be disabled while the session has no recorded operation. 「儲存為網站規則」 SHALL be disabled while no recorded operation can be saved as a rule. 「清除全部規則」 SHALL be disabled while the hostname has no saved rules. Disabled buttons SHALL NOT react to clicks.
@@ -57,20 +60,42 @@ The panel SHALL show, from top to bottom: a header with the title 「頁面整�
 - **WHEN** the user hides one block
 - **THEN** 「復原」, 「全部還原」 and 「儲存為網站規則」 become enabled
 
+---
 ### Requirement: Operation feedback (UI-05)
 
-After every operation the status line SHALL describe the result using the block name, and SHALL explain the reason when an operation cannot be performed.
+After every operation the status line SHALL describe the result using the block or column name, and SHALL explain the reason when an operation cannot be performed.
 
 #### Scenario: Hide a block
 
 - **WHEN** the user hides 「相關新聞（3 則連結）」 on T1
 - **THEN** the status line reads 「已隱藏相關新聞（3 則連結）」
 
+#### Scenario: Hide a column
+
+- **WHEN** the user hides the right column of T1
+- **THEN** the status line reads 「已隱藏右側欄，正文欄擴展到 950px」
+
 #### Scenario: Undo
 
-- **WHEN** the user presses 「復原」 after stretching the article
-- **THEN** the status line reads 「已復原：拉伸」 followed by the article block name
+- **WHEN** the user presses 「復原」 after stretching the main column
+- **THEN** the status line reads 「已復原：拉伸正文欄」
 
+
+<!-- @trace
+source: column-scoped-actions
+updated: 2026-11-14
+code:
+  - tests/pages/t8-float.html
+  - app/content.js
+  - tests/pages/t9-absolute.html
+  - CLAUDE.md
+  - app/lib.js
+tests:
+  - tests/inject/layout-ops.spec.js
+  - tests/inject/panel.spec.js
+-->
+
+---
 ### Requirement: Panel does not disturb the page (UI-13, NFR-06)
 
 The panel and its highlight boxes SHALL live in a fixed-position host with an open Shadow DOM, SHALL NOT change the size or position of page elements, and SHALL leave no highlight, mask or marquee on the page after the panel is closed. Page CSS SHALL NOT style panel content and panel CSS SHALL NOT style the page.
