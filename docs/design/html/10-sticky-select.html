@@ -1,0 +1,142 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>頁面整理 v2：選取黏住的頁首</title>
+
+<style>
+body{margin:0}
+a{color:#1F5FD6}a:hover{color:#163F8F}
+.btn{font-family:inherit;font-size:13px;height:32px;padding:0 12px;border:1px solid #CDD0D5;border-radius:6px;background:#FFFFFF;color:#1B1D21;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.btn-pri{background:#1F5FD6;border-color:#1F5FD6;color:#FFFFFF}
+.btn-icon{width:32px;padding:0;justify-content:center}
+.btn:disabled{background:#F4F4F5;border-color:#E3E4E7;color:#8A8F99;cursor:default}
+.ghost{font-family:inherit;width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:#464B55;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.chip{font-size:11px;line-height:18px;padding:0 6px;border-radius:4px;flex:none}
+.tcap{font-size:11px;line-height:20px;color:#5E6470}
+.tcol{display:flex;flex-direction:column;gap:3px;padding:2px;border-radius:3px;border:1px solid #E3E4E7;box-sizing:border-box;min-width:0}
+.tchip{border-radius:2px;font-size:10px;line-height:12px;padding:1px 6px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;gap:3px;box-sizing:border-box;min-width:0}
+.mini{font-family:inherit;width:20px;height:20px;border:0;border-radius:4px;background:transparent;color:#464B55;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.badge{position:absolute;width:12px;height:12px;box-sizing:border-box;border-radius:6px;background:#FFFFFF;border:1px solid #B7AAF0;color:#4B33A8;display:flex;align-items:center;justify-content:center}
+</style>
+
+<style>*{font-family:"Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif}[style*="JetBrains"],.mono{font-family:ui-monospace,monospace!important}</style></head><body>
+<div style="width: 400px; height: 876px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #D9DBDF; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; font-family: 'Noto Sans TC', system-ui, sans-serif; color: #1B1D21">
+<header style="display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid #E6E7EA">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 15px; font-weight: 700">頁面整理</div>
+<div style="font-size: 12px; color: #5E6470">icons.example.com</div>
+</div>
+<button class="btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1"></rect></svg>框選</button>
+<button class="btn btn-icon" type="button" aria-label="關閉面板"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+</header>
+<div role="tablist" aria-label="面板分頁" style="display: flex; padding: 0 16px; gap: 20px; border-bottom: 1px solid #E6E7EA">
+<button role="tab" aria-selected="true" type="button" style="font-family: inherit; font-size: 13px; font-weight: 500; height: 40px; border: 0; background: transparent; padding: 0; color: #1B1D21; box-shadow: inset 0 -2px 0 #1F5FD6; cursor: pointer">這個頁面</button>
+<button role="tab" aria-selected="false" type="button" style="font-family: inherit; font-size: 13px; height: 40px; border: 0; background: transparent; padding: 0; color: #464B55; display: inline-flex; align-items: center; gap: 6px; cursor: pointer">網站規則 <span style="font-size: 11px; line-height: 18px; min-width: 18px; text-align: center; border-radius: 9px; background: #F0F1F3; color: #5E6470">0</span></button>
+</div>
+<section style="padding: 12px 16px; border-bottom: 1px solid #E6E7EA; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 12px; color: #5E6470">版面</span>
+<span style="font-size: 13px; font-weight: 500">6 段頁面</span>
+<span style="margin-left: auto; font-size: 12px; color: #5E6470">9 個欄位 · 11 個區塊</span>
+</div>
+<div style="display: flex; gap: 8px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div class="tcap">整頁</div>
+<div style="position: relative; height: 160px; overflow: hidden; padding: 3px 8px 0 3px; box-sizing: border-box">
+<div role="img" aria-label="整頁縮圖：6 段，由上而下為頁首、第 2 段、第 3 段三欄、第 4 段、第 5 段兩欄、頁尾" style="display: flex; flex-direction: column; gap: 3px">
+<div class="tchip" style="background: #ECE8FB; color: #4B33A8; height: 14px;box-shadow: inset 0 0 0 2px #C2560C;outline: 2px dashed #C2560C; outline-offset: 1px;">頁首<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5.5 2h5M6.5 2v4.5L4 9.5h8L9.5 6.5V2M8 9.5V14"></path></svg></div>
+<div class="tchip" style="background: #FBF0D9; color: #7A4A05; height: 40px; align-items: flex-start; padding-top: 3px;">第 2 段</div>
+<div style="height: 18px; display: flex; gap: 4px"><div style="flex: 1; min-width: 0; display: flex"><div class="tchip" style="background: #FBF0D9; color: #7A4A05; flex: 1; height: 100%;">第 3 段 · 左欄</div></div><div style="flex: 1; min-width: 0; display: flex"><div class="tchip" style="background: #FBF0D9; color: #7A4A05; flex: 1; height: 100%;">第 3 段 · 中欄</div></div><div style="flex: 1; min-width: 0; display: flex"><div class="tchip" style="background: #FBF0D9; color: #7A4A05; flex: 1; height: 100%;">第 3 段 · 右欄</div></div></div>
+<div class="tchip" style="background: #FBF0D9; color: #7A4A05; height: 20px;">第 4 段</div>
+<div style="height: 60px; display: flex; gap: 4px"><div class="tchip" style="background: #FBF0D9; color: #7A4A05; flex: 64; align-items: flex-start; padding-top: 3px;">第 5 段 · 左欄</div><div class="tchip" style="background: #FBF0D9; color: #7A4A05; flex: 30; align-items: flex-start; padding-top: 3px;">第 5 段 · 右欄</div></div>
+<div class="tchip" style="background: #ECE8FB; color: #4B33A8; height: 20px;">頁尾</div>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 8px; bottom: 0; height: 18px; background: linear-gradient(rgba(255,255,255,0), #FFFFFF)"></div>
+<div aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 4px; height: 160px; border-radius: 2px; background: #EEF0F2"><div style="width: 4px; height: 137px; border-radius: 2px; background: #B9BDC4"></div></div>
+</div>
+</div>
+<div style="width: 72px; flex: none; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between"><span class="tcap">畫面</span><button class="mini" type="button" aria-label="最小化畫面縮圖" aria-expanded="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8h9"></path></svg></button></div>
+<div role="img" aria-label="畫面縮圖：頁首黏在頂端、線上客服在右下角、Cookie 通知在底部" style="position: relative; height: 45px; box-sizing: border-box; border: 1px solid #CDD0D5; border-radius: 3px; background: #FAFAFB">
+<div style="position: absolute; left: 2px; right: 2px; top: 2px; height: 6px; border-radius: 2px; background: #ECE8FB; box-shadow: 0 0 0 2px #C2560C;"></div><span class="badge" style="right: -4px; top: -4px"><svg width="8" height="8" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5.5 2h5M6.5 2v4.5L4 9.5h8L9.5 6.5V2M8 9.5V14"></path></svg></span><div style="position: absolute; left: 60px; top: 27px; width: 8px; height: 6px; border-radius: 2px; background: #FBF0D9; box-shadow: inset 0 0 0 1px #E3C88F;"></div><div style="position: absolute; left: 2px; right: 2px; top: 36px; height: 6px; border-radius: 2px; background: #FBF0D9; box-shadow: inset 0 0 0 1px #E3C88F;"></div>
+</div>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 4px; font-size: 11px; line-height: 16px; color: #5E6470"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5.5 2h5M6.5 2v4.5L4 9.5h8L9.5 6.5V2M8 9.5V14"></path></svg>捲動後黏住的區塊，兩個縮圖都會畫出</div>
+</section>
+<div style="flex: 1; overflow: hidden; position: relative">
+<div style="display: flex; flex-direction: column; margin-top: -22px">
+<div style="flex: none"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">48 個項目</div>
+<div style="font-size: 12px; color: #5E6470">第 5 段 · 左欄</div>
+</div>
+<button class="ghost" type="button" aria-label="隱藏48 個項目"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg></button>
+</div></div>
+<div style="flex: none"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">最近更新（6 則連結）</div>
+<div style="font-size: 12px; color: #5E6470">第 5 段 · 右欄</div>
+</div>
+<button class="ghost" type="button" aria-label="隱藏最近更新（6 則連結）"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg></button>
+</div></div>
+<div style="flex: none"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">線上客服</div>
+<div style="font-size: 12px; color: #5E6470">畫面右下角 · 固定</div>
+</div>
+<button class="ghost" type="button" aria-label="隱藏線上客服"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg></button>
+</div></div>
+<div style="flex: none"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Cookie 通知</div>
+<div style="font-size: 12px; color: #5E6470">畫面底部 · 固定</div>
+</div>
+<button class="ghost" type="button" aria-label="隱藏Cookie 通知"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg></button>
+</div></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 28px; flex: none; padding: 0 16px; background: #F7F7F8; font-size: 12px; color: #464B55">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#4B33A8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"></path></svg>
+<span style="font-weight: 500; color: #4B33A8">導覽</span><span>2</span>
+</div>
+<div style="flex: none; background: #FFF7EF; box-shadow: inset 0 0 0 1.5px #C2560C">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">頁首選單（5 個連結）</div>
+<div style="font-size: 12px; color: #5E6470; display: flex; align-items: center; gap: 4px"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5.5 2h5M6.5 2v4.5L4 9.5h8L9.5 6.5V2M8 9.5V14"></path></svg>頁首 · 固定在頂端</div>
+</div>
+<button class="ghost" type="button" aria-label="隱藏頁首選單（5 個連結）"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg></button>
+</div>
+<div style="padding: 2px 16px 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-size: 12px; color: #5E6470; flex: none">作用範圍</span>
+<div role="radiogroup" aria-label="作用範圍" style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #CDD0D5; border-radius: 6px; overflow: hidden; background: #FFFFFF">
+<button role="radio" aria-checked="false" type="button" style="font-family: inherit; font-size: 12px; height: 30px; border: 0; background: #FFFFFF; color: #464B55; cursor: pointer">只有此區塊</button>
+<button role="radio" aria-checked="true" type="button" style="font-family: inherit; font-size: 12px; font-weight: 500; height: 30px; border: 0; background: #1B1D21; color: #FFFFFF; cursor: pointer; white-space: nowrap">整個頁首</button>
+</div>
+</div>
+<div style="font-size: 12px; line-height: 1.6; color: #464B55">頁首寬 1440px，捲動後黏在畫面頂端；同一欄沒有其他區塊</div>
+<div style="display: flex; gap: 6px">
+<button class="btn btn-pri" type="button">隱藏頁首</button>
+<button class="btn" type="button" disabled title="只有含正文的段落可以拉伸">拉伸</button>
+<button class="btn" type="button">只保留</button>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.5; padding: 6px 10px; border-radius: 6px; background: #F2F4F7; color: #464B55">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 13V3M4 7l4-4 4 4"></path></svg>
+隱藏後下方內容上移
+</div>
+</div>
+</div>
+<div style="flex: none"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">頁尾</div>
+<div style="font-size: 12px; color: #5E6470">頁尾 · 版權資訊</div>
+</div>
+<button class="ghost" type="button" aria-label="隱藏頁尾"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg></button>
+</div></div>
+</div>
+<div aria-hidden="true" style="position: absolute; right: 3px; top: 4px; bottom: 4px; width: 4px; border-radius: 2px; background: #EEF0F2"><div style="position: absolute; left: 0; bottom: 0; width: 4px; height: 45%; border-radius: 2px; background: #B9BDC4"></div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid #E6E7EA; background: #F7F7F8">
+<button class="btn" type="button" disabled>復原</button>
+<button class="btn" type="button" disabled>全部還原</button>
+<button class="btn" type="button" disabled style="margin-left: auto">儲存為網站規則</button>
+</div>
+</div>
+</body></html>
