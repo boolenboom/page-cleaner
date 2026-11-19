@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>連結段落｜測試</title>
+<!--
+  T13 正文收斂失敗（iconoir-analysis-fixes）：整頁包在單一外層容器裡，Readability 找到的正文段落分散在兩段，
+  但每一段正文幾乎都是連結文字（連結文字佔一半以上），收斂時都不算，正文無法收斂到任何一段。
+  鎖住規格的例外：正文元素維持原樣，沒有「主欄」、「正文」組為空，版面名稱為「N 段頁面」。
+-->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; color: #1B1D21; font-size: 16px; }
+  header { height: 64px; display: flex; align-items: center; gap: 28px; padding: 0 64px; border-bottom: 1px solid #E3E4E7; }
+  header nav { display: flex; gap: 20px; }
+  header a { color: #1B1D21; text-decoration: none; }
+  .part { padding: 48px 64px; min-height: 200px; }
+  .part p { margin: 0 0 16px; line-height: 1.7; max-width: 760px; }
+  .part a { color: #1F5FD6; }
+  footer { border-top: 1px solid #E3E4E7; padding: 32px 64px; color: #5E6470; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header data-t="header"><strong>連結段落</strong><nav><a href="#a">首頁</a><a href="#b">文件</a><a href="#c">關於</a></nav></header>
+  <div class="part" data-t="part-1">
+    <p>延伸閱讀：<a href="#r1">開源圖示集的授權方式比較，個人與商業專案在使用上的差異整理與常見問題</a></p>
+    <p>延伸閱讀：<a href="#r2">設計系統中的圖示規範，從線條粗細、圓角到尺寸格線的一致性做法與實例</a></p>
+  </div>
+  <div class="part" data-t="part-2">
+    <p>延伸閱讀：<a href="#r3">在前端專案中引用向量圖示的幾種方式，元件、雪碧圖與樣式表各自的優缺點</a></p>
+    <p>延伸閱讀：<a href="#r4">為圖示加上無障礙標籤，讓螢幕閱讀器使用者也能理解按鈕與連結的用途說明</a></p>
+  </div>
+  <footer data-t="footer">© 連結段落</footer>
+</div>
+</body>
+</html>

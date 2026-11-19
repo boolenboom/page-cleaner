@@ -294,7 +294,8 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     }
     let best = null, bestN = 0;
     for (const c of inside) if ((counts.get(c) || 0) > bestN) { best = c; bestN = counts.get(c); }
-    if (!best) return main;
+    // 收斂不到任何一段（正文段落都是連結清單或找不回頁面元素）：視為沒有明確正文，避免「找到正文」卻沒有主欄
+    if (!best) return null;
     const found = article.paras.map((p) => probe(p.slice(0, 40), best)).filter(Boolean);
     if (!found.length) return best;
     const el = found.length === 1 || found[0] === found[found.length - 1]

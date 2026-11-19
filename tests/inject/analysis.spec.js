@@ -178,7 +178,7 @@ test('已被本工具隱藏的區塊仍出現在分析結果，並標示已隱�
 
 // UI-14：名稱、位置、判斷依據會顯示在面板上，不得出現 HTML 標籤名、class、id 或選擇器符號
 const TAG_RE = /(^|[^a-z])(div|span|aside|section|article|header|footer|nav|main|ul|ol|li|h[1-6]|iframe|img|form|a|p)([^a-z]|$)/i;
-for (const url of ['/t1-news.html', '/t2-grid.html', '/t3-large.html?n=200', '/t4-dynamic.html?adEvery=0', '/t5-list.html', '/t6-react.html', '/news/', '/t10-landing.html', '/t11-stats.html', '/t12-cards.html']) {
+for (const url of ['/t1-news.html', '/t2-grid.html', '/t3-large.html?n=200', '/t4-dynamic.html?adEvery=0', '/t5-list.html', '/t6-react.html', '/news/', '/t10-landing.html', '/t11-stats.html', '/t12-cards.html', '/t13-link-paras.html']) {
   test(`UI-14 分析產出的文字不含技術結構：${url}`, async ({ page }) => {
     await page.goto(url);
     await loadAnalyzer(page);
@@ -336,4 +336,25 @@ test('AC-41 T12 大字數字卡片各為 1 個區塊並以大字命名', async (
   expect(cards.map((b) => b.el)).toEqual(['stat-1', 'stat-2', 'stat-3', 'stat-4']);
   expect(cards.map((b) => b.name)).toEqual(['1,671', '100%', '738K', '4.6K']);
   expect(r.blocks.some((b) => b.name.endsWith('的區塊'))).toBe(false);
+});
+
+test('FR-06 T12 超過 24 字的大字開頭以前 24 字加「…」命名', async ({ page }) => {
+  await page.goto('/t12-cards.html');
+  await loadAnalyzer(page);
+  const r = await analyze(page);
+  const notice = r.blocks.filter((b) => b.el === 'notice');
+  expect(notice).toHaveLength(1);
+  expect(notice[0].name).toBe('本週新增天氣、交通與檔案類型共一百二十個全新線條…');
+  expect(notice[0].name).toHaveLength(25);
+});
+
+test('FR-09 T13 正文段落都是連結時無法收斂，視為沒有明確正文', async ({ page }) => {
+  await page.goto('/t13-link-paras.html');
+  await loadAnalyzer(page);
+  const r = await analyze(page);
+  expect(r.mainFound).toBe(false);
+  expect(r.main).toBeNull();
+  expect(r.columns.some((c) => c.role === 'main' || c.name === '主欄')).toBe(false);
+  expect(group(r, 'main')).toHaveLength(0);
+  expect(r.layoutName).toBe('4 段頁面');
 });

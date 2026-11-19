@@ -15,6 +15,13 @@
 
 ## 4. 文件與收尾
 
-- [x] 4.1 [after: 3.1] 規格文件 `docs/頁面整理工具 v1 規格文件.md`：AC 表新增 AC-40～42、測試頁清單新增 T11、T12、W11 備註更新為本變更；`CLAUDE.md` 與 `docs/spectra/config.yaml` 的測試頁說明加上 T11、T12。驗收：內容檢查，三個 AC 的「規格／變更」欄寫 `iconoir-analysis-fixes`。
+- [x] 4.1 [after: 3.1] 規格文件 `docs/頁面整理工具 v1 規格文件.md`：AC 表新增 AC-40～42、測試頁清單新增 T11、T12、W11 備註更新為本變更；`CLAUDE.md` 與 `docs/spectra/config.yaml` 的測試頁說明加上 T11、T12。驗收：內容檢查，AC-40～42 的「需求」欄註明 `iconoir-analysis-fixes`，功能表 FR-05、FR-06、FR-09、FR-24 的「規格／變更」欄列出本變更。
 - [x] 4.2 [after: 4.1] 在 iconoir.com 重跑重現腳本（Playwright 注入分析腳本，1440×900）。驗收：手動確認有「主欄」、數字卡片以大字命名、右側欄只有 1 個畫面項目，結果記入本變更 `design.md` 的實作說明。
 - [x] 4.3 [after: 4.2] 執行 `npm test` 全部通過，`spectra validate iconoir-analysis-fixes` 通過。
+
+## 5. verify 後續
+
+- [x] 5.1 Main content narrowed to one section (FR-05, FR-09) 的例外：收斂失敗時視為沒有明確正文，新增 T13 測試頁 `tests/pages/t13-link-paras.html`。驗收：Playwright `FR-09 T13 正文段落都是連結時無法收斂，視為沒有明確正文`、`FR-09 T13 正文無法收斂時狀態列寫出未找到明確正文`。
+- [x] 5.2 Large text opening a card names the block (FR-06)：規格補上實作的三個條件（後面還有子元素、不含標題元素、不是圖片等單一元素），並在 T12 加 30 字大字的通知框測截斷。驗收：Playwright `FR-06 T12 超過 24 字的大字開頭以前 24 字加「…」命名`。
+- [x] 5.3 Sticky elements counted once in the screen thumbnail (FR-24)：T11 面板測試選取「授權」確認欄位說明含「捲動後黏在畫面頂端」。驗收：Playwright `AC-42 T11 畫面縮圖中黏住的右側欄只有一格`。
+- [x] 5.4 [after: 5.1, 5.2, 5.3] 執行 `npm test` 全部通過，`spectra validate iconoir-analysis-fixes` 通過。

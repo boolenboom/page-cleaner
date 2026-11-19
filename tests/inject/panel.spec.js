@@ -715,4 +715,14 @@ test('AC-42 T11 畫面縮圖中黏住的右側欄只有一格', async ({ page })
   await page.locator(`${P} [data-a="vp-max"]`).click();
   await page.locator(`${P} .vbox .vb[title="第 5 段 · 右欄（3 個區塊）"]`).click();
   await expect(row(page, '篩選')).toHaveClass(/open/);
+  // 黏住欄位裡不是第一個的區塊，欄位說明也寫出黏住
+  await row(page, '授權').locator('.r').click();
+  await expect(row(page, '授權').locator('.info')).toContainText('捲動後黏在畫面頂端');
+});
+
+test('FR-09 T13 正文無法收斂時狀態列寫出未找到明確正文', async ({ page }) => {
+  await page.goto('/t13-link-paras.html');
+  await openPanel(page);
+  await expect(status(page)).toHaveText(/，未找到明確正文$/);
+  await expect(page.locator(`${P} .ghead .gl`, { hasText: /^正文$/ })).toHaveCount(0);
 });
