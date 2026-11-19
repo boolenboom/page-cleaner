@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>數字卡片｜測試</title>
+<!--
+  T12 大字數字卡片（iconoir-analysis-fixes）：四張並排的卡片，每張為 52px 的數字加 14px 的說明，
+  沒有標題元素（問題 2）。文字刻意不足以讓 Readability 判定正文。
+-->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; color: #1B1D21; font-size: 16px; }
+  header { height: 64px; display: flex; align-items: center; gap: 28px; padding: 0 64px; border-bottom: 1px solid #E3E4E7; }
+  header nav { display: flex; gap: 20px; }
+  header a { color: #1B1D21; text-decoration: none; }
+  .stats { display: block; padding: 48px 64px; }
+  .row { display: flex; gap: 32px; }
+  .stat { flex: 1; height: 170px; box-sizing: border-box; border: 1px solid #E3E4E7; border-radius: 12px; padding: 24px; }
+  .num { font-size: 52px; line-height: 1; font-weight: 700; margin-bottom: 16px; }
+  .desc { font-size: 14px; line-height: 1.6; color: #464B55; }
+  footer { border-top: 1px solid #E3E4E7; padding: 32px 64px; color: #5E6470; font-size: 13px; }
+</style>
+</head>
+<body>
+<header data-t="header"><strong>數字卡片</strong><nav><a href="#a">首頁</a><a href="#b">文件</a><a href="#c">關於</a></nav></header>
+<div class="stats" data-t="stats">
+  <div class="row" data-t="row">
+    <div class="stat" data-t="stat-1"><div class="num">1,671</div><div class="desc">個圖示可以使用</div></div>
+    <div class="stat" data-t="stat-2"><div class="num">100%</div><div class="desc">免費、開源</div></div>
+    <div class="stat" data-t="stat-3"><div class="num">738K</div><div class="desc">每月下載次數</div></div>
+    <div class="stat" data-t="stat-4"><div class="num">4.6K</div><div class="desc">個星號</div></div>
+  </div>
+</div>
+<footer data-t="footer">© 數字卡片</footer>
+</body>
+</html>

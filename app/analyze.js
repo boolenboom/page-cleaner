@@ -21,6 +21,9 @@ window.DCAnalyze = window.DCAnalyze || (() => {
   const HERO_TOP_VH = 1.5;  // 主視覺的頂端要在頁面前幾個視窗高度內
   const HERO_MIN_FONT = 28; // 沒有 h1 時，主視覺標題的最小字級（px）
   const HERO_MAX_TEXT = 600; // 主視覺的文字上限（字）
+  const VISUAL_HEADING_MIN_FONT = 24; // 視覺標題（大字段落）的最小字級（px）
+  const VISUAL_HEADING_RATIO = 1.5;   // 視覺標題字級至少是所在元素字級的幾倍
+  const VISUAL_HEADING_MAX_TEXT = 40; // 視覺標題的文字上限（字）
 
   // ============ 基本工具 ============
   const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
@@ -102,31 +105,37 @@ window.DCAnalyze = window.DCAnalyze || (() => {
   // Readability 只輸出乾淨的文章 HTML，不告訴我們是頁面上哪個元素。
   // 取文章第一段與最後一段的文字回到頁面上找，再取共同祖先。
   // 段落太少、太短時視為沒有明確正文（例如搜尋結果列表，AC-12）。
-  function findMain() {
-    if (typeof Readability !== 'function') return null;
+  /** 在 root 底下找出含這段文字、文字最短的元素 */
+  function probe(snippet, root = document.body) {
+    let best = null, bestLen = Infinity;
+    for (const el of root.querySelectorAll('p, li, pre, blockquote, h2, h3, td, div')) {
+      if (el.closest('#dc-host')) continue;
+      const t = norm(el.textContent);
+      if (t.length < 2000 && t.length < bestLen && t.includes(snippet)) { best = el; bestLen = t.length; }
+    }
+    return best;
+  }
+
+  /** 正文元素與 Readability 找到的正文段落文字（之後收斂正文用）；沒有明確正文時 el 為 null */
+  function readArticle() {
+    const none = { el: null, paras: [] };
+    if (typeof Readability !== 'function') return none;
     let article;
-    try { article = new Readability(document.cloneNode(true)).parse(); } catch { return null; }
-    if (!article || !article.content) return null;
+    try { article = new Readability(document.cloneNode(true)).parse(); } catch { return none; }
+    if (!article || !article.content) return none;
     const pdoc = new DOMParser().parseFromString(article.content, 'text/html'); // 不會執行或載入內容
     const paras = [...pdoc.querySelectorAll('p, li, pre, blockquote, h2, h3')]
       .map((p) => norm(p.textContent)).filter((t) => t.length >= 30);
     const total = paras.reduce((n, t) => n + t.length, 0);
-    if (paras.length < 2 || total < 150) return null;
-    const probe = (snippet) => {
-      let best = null, bestLen = Infinity;
-      for (const el of document.body.querySelectorAll('p, li, pre, blockquote, h2, h3, td, div')) {
-        if (el.closest('#dc-host')) continue;
-        const t = norm(el.textContent);
-        if (t.length < 2000 && t.length < bestLen && t.includes(snippet)) { best = el; bestLen = t.length; }
-      }
-      return best;
-    };
+    if (paras.length < 2 || total < 150) return none;
     const first = probe(paras[0].slice(0, 40));
     const last = probe(paras[paras.length - 1].slice(0, 40));
-    if (!first) return null;
-    if (!last || first === last) return first.parentElement;
-    return lca(first, last);
+    if (!first) return none;
+    if (!last || first === last) return { el: first.parentElement, paras };
+    return { el: lca(first, last), paras };
   }
+
+  const findMain = () => readArticle().el;
 
   // ============ 廣告（FR-10） ============
   /** 是廣告就回傳判斷依據（給使用者看的文字），否則 null */
@@ -265,6 +274,34 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     return out;
   }
 
+  /**
+   * 正文元素包含兩個以上的候選段落時（正文段落分散在多段，共同祖先是段落的外層），
+   * 收斂到含最多正文段落文字的那一段（同分取較前面的），以該段內第一段與最後一段正文的共同祖先為正文元素。
+   * 確保正文段一定是主欄所在的段（FR-05、FR-09）。
+   */
+  function narrowMain(article) {
+    const main = article.el;
+    if (!main) return null;
+    const inside = sectionCandidates(main).filter((c) => c !== main && main.contains(c));
+    if (inside.length < 2) return main;
+    // 每段正文找回頁面上的元素；連結文字佔一半以上的（例如圖示格線的連結）不算正文
+    const counts = new Map();
+    for (const p of article.paras) {
+      const el = probe(p.slice(0, 40), main);
+      if (!el || linkStats(el).density >= 0.5) continue;
+      const c = inside.find((x) => x.contains(el));
+      if (c) counts.set(c, (counts.get(c) || 0) + p.length);
+    }
+    let best = null, bestN = 0;
+    for (const c of inside) if ((counts.get(c) || 0) > bestN) { best = c; bestN = counts.get(c); }
+    if (!best) return main;
+    const found = article.paras.map((p) => probe(p.slice(0, 40), best)).filter(Boolean);
+    if (!found.length) return best;
+    const el = found.length === 1 || found[0] === found[found.length - 1]
+      ? found[0].parentElement : lca(found[0], found[found.length - 1]);
+    return el && best.contains(el) ? el : best;
+  }
+
   /** 段落內並排區域以外的元素（位在並排區域之前、之後），各自成為一段 */
   function splitExtras(root, split) {
     const rowEls = split.row.map((c) => c.el);
@@ -295,7 +332,9 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     const secs = [];
     cands.forEach((s, i) => {
       const edge = (i === 0 && headerish([s])) || (i === cands.length - 1 && footerish([s]));
-      const split = edge || (!(main && s.contains(main)) && isHero(s)) ? null : findSplit(s);
+      let split = edge || (!(main && s.contains(main)) && isHero(s)) ? null : findSplit(s);
+      // 並排容器在正文元素之內（或就是正文元素）時，是正文內部的排版，不切欄位
+      if (split && main && main.contains(split.container)) split = null;
       if (!split) { secs.push({ els: [s], split: null }); return; }
       const { before, after } = splitExtras(s, split);
       if (before.length) secs.push({ els: before, split: null });
@@ -373,6 +412,20 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     return Math.max(...counts.values()) >= Math.max(3, ks.length * 0.6);
   }
 
+  /**
+   * 視覺標題：以大字段落代替標題元素（例如數字卡片的「1,671」）。
+   * 條件：el 的第一個子元素不是也不含標題元素、文字 ≤ 40 字、字級 ≥ 24px 且 ≥ el 字級的 1.5 倍。
+   */
+  function visualHeading(el, ks = substantialKids(el)) {
+    const k = ks[0];
+    if (!k || (LEAF.has(k.tagName) && k.tagName !== 'P')) return null;
+    if (k.matches(HEADING_SEL) || k.querySelector(HEADING_SEL)) return null;
+    const t = norm(k.textContent);
+    if (!t || t.length > VISUAL_HEADING_MAX_TEXT) return null;
+    const fs = parseFloat(cs(k).fontSize), base = parseFloat(cs(el).fontSize);
+    return fs >= VISUAL_HEADING_MIN_FONT && fs >= base * VISUAL_HEADING_RATIO ? k : null;
+  }
+
   /** 是否作為一個完整區塊，不再往下切 */
   function isUnit(el, ks, main) {
     if (main && el === main) return true;
@@ -381,6 +434,7 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     if (isHero(el)) return true;
     if (LEAF.has(el.tagName) || el.tagName === 'FORM' || !ks.length) return true;
     if (ks[0].matches(HEADING_SEL) || (ks[0].firstElementChild && ks[0].firstElementChild.matches(HEADING_SEL) && ks.length === 1)) return true;
+    if (ks.length >= 2 && visualHeading(el, ks)) return true;
     if (isRepeatedList(ks)) return true;
     if (el.getBoundingClientRect().height < 60) return true;
     return false;
@@ -444,7 +498,12 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     if (isRepeatedList(ks) && !ks[0].matches(HEADING_SEL)) {
       return linkHeavy ? `${ls.links} 則連結` : `${ks.length} 個項目`;
     }
-    const heading = firstHeading(el);
+    let heading = firstHeading(el);
+    if (!heading) {
+      const vh = visualHeading(el, ks);
+      const t = vh ? norm(vh.textContent) : '';
+      heading = t.length > 24 ? t.slice(0, 24) + '…' : t;
+    }
     if (heading) return linkHeavy ? `${heading}（${ls.links} 則連結）` : heading;
     if (linkHeavy) return `${ls.links} 則連結`;
     const imgs = el.querySelectorAll('img, picture, svg').length;
@@ -458,13 +517,14 @@ window.DCAnalyze = window.DCAnalyze || (() => {
   const COPYRIGHT_RE = /©|版權|copyright|all rights reserved/i;
 
   // ============ 固定與黏住元素（FR-24） ============
-  /** 區塊元素或它在欄位內的祖先為 position: sticky 時回傳該元素 */
+  /** 區塊元素本身或它在欄位內的祖先為 position: sticky 時，回傳最外層的黏住元素 */
   function stickyOf(el, col) {
+    let found = null;
     for (let x = el; x && x !== document.body; x = x.parentElement) {
-      if (cs(x).position === 'sticky') return x;
+      if (cs(x).position === 'sticky') found = x;
       if (col && col.els.includes(x)) break;
     }
-    return null;
+    return found;
   }
 
   /** 固定元素所在的畫面區域：貼齊上下緣的寬橫條為頂端／底部，其他依中心點所在位置 */
@@ -477,20 +537,24 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     return '畫面' + (cx < W / 2 ? '左' : '右') + (cy < H / 2 ? '上角' : '下角');
   }
 
-  /** 固定與黏住區塊在畫面上的位置；黏住的取黏住後的位置 */
+  /**
+   * 固定與黏住區塊在畫面上的位置。固定區塊一個項目；黏住的以最外層黏住元素為單位，
+   * 同一個黏住元素裡的區塊合成一個項目（blockIds），矩形為黏住元素黏住後的位置。
+   */
   function viewportOf(blocks, columns) {
-    const items = [];
+    const items = [], bySticky = new Map();
+    const box = (r, y) => ({ x: Math.round(r.left), y: Math.round(y), width: Math.round(r.width), height: Math.round(r.height) });
     for (const b of blocks) {
       const col = columns.find((c) => c.id === b.columnId) || null;
-      const r = b.el.getBoundingClientRect();
-      const box = (y) => ({ x: Math.round(r.left), y: Math.round(y), width: Math.round(r.width), height: Math.round(r.height) });
-      if (!col && isFixed(b.el)) { items.push({ blockId: b.id, rect: box(r.top), sticky: false }); continue; }
-      if (b.parentId) continue;
+      if (!col && isFixed(b.el)) { items.push({ blockId: b.id, blockIds: [b.id], rect: box(b.el.getBoundingClientRect(), b.el.getBoundingClientRect().top), sticky: false }); continue; }
       const st = stickyOf(b.el, col);
       if (!st) continue;
+      if (bySticky.has(st)) { bySticky.get(st).blockIds.push(b.id); continue; }
       const s = cs(st), sr = st.getBoundingClientRect();
-      const y = s.top !== 'auto' ? parseFloat(s.top) + (r.top - sr.top) : innerHeight - (parseFloat(s.bottom) || 0) - sr.height + (r.top - sr.top);
-      items.push({ blockId: b.id, rect: box(y), sticky: true });
+      const y = s.top !== 'auto' ? parseFloat(s.top) : innerHeight - (parseFloat(s.bottom) || 0) - sr.height;
+      const item = { blockId: b.id, blockIds: [b.id], rect: box(sr, y), sticky: true };
+      bySticky.set(st, item);
+      items.push(item);
     }
     return { width: innerWidth, height: innerHeight, items };
   }
@@ -542,7 +606,7 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     const hideSheet = document.getElementById('dc-style');
     if (hideSheet && hideSheet.sheet) hideSheet.sheet.disabled = true;
     try {
-      const main = findMain();
+      const main = narrowMain(readArticle());
       const { columns, sections } = detectColumns(main);
       const ctx = { main, columns };
       const blocks = [];

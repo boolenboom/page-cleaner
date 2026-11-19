@@ -232,7 +232,8 @@ button{font-family:inherit;}
   const mainColumn = () => (analysis && analysis.columns.find((c) => c.role === 'main')) || null;
   const isHidden = (el) => !!el.closest('[' + DC.HIDE + ']');
   /** 固定或黏住區塊在畫面上的位置（FR-24） */
-  const screenItem = (b) => (analysis && b && analysis.viewport.items.find((i) => i.blockId === b.id)) || null;
+  // 一個黏住元素可能含多個區塊（blockIds），每個區塊都算黏住
+  const screenItem = (b) => (analysis && b && analysis.viewport.items.find((i) => (i.blockIds || [i.blockId]).includes(b.id))) || null;
   const isSticky = (b) => { const i = screenItem(b); return !!i && i.sticky; };
 
   // ---- 作用範圍（FR-22、ADR-006） ----
@@ -373,7 +374,7 @@ button{font-family:inherit;}
     const items = vp.items.map((i) => ({ ...i, b: blockById(i.blockId) })).filter((i) => i.b);
     const hasSticky = items.some((i) => i.sticky);
     const vpBtn = items.length && screenMin
-      ? `<button class="btn vpbtn" type="button" data-a="vp-max" aria-expanded="false" aria-label="展開畫面縮圖（${items.length} 個固定或黏住的區塊）">${ICON.screen}畫面 ${items.length}</button>` : '';
+      ? `<button class="btn vpbtn" type="button" data-a="vp-max" aria-expanded="false" aria-label="展開畫面縮圖（${items.length} 個固定或黏住的項目）">${ICON.screen}畫面 ${items.length}</button>` : '';
     let screen = '';
     if (items.length && !screenMin) {
       const W = 72, k = (W - 2) / vp.width, H = Math.round(W * vp.height / vp.width);
@@ -384,9 +385,14 @@ button{font-family:inherit;}
           const x = Math.max(0, Math.round(i.rect.x * k)), y = Math.max(0, Math.round(i.rect.y * k));
           const w = Math.max(4, Math.min(W - 2 - x, Math.round(i.rect.width * k))), h = Math.max(6, Math.round(i.rect.height * k));
           const top = Math.min(y, H - 2 - h);
-          const cls = ['tb', 'vb', 'c-' + i.b.category, st.hidden ? 'off' : '', i.b.el === selectedEl ? 'sel' : ''].filter(Boolean).join(' ');
+          // 一個黏住元素含多個區塊時只畫一格，提示寫欄位名稱與區塊數（設計稿沒畫到，待補設計）
+          const ids = i.blockIds || [i.blockId];
+          const sel = ids.some((id) => { const x = blockById(id); return x && x.el === selectedEl; });
+          const col = colOf(i.b);
+          const title = ids.length > 1 && col ? `${col.name}（${ids.length} 個區塊）` : i.b.name;
+          const cls = ['tb', 'vb', 'c-' + i.b.category, st.hidden ? 'off' : '', sel ? 'sel' : ''].filter(Boolean).join(' ');
           const badge = i.sticky ? `<span class="badge" style="left:${Math.min(W - 10, x + w - 6)}px;top:${Math.max(-4, top - 4)}px">${ICON.pin}</span>` : '';
-          return `<div class="${cls}" data-block="${esc(i.b.id)}" title="${esc(i.b.name)}" style="left:${x}px;top:${top}px;width:${w}px;height:${h}px"></div>${badge}`;
+          return `<div class="${cls}" data-block="${esc(i.b.id)}" title="${esc(title)}" style="left:${x}px;top:${top}px;width:${w}px;height:${h}px"></div>${badge}`;
         }).join('')}</div></div>`;
     }
 

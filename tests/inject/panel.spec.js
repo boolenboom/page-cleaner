@@ -701,3 +701,18 @@ test('FR-24 T2 沒有固定元素時不顯示畫面縮圖與圖例', async ({ pa
   await expect(page.locator(`${P} .tlegend`)).toHaveCount(0);
   await expect(page.locator(`${P} [data-a="vp-max"]`)).toHaveCount(0);
 });
+
+// ---- iconoir-analysis-fixes：黏住欄位在畫面縮圖只算一格（T11） ----
+test('AC-42 T11 畫面縮圖中黏住的右側欄只有一格', async ({ page }) => {
+  await page.goto('/t11-stats.html');
+  await openPanel(page);
+  const chips = page.locator(`${P} .vbox .vb`);
+  await expect(chips).toHaveCount(3);
+  await expect(page.locator(`${P} .vbox .vb[title="第 5 段 · 右欄（3 個區塊）"]`)).toHaveCount(1);
+  await page.locator(`${P} [data-a="vp-min"]`).click();
+  await expect(page.locator(`${P} [data-a="vp-max"]`)).toHaveText('畫面 3');
+  for (const name of ['篩選', '授權', '支持這個專案']) await expect(row(page, name).locator('.ps svg')).toHaveCount(1);
+  await page.locator(`${P} [data-a="vp-max"]`).click();
+  await page.locator(`${P} .vbox .vb[title="第 5 段 · 右欄（3 個區塊）"]`).click();
+  await expect(row(page, '篩選')).toHaveClass(/open/);
+});

@@ -178,7 +178,7 @@ test('已被本工具隱藏的區塊仍出現在分析結果，並標示已隱�
 
 // UI-14：名稱、位置、判斷依據會顯示在面板上，不得出現 HTML 標籤名、class、id 或選擇器符號
 const TAG_RE = /(^|[^a-z])(div|span|aside|section|article|header|footer|nav|main|ul|ol|li|h[1-6]|iframe|img|form|a|p)([^a-z]|$)/i;
-for (const url of ['/t1-news.html', '/t2-grid.html', '/t3-large.html?n=200', '/t4-dynamic.html?adEvery=0', '/t5-list.html', '/t6-react.html', '/news/', '/t10-landing.html']) {
+for (const url of ['/t1-news.html', '/t2-grid.html', '/t3-large.html?n=200', '/t4-dynamic.html?adEvery=0', '/t5-list.html', '/t6-react.html', '/news/', '/t10-landing.html', '/t11-stats.html', '/t12-cards.html']) {
   test(`UI-14 分析產出的文字不含技術結構：${url}`, async ({ page }) => {
     await page.goto(url);
     await loadAnalyzer(page);
@@ -278,5 +278,62 @@ test('FR-24 T1 頁首選單為黏住元素且仍屬頁首欄位', async ({ page 
   expect(r.sections.map((s) => s.name)).toEqual(['頁首', '第 2 段', '頁尾']);
   const header = byEl(r, 'header');
   expect(r.columns.find((c) => c.id === header.columnId).name).toBe('頁首');
-  expect(r.viewport.items).toEqual([{ blockId: header.id, rect: { x: 0, y: 0, width: 1440, height: header.rect.height }, sticky: true }]);
+  expect(r.viewport.items).toEqual([{ blockId: header.id, blockIds: [header.id], rect: { x: 0, y: 0, width: 1440, height: header.rect.height }, sticky: true }]);
+});
+
+// ---- iconoir-analysis-fixes：正文跨段、大字卡片、黏住欄位（T11、T12） ----
+test.describe('T11 正文跨段的落地頁', () => {
+  let r;
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/t11-stats.html');
+    await loadAnalyzer(page);
+    r = await analyze(page);
+  });
+
+  test('AC-40 T11 正文跨主視覺與數字卡片時仍有主欄', () => {
+    expect(r.mainFound).toBe(true);
+    const mains = r.columns.filter((c) => c.role === 'main');
+    expect(mains).toHaveLength(1);
+    expect(mains[0].name).toBe('主欄');
+    // 正文段是數字卡片段，且是單欄
+    const sec = r.sections.find((s) => s.id === mains[0].sectionId);
+    expect(sec.columnIds).toEqual([mains[0].id]);
+    expect(mains[0].els).toEqual(['stats']);
+    const main = group(r, 'main');
+    expect(main).toHaveLength(1);
+    expect(main[0].columnId).toBe(mains[0].id);
+    expect(r.layoutName).toBe('單欄文章頁');
+    // 主視覺仍是 1 個區塊
+    const hero = r.blocks.filter((b) => b.el === 'hero');
+    expect(hero).toHaveLength(1);
+    expect(hero[0].position).toBe('第 2 段 · 主視覺');
+  });
+
+  test('AC-42 T11 黏住的右側欄在畫面位置只算 1 項', () => {
+    expect([r.viewport.width, r.viewport.height]).toEqual([1440, 900]);
+    expect(r.viewport.items).toHaveLength(3);
+    expect(r.viewport.items.every((i) => i.sticky)).toBe(true);
+    const side = r.columns.find((c) => c.els[0] === 'side');
+    const sideBlocks = r.blocks.filter((b) => b.columnId === side.id);
+    expect(sideBlocks.map((b) => b.name)).toEqual(['篩選', '授權', '支持這個專案']);
+    const item = r.viewport.items.find((i) => i.blockIds.includes(sideBlocks[0].id));
+    expect(item.blockIds).toEqual(sideBlocks.map((b) => b.id));
+    expect(item.blockId).toBe(sideBlocks[0].id);
+    expect(item.rect).toMatchObject({ y: 158, width: side.rect.width, height: side.rect.height });
+    // 搜尋列：2 個區塊合成 1 項
+    const bar = r.viewport.items.find((i) => i.rect.y === 68);
+    expect(bar.blockIds).toHaveLength(2);
+    expect(bar.rect).toMatchObject({ x: 0, width: 1440, height: 66 });
+  });
+});
+
+test('AC-41 T12 大字數字卡片各為 1 個區塊並以大字命名', async ({ page }) => {
+  await page.goto('/t12-cards.html');
+  await loadAnalyzer(page);
+  const r = await analyze(page);
+  expect(r.mainFound).toBe(false);
+  const cards = r.blocks.filter((b) => /^stat-/.test(b.el));
+  expect(cards.map((b) => b.el)).toEqual(['stat-1', 'stat-2', 'stat-3', 'stat-4']);
+  expect(cards.map((b) => b.name)).toEqual(['1,671', '100%', '738K', '4.6K']);
+  expect(r.blocks.some((b) => b.name.endsWith('的區塊'))).toBe(false);
 });
