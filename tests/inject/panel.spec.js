@@ -98,12 +98,17 @@ test.describe('T1', () => {
     await expect(row(page, '熱門新聞（3 則連結）').locator('.ps')).toHaveText('右側欄 · 頂端');
   });
 
-  test('FR-24 版面縮圖：頁首、主欄與右側欄並排、頁尾，依類別上色', async ({ page }) => {
+  test('FR-24 T1 縮圖：首段頁首（圖釘）、主欄與右側欄並排、末段頁尾，依類別上色；畫面縮圖畫出黏住的頁首', async ({ page }) => {
     await expect(page.locator(`${P} .layout .v`)).toHaveText('雙欄文章頁');
     await expect(page.locator(`${P} .layout .n`)).toHaveText('4 個欄位 · 7 個區塊');
-    await expect(page.locator(`${P} .band.top .tb`)).toHaveText(['頁首']);
-    await expect(page.locator(`${P} .band.bottom .tb`)).toHaveText(['頁尾']);
-    const cols = page.locator(`${P} .trow .tcol`);
+    const secs = page.locator(`${P} .tsec`);
+    await expect(secs).toHaveCount(3);
+    await expect(secs.first().locator('.tb')).toHaveText(['頁首']);
+    await expect(secs.first().locator('.tb svg')).toHaveCount(1); // 黏住的頁首加圖釘
+    await expect(secs.last().locator('.tb')).toHaveText(['頁尾']);
+    await expect(page.locator(`${P} .tscreen .vb`)).toHaveCount(1);
+    await expect(page.locator(`${P} .tlegend`)).toHaveText('捲動後黏住的區塊，兩個縮圖都會畫出');
+    const cols = page.locator(`${P} .tsec .tcol`);
     await expect(cols).toHaveCount(2);
     await expect(cols.nth(0).locator('.tb')).toHaveText(['文章', '相關新聞']);
     await expect(cols.nth(1).locator('.tb')).toHaveText(['熱門新聞', '廣告']);
@@ -115,10 +120,10 @@ test.describe('T1', () => {
   });
 
   test('AC-31 點選縮圖中的「熱門新聞」，列表中熱門新聞被選取並展開', async ({ page }) => {
-    await page.locator(`${P} .trow .tb`, { hasText: '熱門新聞' }).click();
+    await page.locator(`${P} .tsecs .tb`, { hasText: '熱門新聞' }).click();
     await expect(row(page, '熱門新聞（3 則連結）')).toHaveClass(/open/);
     await expect(row(page, '熱門新聞（3 則連結）').locator('.more')).toBeVisible();
-    await expect(page.locator(`${P} .trow .tb.sel`)).toHaveText('熱門新聞');
+    await expect(page.locator(`${P} .tsecs .tb.sel`)).toHaveText('熱門新聞');
     expect(await page.evaluate(() => window.__dcUI._debug.getSelected() === document.querySelector('[data-t="popular"]'))).toBe(true);
   });
 
@@ -162,7 +167,7 @@ test.describe('T1', () => {
     expect(scope).toEqual({ style: 'dashed', width: '2px', color: 'rgb(194, 86, 12)', bg: true }); // 斜線底紋
     await expect(page.locator(`${P} .hl-label`)).toHaveText('作用範圍：右側欄');
     // 縮圖上作用範圍的欄位也以虛線框標出
-    await expect(page.locator(`${P} .trow .tcol`).nth(1)).toHaveClass(/scope/);
+    await expect(page.locator(`${P} .tsec .tcol`).nth(1)).toHaveClass(/scope/);
     await grayShot(page, info, 'UI-07 三種反白（灰階）', { x: 0, y: 0, width: 1440, height: 900 });
   });
 
@@ -185,7 +190,7 @@ test.describe('T1', () => {
     await expect(row(page, '側欄廣告 300×250').locator('.chip')).toHaveText('規則');
     await expect(row(page, '文章｜研究團隊發現新的珊瑚復育方法').locator('.chip')).toHaveText('已拉伸');
     await expect(row(page, '熱門新聞（3 則連結）').locator('.chip')).toHaveCount(0);
-    await expect(page.locator(`${P} .trow .tb`, { hasText: '文章（已拉伸）' })).toBeVisible();
+    await expect(page.locator(`${P} .tsecs .tb`, { hasText: '文章（已拉伸）' })).toBeVisible();
     const panelBox = await page.locator(`${P} .panel`).boundingBox();
     await grayShot(page, info, 'UI-08 列表狀態（灰階）', panelBox);
   });
@@ -198,7 +203,7 @@ test.describe('T1', () => {
     await openPanel(page); await openPanel(page);
     await expect(row(page, '熱門新聞（3 則連結）').locator('.ps')).toHaveText('右側欄 · 隨欄位隱藏');
     await expect(group(page, '廣告').locator('.gn')).toHaveText('2 · 已全部隱藏');
-    await expect(page.locator(`${P} .trow .tcol.off`)).toHaveCount(1);
+    await expect(page.locator(`${P} .tsec .tcol.off`)).toHaveCount(1);
     await expect(page.locator(`${P} .layout .v`)).toHaveText('單欄（已整理）');
   });
 
@@ -267,7 +272,7 @@ test.describe('T1', () => {
     expect(box.x <= side.x && box.x + box.width >= side.x + side.width).toBe(true);
     await expect(row(page, POP).locator('.info')).toHaveText('右側欄寬 300px，同一欄還有：側欄廣告 300×250');
     await expect(row(page, POP).locator('.pv')).toHaveText('隱藏後正文欄可從 620px 擴展到 950px');
-    await expect(page.locator(`${P} .trow .tcol`).nth(1)).toHaveClass(/scope/);
+    await expect(page.locator(`${P} .tsec .tcol`).nth(1)).toHaveClass(/scope/);
     // 只預覽，頁面不變
     expect(await isDisplayed(t(page, 'sidebar'))).toBe(true);
     expect(await mainWidth(page)).toBe(620);
@@ -276,7 +281,7 @@ test.describe('T1', () => {
   test('FR-23 頁首欄位的預覽為「隱藏後下方內容上移」', async ({ page }) => {
     await row(page, '頁首選單（4 個連結）').locator('.r').click();
     await expect(row(page, '頁首選單（4 個連結）').locator('.pv')).toHaveText('隱藏後下方內容上移');
-    await expect(row(page, '頁首選單（4 個連結）').locator('.info')).toHaveText('頁首為全寬，同一欄沒有其他區塊');
+    await expect(row(page, '頁首選單（4 個連結）').locator('.info')).toHaveText('頁首寬 1440px，捲動後黏在畫面頂端；同一欄沒有其他區塊');
   });
 
   test('AC-16 隱藏右側欄後主欄 950px 且無水平捲軸', async ({ page }) => {
@@ -488,11 +493,12 @@ test('FR-13 T8 浮動版面隱藏右側欄後正文欄 1000px，左側外距保�
   await expect(page.locator(`${P} .status`)).toHaveText('已隱藏右側欄，正文欄擴展到 1000px');
 });
 
-test('AC-12 T5 列表頁：「正文」組為空並顯示「未找到明確正文」', async ({ page }) => {
+test('AC-12 T5 不顯示正文組，狀態列寫出未找到明確正文', async ({ page }) => {
   await page.goto('/t5-list.html');
   await openPanel(page);
-  await expect(page.locator(`${P} .ghead.g-main .gn`)).toHaveText('0');
-  await expect(page.locator(`${P} .ghead.g-main + .gempty`)).toHaveText('未找到明確正文');
+  await expect(page.locator(`${P} .ghead.g-main`)).toHaveCount(0);
+  await expect(page.locator(`${P} .gempty`)).toHaveCount(0);
+  await expect(page.locator(`${P} .status`)).toHaveText(/，未找到明確正文$/);
 });
 
 // UI-14、AC-09：「這個頁面」分頁的任何位置都不出現 HTML 標籤名、class、id 或選擇器
@@ -567,4 +573,131 @@ test('FR-15 只保留多個元素組成的欄位：兩者都保留，但不存�
   expect([await shown('header'), await shown('footer'), await shown('layout')]).toEqual([true, true, false]);
   const last = await page.evaluate(() => window.__dcUI._debug.undoStack.at(-1).rules);
   expect(last).toEqual([]);
+});
+
+// ---- page-sections-and-viewport：多段整頁縮圖、畫面縮圖、列表分組、非正文段欄位（T10 落地頁） ----
+test.describe('T10 落地頁', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/t10-landing.html');
+    await openPanel(page);
+  });
+
+  test('AC-37 T10 整頁縮圖由上而下 6 段，第 3 段三欄並排且可捲動', async ({ page }) => {
+    await expect(page.locator(`${P} .layout .v`)).toHaveText('6 段頁面');
+    await expect(page.locator(`${P} .layout .n`)).toHaveText('9 個欄位 · 11 個區塊');
+    const secs = page.locator(`${P} .tsec`);
+    await expect(secs).toHaveCount(6);
+    await expect(secs.nth(2).locator('.tb')).toHaveText(['第 3 段 · 左欄', '第 3 段 · 中欄', '第 3 段 · 右欄']);
+    // 同一段的三欄在同一列（top 相同、由左而右）
+    const boxes = await secs.nth(2).locator('.tb').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [Math.round(r.top), Math.round(r.left)]));
+    expect(new Set(boxes.map((b) => b[0])).size).toBe(1);
+    expect(boxes.map((b) => b[1])).toEqual([...boxes.map((b) => b[1])].sort((a, b) => a - b));
+    // 段落由上而下；每段至少 14px
+    const tops = await secs.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.height]; }));
+    for (let i = 1; i < tops.length; i++) expect(tops[i][0]).toBeGreaterThan(tops[i - 1][0]);
+    for (const [, h] of tops) expect(h).toBeGreaterThanOrEqual(14);
+    // 超過 160px 時捲動，底部有漸層
+    const sc = await page.locator(`${P} .tscroll`).evaluate((el) => [el.clientHeight, el.scrollHeight]);
+    expect(sc[0]).toBeLessThanOrEqual(160);
+    expect(sc[1]).toBeGreaterThan(sc[0]);
+    await expect(page.locator(`${P} .twrap.more .tfade`)).toBeVisible();
+    // 固定元素不畫在整頁縮圖
+    await expect(page.locator(`${P} .tsecs .tb`, { hasText: '線上客服' })).toHaveCount(0);
+  });
+
+  test('AC-38 T10 畫面縮圖顯示黏住頁首、線上客服與 Cookie 通知，點任一邊選取同一列', async ({ page }) => {
+    const vb = page.locator(`${P} .vbox`);
+    const box = await vb.boundingBox();
+    expect(box.width).toBe(72);
+    expect(box.height).toBe(45); // 1440 : 900
+    const chips = page.locator(`${P} .vbox .vb`);
+    await expect(chips).toHaveCount(3);
+    const pos = await chips.evaluateAll((els) => els.map((e) => [e.title, e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]));
+    const [header, chat, cookie] = ['頁首選單（5 個連結）', '線上客服', 'Cookie 通知'].map((n) => pos.find((p) => p[0] === n));
+    expect(header[2]).toBe(0);
+    expect(chat[1]).toBeGreaterThan(35);
+    expect(chat[2]).toBeGreaterThan(20);
+    expect(cookie[2] + cookie[4]).toBeGreaterThanOrEqual(41);
+    await expect(page.locator(`${P} .vbox .badge`)).toHaveCount(1);
+    // 黏住的頁首兩邊都畫；固定的只在畫面縮圖
+    await expect(page.locator(`${P} .tsecs .tb`, { hasText: '頁首' })).toHaveCount(1);
+    await page.locator(`${P} .vbox .vb[title="線上客服"]`).click();
+    await expect(row(page, '線上客服')).toHaveClass(/open/);
+    await page.locator(`${P} .tsecs .tb`, { hasText: '頁首' }).click();
+    await expect(row(page, '頁首選單（5 個連結）')).toHaveClass(/open/);
+    await expect(page.locator(`${P} .tsecs .tb.sel`)).toHaveText('頁首');
+    await expect(page.locator(`${P} .vbox .vb.sel`)).toHaveAttribute('title', '頁首選單（5 個連結）');
+  });
+
+  test('FR-24 最小化畫面縮圖後保持最小化並可還原', async ({ page }) => {
+    await page.locator(`${P} [data-a="vp-min"]`).click();
+    await expect(page.locator(`${P} .tscreen`)).toHaveCount(0);
+    await expect(page.locator(`${P} [data-a="vp-max"]`)).toHaveText('畫面 3');
+    await row(page, '每週更新').locator('.r').click();
+    await expect(page.locator(`${P} .tscreen`)).toHaveCount(0);
+    await page.locator(`${P} [data-a="vp-max"]`).click();
+    await expect(page.locator(`${P} .tscreen`)).toHaveCount(1);
+  });
+
+  test('FR-08 T10 只顯示次要內容 9 與導覽 2，頁首選單有圖釘', async ({ page }) => {
+    await expect(page.locator(`${P} .ghead .gl`)).toHaveText(['次要內容', '導覽']);
+    await expect(page.locator(`${P} .ghead .gn`)).toHaveText(['9', '2']);
+    await expect(row(page, '頁首選單（5 個連結）').locator('.ps svg')).toHaveCount(1);
+    await expect(row(page, '線上客服').locator('.ps')).toHaveText('畫面右下角 · 固定');
+    await expect(row(page, '線上客服').locator('.ps svg')).toHaveCount(0);
+    await expect(row(page, 'Cookie 通知').locator('.ps svg')).toHaveCount(0);
+  });
+
+  test('AC-39 T10 選取 100% 免費預設整個第 3 段 · 左欄，拉伸停用，隱藏後不拉伸', async ({ page }) => {
+    const card = row(page, '100% 免費');
+    await card.locator('.r').click();
+    await expect(card.locator('[role="radio"][aria-checked="true"]')).toHaveText('整個第 3 段 · 左欄');
+    await expect(card.locator('.ops button')).toHaveText(['隱藏第 3 段 · 左欄', '拉伸', '只保留']);
+    await expect(card.locator('button[data-a="stretch"]')).toBeDisabled();
+    await expect(page.locator(`${P} .hl-label`)).toHaveText('作用範圍：第 3 段 · 左欄');
+    await card.locator('button[data-a="hide"]').click();
+    expect(await t(page, 'card-free').evaluate((el) => el.getClientRects().length)).toBe(0);
+    expect(await page.locator('[data-dc-stretch]').count()).toBe(0);
+    await expect(status(page)).toHaveText('已隱藏第 3 段 · 左欄');
+  });
+
+  test('FR-23 T10 編號段的預覽不承諾寬度', async ({ page }) => {
+    const card = row(page, '100% 免費');
+    await card.locator('.r').click();
+    await expect(card.locator('.info')).toHaveText('第 3 段 · 左欄寬 373px，同一欄沒有其他區塊');
+    await expect(card.locator('.pv.warn')).toHaveText('隱藏後同一段的其他欄位可能重新排列');
+    const use = row(page, '在任何專案中使用');
+    await use.locator('.r').click();
+    await expect(use.locator('.pv.warn')).toHaveText('隱藏後下方內容上移');
+  });
+
+  test('FR-23 T10 黏住頁首的欄位說明與預覽', async ({ page }) => {
+    const h = row(page, '頁首選單（5 個連結）');
+    await h.locator('.r').click();
+    await expect(h.locator('[role="radio"][aria-checked="true"]')).toHaveText('整個頁首');
+    await expect(h.locator('.ops button').first()).toHaveText('隱藏頁首');
+    await expect(h.locator('.info')).toHaveText('頁首寬 1440px，捲動後黏在畫面頂端；同一欄沒有其他區塊');
+    await expect(h.locator('.pv')).toHaveText('隱藏後下方內容上移');
+    await expect(h.locator('button[data-a="stretch"]')).toBeDisabled();
+  });
+});
+
+test('FR-13 T1 選頁首選單與頁尾時拉伸停用，選熱門新聞時可按', async ({ page }) => {
+  await page.goto('/t1-news.html');
+  await openPanel(page);
+  for (const name of ['頁首選單（4 個連結）', '頁尾']) {
+    await row(page, name).locator('.r').click();
+    await expect(row(page, name).locator('button[data-a="stretch"]')).toBeDisabled();
+  }
+  await row(page, '熱門新聞（3 則連結）').locator('.r').click();
+  await expect(row(page, '熱門新聞（3 則連結）').locator('button[data-a="stretch"]')).toBeEnabled();
+});
+
+test('FR-24 T2 沒有固定元素時不顯示畫面縮圖與圖例', async ({ page }) => {
+  await page.goto('/t2-grid.html');
+  await openPanel(page);
+  await expect(page.locator(`${P} .tsec`)).toHaveCount(3);
+  await expect(page.locator(`${P} .tscreen`)).toHaveCount(0);
+  await expect(page.locator(`${P} .tlegend`)).toHaveCount(0);
+  await expect(page.locator(`${P} [data-a="vp-max"]`)).toHaveCount(0);
 });

@@ -28,7 +28,7 @@ context: |
   - 介面文字、文件、程式註解使用繁體中文；程式識別字用英文
   - docs/ 是 Obsidian vault：文件保留前置資料（frontmatter），文件互相引用用 [[wikilink]]
 
-  測試：Playwright。npm test 跑全部；tests/pages/ 為 T1–T7 測試頁（另有 T8 浮動版面、T9 絕對定位版面）；tests/inject/ 直接注入腳本，
+  測試：Playwright。npm test 跑全部；tests/pages/ 為 T1–T7 測試頁（另有 T8 浮動版面、T9 絕對定位版面、T10 落地頁）；tests/inject/ 直接注入腳本，
   tests/extension/ 以擴充功能模式載入。測試名稱以 AC／UI／FR 編號開頭。
   快捷鍵與工具列圖示（AC-01、AC-02）只能手動測。
 

@@ -1,4 +1,5 @@
-// 頁面分析核心：版面欄位偵測（FR-05）、區塊切分與命名（FR-06）、分類（FR-09～FR-11）。
+// 頁面分析核心：版面段落與欄位偵測（FR-05）、區塊切分與命名（FR-06）、分類（FR-09～FR-11）、
+// 固定與黏住元素的畫面位置（FR-24）。
 // 與介面無關：讀取目前頁面的渲染結果，輸出欄位與區塊（資料結構見 docs/實作計畫.md 階段 1）。
 // 區塊的名稱、位置描述、判斷依據會直接顯示在面板上，不得包含 HTML 標籤名、class、id 或選擇器（UI-14）。
 // 依賴：Readability.js（找正文，選用）。不修改頁面。
@@ -16,6 +17,10 @@ window.DCAnalyze = window.DCAnalyze || (() => {
   const MIN_COL_H = 150;   // 欄位最小高度（排除頁首裡並排的標誌與選單）
   const MIN_SPLIT_W = 0.4; // 並排欄位的容器至少要有視窗寬度的 40%
   const MAX_DEPTH = 14;
+  const MAX_EXPAND = 3;     // 段落最多往下展開幾層
+  const HERO_TOP_VH = 1.5;  // 主視覺的頂端要在頁面前幾個視窗高度內
+  const HERO_MIN_FONT = 28; // 沒有 h1 時，主視覺標題的最小字級（px）
+  const HERO_MAX_TEXT = 600; // 主視覺的文字上限（字）
 
   // ============ 基本工具 ============
   const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
@@ -135,6 +140,7 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     const r = el.getBoundingClientRect();
     if (AD_SIZES.some(([w, h]) => Math.abs(r.width - w) <= 2 && Math.abs(r.height - h) <= 2)) return '標準廣告尺寸';
     for (const k of el.children) {
+      if (k.matches('a[href]')) continue; // 連結文字（例如導覽列的「贊助」）不是廣告標記
       const t = norm(k.textContent).toLowerCase();
       if (t && t.length <= 12 && AD_LABELS.has(t)) return '含「廣告」標記文字';
     }
@@ -181,14 +187,14 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     return row.sort((a, b) => a.r.left - b.r.left);
   }
 
-  /** 由上而下找出面積最大的並排容器 */
-  function findSplit() {
+  /** 由上而下找出面積最大的並排容器（從 root 開始，root 預設為 body） */
+  function findSplit(root = document.body) {
     const minW = vw() * MIN_SPLIT_W;
     let best = null, bestArea = 0;
-    const queue = [[document.body, 0]];
+    const queue = [[root, 0]];
     while (queue.length) {
       const [el, depth] = queue.shift();
-      const row = sideBySide(el);
+      const row = el.getBoundingClientRect().width >= minW ? sideBySide(el) : null;
       if (row) {
         const a = row.reduce((n, c) => n + area(c.r), 0);
         if (a > bestArea) { best = { container: el, row }; bestArea = a; }
@@ -200,39 +206,6 @@ window.DCAnalyze = window.DCAnalyze || (() => {
       }
     }
     return best;
-  }
-
-  /** 沒有並排欄位時：從 body 往下穿過單一子元素的包裝層，取面積最大的子元素作為主欄 */
-  function findCore(main) {
-    let el = document.body;
-    for (let i = 0; i < MAX_DEPTH; i++) {
-      const ks = kids(el).filter((k) => !isFixed(k) && cs(k).position !== 'absolute');
-      if (!ks.length) return el;
-      if (ks.length === 1) { el = ks[0]; continue; }
-      if (main) {
-        const holder = ks.find((k) => k.contains(main));
-        if (holder) return holder;
-      }
-      return ks.reduce((a, b) => (area(b.getBoundingClientRect()) > area(a.getBoundingClientRect()) ? b : a));
-    }
-    return el;
-  }
-
-  /** core 以外、文件順序在它之前／之後的元素，分別歸入上方與下方區域 */
-  function bands(core, extraTop = [], extraBottom = []) {
-    const top = [...extraTop], bottom = [...extraBottom];
-    for (let cur = core; cur && cur !== document.body; cur = cur.parentElement) {
-      const parent = cur.parentElement;
-      if (!parent) break;
-      for (const s of kids(parent)) {
-        if (s === cur || s.contains(cur) || isFixed(s) || cs(s).position === 'absolute') continue;
-        const pos = cur.compareDocumentPosition(s);
-        if (pos & Node.DOCUMENT_POSITION_PRECEDING) top.push(s);
-        else if (pos & Node.DOCUMENT_POSITION_FOLLOWING) bottom.push(s);
-      }
-    }
-    const byOrder = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
-    return { top: top.sort(byOrder), bottom: bottom.sort(byOrder) };
   }
 
   const hasLandmark = (els, kind) => els.some((e) => (kind === 'header'
@@ -248,57 +221,146 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     return 'other';
   }
 
-  function detectColumns(main) {
-    const split = findSplit();
-    const columns = [];
-    let top, bottom;
+  // ============ 主視覺（FR-06） ============
+  /**
+   * 頁面上方、含大標題加連結或按鈕的區域（KV／hero）：整塊視為一個區塊，不再往下切，也不切成欄位。
+   * 條件：頂端在頁面前 1.5 個視窗高度內、含 h1 或第一個標題字級 ≥ 28px、文字 ≤ 600 字、標題以外有連結或按鈕。
+   */
+  function isHero(el) {
+    const r = el.getBoundingClientRect();
+    if (r.top + scrollY > innerHeight * HERO_TOP_VH) return false;
+    const h1 = el.querySelector('h1');
+    const h = h1 || (el.matches(HEADING_SEL) ? el : el.querySelector(HEADING_SEL));
+    if (!h || h === el) return false;
+    if (!h1 && parseFloat(cs(h).fontSize) < HERO_MIN_FONT) return false;
+    if (compact(el.textContent).length > HERO_MAX_TEXT) return false;
+    return [...el.querySelectorAll('a[href], button')].some((x) => !h.contains(x));
+  }
 
-    if (split) {
-      const rowEls = split.row.map((c) => c.el);
-      const rowTop = Math.min(...split.row.map((c) => c.r.top));
-      // 容器內不在並排列裡的子元素（例如欄位上方的標題列）
-      const extraTop = [], extraBottom = [];
-      for (const k of kids(split.container)) {
-        if (rowEls.includes(k) || isFixed(k)) continue;
-        (k.getBoundingClientRect().bottom <= rowTop + 2 ? extraTop : extraBottom).push(k);
-      }
-      ({ top, bottom } = bands(split.container, extraTop, extraBottom));
+  // ============ 版面段落與欄位（FR-05，ADR-009） ============
+  /** 流內可見的子元素（不含固定與絕對定位） */
+  const flowKids = (el) => kids(el).filter((k) => !isFixed(k) && cs(k).position !== 'absolute');
 
-      const layout = layoutKind(split.container, rowEls);
-      let mainIdx = main ? rowEls.findIndex((e) => e.contains(main)) : -1;
-      if (mainIdx < 0) mainIdx = split.row.reduce((bi, c, i, arr) => (c.r.width > arr[bi].r.width ? i : bi), 0);
-      const lefts = mainIdx, rights = rowEls.length - mainIdx - 1;
-      split.row.forEach((c, i) => {
-        let role = 'side', name;
-        if (i === mainIdx) { role = 'main'; name = '主欄'; }
-        else if (i < mainIdx) name = lefts > 1 ? `左側欄 ${i + 1}` : '左側欄';
-        else name = rights > 1 ? `右側欄 ${i - mainIdx}` : '右側欄';
-        // 隱藏側欄時釋出的寬度：欄寬加上與朝向主欄那一側相鄰欄位的間距
-        let releasable = 0;
-        if (role === 'side' && layout !== 'absolute') {
-          const nb = i < mainIdx ? split.row[i + 1] : split.row[i - 1];
-          const gap = i < mainIdx ? nb.r.left - c.r.right : c.r.left - nb.r.right;
-          releasable = Math.round(c.r.width + Math.max(0, gap));
-        }
-        columns.push({ role, name, els: [c.el], layout, releasable, stretchable: role === 'main' && layout !== 'absolute' });
-      });
-    } else {
-      const core = findCore(main);
-      ({ top, bottom } = bands(core));
-      columns.push({ role: 'main', name: '主欄', els: [core], layout: 'single', releasable: 0, stretchable: false });
+  /** 候選段落能否再展開成它的子元素：不含正文、不是頁首頁尾地標、子元素上下堆疊且至少兩個夠高 */
+  function canExpand(el, main) {
+    if (main && el.contains(main)) return false;
+    const lm = landmarkOf(el);
+    if (lm === 'header' || lm === 'footer') return false;
+    const ks = flowKids(el);
+    if (ks.length < 2 || sideBySide(el)) return false;
+    return ks.filter((k) => k.getBoundingClientRect().height >= MIN_COL_H).length >= 2;
+  }
+
+  /** 候選段落：穿過單一子元素的包裝層，取第一個有多個流內子元素的元素的子元素，再有條件地展開 */
+  function sectionCandidates(main) {
+    let el = document.body, ks = flowKids(el);
+    for (let i = 0; i < MAX_DEPTH && ks.length === 1 && !LEAF.has(ks[0].tagName); i++) { el = ks[0]; ks = flowKids(el); }
+    if (ks.length <= 1) return [ks[0] || el];
+    const out = [];
+    const walk = (k, depth) => {
+      if (depth < MAX_EXPAND && canExpand(k, main)) flowKids(k).forEach((c) => walk(c, depth + 1));
+      else out.push(k);
+    };
+    ks.forEach((k) => walk(k, 0));
+    return out;
+  }
+
+  /** 段落內並排區域以外的元素（位在並排區域之前、之後），各自成為一段 */
+  function splitExtras(root, split) {
+    const rowEls = split.row.map((c) => c.el);
+    const rowTop = Math.min(...split.row.map((c) => c.r.top));
+    const before = [], after = [];
+    for (const k of flowKids(split.container)) {
+      if (rowEls.includes(k)) continue;
+      (k.getBoundingClientRect().bottom <= rowTop + 2 ? before : after).push(k);
     }
+    for (let cur = split.container; cur !== root; cur = cur.parentElement) {
+      for (const s of flowKids(cur.parentElement)) {
+        if (s === cur) continue;
+        (cur.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_PRECEDING ? before : after).push(s);
+      }
+    }
+    const byOrder = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+    return { before: before.sort(byOrder), after: after.sort(byOrder) };
+  }
 
-    if (top.length) columns.unshift({ role: 'header', name: hasLandmark(top, 'header') ? '頁首' : '上方區域', els: top, layout: 'band', releasable: 0, stretchable: false });
-    if (bottom.length) columns.push({ role: 'footer', name: hasLandmark(bottom, 'footer') ? '頁尾' : '下方區域', els: bottom, layout: 'band', releasable: 0, stretchable: false });
+  const POS3 = ['左欄', '中欄', '右欄'];
 
-    const full = vw();
-    columns.forEach((c, i) => {
-      c.id = String.fromCharCode(65 + i); // A、B、C…，與設計稿一致
-      c.rect = c.els.length === 1 ? docRect(c.els[0]) : unionRect(c.els);
-      c.width = c.rect.width;
-      c.fullWidth = c.width >= full - 4;
+  function detectColumns(main) {
+    const cands = sectionCandidates(main);
+    const headerish = (els) => hasLandmark(els, 'header') && !(main && els.some((e) => e.contains(main)));
+    const footerish = (els) => hasLandmark(els, 'footer') && !(main && els.some((e) => e.contains(main)));
+
+    // 先決定段落（每段為 { els, split }），頁首、頁尾與主視覺不切欄位
+    const secs = [];
+    cands.forEach((s, i) => {
+      const edge = (i === 0 && headerish([s])) || (i === cands.length - 1 && footerish([s]));
+      const split = edge || (!(main && s.contains(main)) && isHero(s)) ? null : findSplit(s);
+      if (!split) { secs.push({ els: [s], split: null }); return; }
+      const { before, after } = splitExtras(s, split);
+      if (before.length) secs.push({ els: before, split: null });
+      secs.push({ els: split.row.map((c) => c.el), split });
+      if (after.length) secs.push({ els: after, split: null });
     });
-    return columns;
+
+    const columns = [], sections = [];
+    const full = vw();
+    secs.forEach((sec, si) => {
+      const index = si + 1;
+      const hasMain = !!main && sec.els.some((e) => e.contains(main));
+      const isHeader = si === 0 && headerish(sec.els);
+      const isFooter = si === secs.length - 1 && si > 0 && footerish(sec.els);
+      const section = { id: 'S' + index, index, name: isHeader ? '頁首' : isFooter ? '頁尾' : `第 ${index} 段`, rect: null, columnIds: [] };
+      const cols = [];
+      if (!sec.split) {
+        if (hasMain) cols.push({ role: 'main', name: '主欄', layout: 'single', stretchable: false });
+        else if (isHeader) cols.push({ role: 'header', name: '頁首', layout: 'single' });
+        else if (isFooter) cols.push({ role: 'footer', name: '頁尾', layout: 'single' });
+        else cols.push({ role: 'section', name: section.name, layout: 'single' });
+        cols[0].els = sec.els;
+      } else {
+        const row = sec.split.row, rowEls = row.map((c) => c.el);
+        const layout = layoutKind(sec.split.container, rowEls);
+        if (hasMain) {
+          let mainIdx = rowEls.findIndex((e) => e.contains(main));
+          if (mainIdx < 0) mainIdx = row.reduce((bi, c, i, arr) => (c.r.width > arr[bi].r.width ? i : bi), 0);
+          const lefts = mainIdx, rights = rowEls.length - mainIdx - 1;
+          row.forEach((c, i) => {
+            let role = 'side', name;
+            if (i === mainIdx) { role = 'main'; name = '主欄'; }
+            else if (i < mainIdx) name = lefts > 1 ? `左側欄 ${i + 1}` : '左側欄';
+            else name = rights > 1 ? `右側欄 ${i - mainIdx}` : '右側欄';
+            // 隱藏側欄時釋出的寬度：欄寬加上與朝向主欄那一側相鄰欄位的間距
+            let releasable = 0;
+            if (role === 'side' && layout !== 'absolute') {
+              const nb = i < mainIdx ? row[i + 1] : row[i - 1];
+              const gap = i < mainIdx ? nb.r.left - c.r.right : c.r.left - nb.r.right;
+              releasable = Math.round(c.r.width + Math.max(0, gap));
+            }
+            cols.push({ role, name, els: [c.el], layout, releasable, stretchable: role === 'main' && layout !== 'absolute' });
+          });
+        } else {
+          row.forEach((c, i) => {
+            const pos = row.length <= 3 ? POS3[row.length === 2 && i === 1 ? 2 : i] : `第 ${i + 1} 欄`;
+            cols.push({ role: 'section', name: `第 ${index} 段 · ${pos}`, els: [c.el], layout });
+          });
+        }
+      }
+      for (const c of cols) {
+        c.id = String.fromCharCode(65 + columns.length); // A、B、C…，與設計稿一致
+        c.sectionId = section.id;
+        if (c.releasable == null) c.releasable = 0;
+        if (c.stretchable == null) c.stretchable = false;
+        c.rect = c.els.length === 1 ? docRect(c.els[0]) : unionRect(c.els);
+        c.width = c.rect.width;
+        c.fullWidth = c.width >= full - 4;
+        section.columnIds.push(c.id);
+        columns.push(c);
+      }
+      section.rect = unionRect(cols.flatMap((c) => c.els));
+      sections.push(section);
+    });
+    return { columns, sections };
   }
 
   // ============ 區塊切分（FR-06） ============
@@ -316,6 +378,7 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     if (main && el === main) return true;
     if (main && el.contains(main)) return false;
     if (landmarkOf(el)) return true;
+    if (isHero(el)) return true;
     if (LEAF.has(el.tagName) || el.tagName === 'FORM' || !ks.length) return true;
     if (ks[0].matches(HEADING_SEL) || (ks[0].firstElementChild && ks[0].firstElementChild.matches(HEADING_SEL) && ks.length === 1)) return true;
     if (isRepeatedList(ks)) return true;
@@ -394,6 +457,44 @@ window.DCAnalyze = window.DCAnalyze || (() => {
 
   const COPYRIGHT_RE = /©|版權|copyright|all rights reserved/i;
 
+  // ============ 固定與黏住元素（FR-24） ============
+  /** 區塊元素或它在欄位內的祖先為 position: sticky 時回傳該元素 */
+  function stickyOf(el, col) {
+    for (let x = el; x && x !== document.body; x = x.parentElement) {
+      if (cs(x).position === 'sticky') return x;
+      if (col && col.els.includes(x)) break;
+    }
+    return null;
+  }
+
+  /** 固定元素所在的畫面區域：貼齊上下緣的寬橫條為頂端／底部，其他依中心點所在位置 */
+  function screenArea(el) {
+    const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    if (r.width >= W / 2 && r.top <= 2) return '畫面頂端';
+    if (r.width >= W / 2 && r.bottom >= H - 2) return '畫面底部';
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (cx > W / 3 && cx < W * 2 / 3 && cy > H / 3 && cy < H * 2 / 3) return '畫面中央';
+    return '畫面' + (cx < W / 2 ? '左' : '右') + (cy < H / 2 ? '上角' : '下角');
+  }
+
+  /** 固定與黏住區塊在畫面上的位置；黏住的取黏住後的位置 */
+  function viewportOf(blocks, columns) {
+    const items = [];
+    for (const b of blocks) {
+      const col = columns.find((c) => c.id === b.columnId) || null;
+      const r = b.el.getBoundingClientRect();
+      const box = (y) => ({ x: Math.round(r.left), y: Math.round(y), width: Math.round(r.width), height: Math.round(r.height) });
+      if (!col && isFixed(b.el)) { items.push({ blockId: b.id, rect: box(r.top), sticky: false }); continue; }
+      if (b.parentId) continue;
+      const st = stickyOf(b.el, col);
+      if (!st) continue;
+      const s = cs(st), sr = st.getBoundingClientRect();
+      const y = s.top !== 'auto' ? parseFloat(s.top) + (r.top - sr.top) : innerHeight - (parseFloat(s.bottom) || 0) - sr.height + (r.top - sr.top);
+      items.push({ blockId: b.id, rect: box(y), sticky: true });
+    }
+    return { width: innerWidth, height: innerHeight, items };
+  }
+
   function describePositions(blocks, ctx) {
     const byCol = new Map();
     for (const b of blocks) {
@@ -402,16 +503,17 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     }
     for (const [colId, list] of byCol) {
       const col = ctx.columns.find((c) => c.id === colId);
-      const colName = col ? col.name : '浮動層';
+      const colName = col ? col.name : '畫面';
       const tops = list.filter((b) => !b.parentId).sort((a, b) => a.rect.y - b.rect.y);
       for (const b of list) {
         let detail = '';
-        if (!col) detail = '浮動在畫面上';
+        if (!col) { b.position = `${screenArea(b.el)} · 固定`; if (!b.name) b.name = `${screenArea(b.el)}的浮動區塊`; continue; }
+        if (!b.parentId && b.category !== 'main' && isHero(b.el)) detail = '主視覺';
         else if (b.category === 'main') detail = `約 ${Math.max(10, Math.round(compact(b.el.textContent).length / 10) * 10)} 字`;
         else if (b.parentId && ctx.main && ctx.main.contains(b.el)) {
           const n = [...ctx.main.querySelectorAll('p')].filter((p) => p.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING && !p.contains(b.el)).length;
           detail = n ? `文章第 ${n} 段後` : '文章開頭';
-        } else if (['sticky', 'fixed'].includes(cs(b.el).position)) detail = '固定在頂端';
+        } else if (stickyOf(b.el, col)) detail = '固定在頂端';
         else if (col.role === 'footer' && COPYRIGHT_RE.test(b.el.textContent)) detail = '版權資訊';
         else if (col.role === 'main' && ctx.main && !b.parentId && !b.el.contains(ctx.main)) {
           detail = ctx.main.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? '文章下方' : '文章上方';
@@ -420,7 +522,7 @@ window.DCAnalyze = window.DCAnalyze || (() => {
           detail = i === 0 ? '頂端' : i === tops.length - 1 ? '底部' : '中段';
         }
         b.position = detail ? `${colName} · ${detail}` : colName;
-        if (!b.name) b.name = `${colName}${detail && detail !== '浮動在畫面上' ? detail : ''}的區塊`;
+        if (!b.name) b.name = `${colName}${detail}的區塊`;
       }
     }
   }
@@ -428,8 +530,10 @@ window.DCAnalyze = window.DCAnalyze || (() => {
   // ============ 主程式 ============
   /**
    * 分析目前頁面。
-   * @returns {{ columns, blocks, main, mainFound, layoutName, stats }}
-   *   columns: [{ id, name, role: 'header'|'main'|'side'|'footer', rect, width, releasable, stretchable, layout, els }]
+   * @returns {{ sections, columns, blocks, viewport, main, mainFound, layoutName, stats }}
+   *   sections: [{ id, index, name, rect, columnIds }]（由上而下）
+   *   columns: [{ id, name, role: 'header'|'main'|'side'|'footer'|'section', sectionId, rect, width, releasable, stretchable, layout, els }]
+   *   viewport: { width, height, items: [{ blockId, rect, sticky }] }（固定與黏住的區塊在畫面上的位置）
    *   blocks:  [{ id, name, category: 'main'|'secondary'|'nav'|'ad', columnId, parentId, position, reason, rect, hidden, el }]
    */
   function analyze() {
@@ -439,7 +543,7 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     if (hideSheet && hideSheet.sheet) hideSheet.sheet.disabled = true;
     try {
       const main = findMain();
-      const columns = detectColumns(main);
+      const { columns, sections } = detectColumns(main);
       const ctx = { main, columns };
       const blocks = [];
       let n = 0;
@@ -475,10 +579,12 @@ window.DCAnalyze = window.DCAnalyze || (() => {
 
       describePositions(blocks, ctx);
 
-      const sides = columns.filter((c) => c.role === 'side').length;
-      const layoutName = (['單欄', '雙欄', '三欄'][sides] || `${sides + 1} 欄`) + (main ? '文章頁' : '頁面');
+      const mainCol = columns.find((c) => c.role === 'main');
+      const nc = mainCol ? columns.filter((c) => c.sectionId === mainCol.sectionId).length : 0;
+      const layoutName = mainCol ? (['單欄', '雙欄', '三欄'][nc - 1] || `${nc} 欄`) + '文章頁' : `${sections.length} 段頁面`;
+      const viewport = viewportOf(blocks, columns);
       const elements = document.body.getElementsByTagName('*').length;
-      return { columns, blocks, main, mainFound: !!main, layoutName, stats: { ms: Math.round(performance.now() - t0), elements } };
+      return { sections, columns, blocks, viewport, main, mainFound: !!main, layoutName, stats: { ms: Math.round(performance.now() - t0), elements } };
     } finally {
       if (hideSheet && hideSheet.sheet) hideSheet.sheet.disabled = false;
     }

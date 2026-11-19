@@ -178,7 +178,7 @@ test('已被本工具隱藏的區塊仍出現在分析結果，並標示已隱�
 
 // UI-14：名稱、位置、判斷依據會顯示在面板上，不得出現 HTML 標籤名、class、id 或選擇器符號
 const TAG_RE = /(^|[^a-z])(div|span|aside|section|article|header|footer|nav|main|ul|ol|li|h[1-6]|iframe|img|form|a|p)([^a-z]|$)/i;
-for (const url of ['/t1-news.html', '/t2-grid.html', '/t3-large.html?n=200', '/t4-dynamic.html?adEvery=0', '/t5-list.html', '/t6-react.html', '/news/']) {
+for (const url of ['/t1-news.html', '/t2-grid.html', '/t3-large.html?n=200', '/t4-dynamic.html?adEvery=0', '/t5-list.html', '/t6-react.html', '/news/', '/t10-landing.html']) {
   test(`UI-14 分析產出的文字不含技術結構：${url}`, async ({ page }) => {
     await page.goto(url);
     await loadAnalyzer(page);
@@ -201,3 +201,82 @@ for (const url of ['/t1-news.html', '/t2-grid.html', '/t3-large.html?n=200', '/t
     }
   });
 }
+
+// ---- page-sections-and-viewport：分段版面、主視覺、畫面位置（T10 落地頁） ----
+test.describe('T10 落地頁', () => {
+  let r;
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/t10-landing.html');
+    await loadAnalyzer(page);
+    r = await analyze(page);
+  });
+
+  test('AC-35 T10 分成 6 段 9 欄 11 個區塊，沒有主欄與側欄，版面為 6 段頁面', () => {
+    expect(r.mainFound).toBe(false);
+    expect(r.sections).toHaveLength(6);
+    expect(r.columns).toHaveLength(9);
+    expect(r.blocks).toHaveLength(11);
+    expect(r.columns.some((c) => c.role === 'main' || c.role === 'side')).toBe(false);
+    expect(r.layoutName).toBe('6 段頁面');
+    // 主視覺右側有並排的圖示格線，第 2 段仍是單欄
+    expect(r.sections[1].columnIds).toHaveLength(1);
+  });
+
+  test('FR-05 T10 欄位名稱依段落位置', () => {
+    const names = r.sections.map((s) => s.columnIds.map((id) => r.columns.find((c) => c.id === id).name));
+    expect(names).toEqual([
+      ['頁首'], ['第 2 段'], ['第 3 段 · 左欄', '第 3 段 · 中欄', '第 3 段 · 右欄'], ['第 4 段'],
+      ['第 5 段 · 左欄', '第 5 段 · 右欄'], ['頁尾'],
+    ]);
+    expect(r.sections.map((s) => s.index)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(r.columns.map((c) => c.role)).toEqual(['header', 'section', 'section', 'section', 'section', 'section', 'section', 'section', 'footer']);
+    expect(r.columns.find((c) => c.name === '第 3 段 · 左欄').width).toBe(373);
+  });
+
+  test('AC-36 T10 主視覺為 1 個區塊，名稱為一千多個免費圖示，任你使用', () => {
+    const hero = r.blocks.filter((b) => b.el === 'hero');
+    expect(hero).toHaveLength(1);
+    expect(hero[0].name).toBe('一千多個免費圖示，任你使用');
+    expect(hero[0].position).toBe('第 2 段 · 主視覺');
+  });
+
+  test('FR-06 T10 區塊名稱、類別與位置描述', () => {
+    const cat = { secondary: '次要內容', nav: '導覽' };
+    expect(r.blocks.map((b) => [b.name, cat[b.category], b.position])).toEqual([
+      ['頁首選單（5 個連結）', '導覽', '頁首 · 固定在頂端'],
+      ['一千多個免費圖示，任你使用', '次要內容', '第 2 段 · 主視覺'],
+      ['100% 免費', '次要內容', '第 3 段 · 左欄'],
+      ['1,500+ 個圖示', '次要內容', '第 3 段 · 中欄'],
+      ['每週更新', '次要內容', '第 3 段 · 右欄'],
+      ['在任何專案中使用', '次要內容', '第 4 段'],
+      ['48 個項目', '次要內容', '第 5 段 · 左欄'],
+      ['最近更新（6 則連結）', '次要內容', '第 5 段 · 右欄'],
+      ['頁尾', '導覽', '頁尾 · 版權資訊'],
+      ['線上客服', '次要內容', '畫面右下角 · 固定'],
+      ['Cookie 通知', '次要內容', '畫面底部 · 固定'],
+    ]);
+  });
+
+  test('FR-24 T10 畫面位置：黏住的頁首在 y 0、線上客服在畫面右下角、Cookie 通知在畫面底部', () => {
+    expect([r.viewport.width, r.viewport.height]).toEqual([1440, 900]);
+    const item = (el) => {
+      const b = byEl(r, el);
+      return r.viewport.items.find((i) => i.blockId === b.id);
+    };
+    expect(r.viewport.items).toHaveLength(3);
+    expect(item('header')).toMatchObject({ sticky: true, rect: { x: 0, y: 0, width: 1440, height: 64 } });
+    expect(item('chat')).toMatchObject({ sticky: false, rect: { x: 1440 - 24 - 160, y: 900 - 80 - 64, width: 160, height: 64 } });
+    expect(item('cookie')).toMatchObject({ sticky: false, rect: { x: 0, y: 900 - 64, width: 1440, height: 64 } });
+    expect(byEl(r, 'chat').columnId).toBeNull();
+  });
+});
+
+test('FR-24 T1 頁首選單為黏住元素且仍屬頁首欄位', async ({ page }) => {
+  await page.goto('/t1-news.html');
+  await loadAnalyzer(page);
+  const r = await analyze(page);
+  expect(r.sections.map((s) => s.name)).toEqual(['頁首', '第 2 段', '頁尾']);
+  const header = byEl(r, 'header');
+  expect(r.columns.find((c) => c.id === header.columnId).name).toBe('頁首');
+  expect(r.viewport.items).toEqual([{ blockId: header.id, rect: { x: 0, y: 0, width: 1440, height: header.rect.height }, sticky: true }]);
+});

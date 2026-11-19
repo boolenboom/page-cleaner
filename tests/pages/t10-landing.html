@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>範例圖示｜測試</title>
+<!--
+  T10 落地頁（page-sections-and-viewport）：結構、文字與尺寸照設計稿 docs/design/html/09-landing-scope.html 的「範例圖示」頁，
+  以真實的 flex／grid 排版取代設計稿的絕對定位。由上而下 6 段：
+    1 黏住的頁首（5 個連結）  2 主視覺（裝飾背景、標題、說明、3 個按鈕、右側 12 格圖示）
+    3 三張 373px 數字卡片     4 單欄說明段
+    5 左側 48 個圖示格線＋右側「最近更新」6 則連結   6 頁尾
+  另有固定在畫面右下角的「線上客服」與畫面底部的「Cookie 通知」。文字刻意不足以讓 Readability 判定正文。
+-->
+<style>
+  body { margin: 0; font-family: "Noto Sans TC", system-ui, sans-serif; color: #1B1D21; }
+  .site { position: sticky; top: 0; z-index: 5; height: 64px; box-sizing: border-box; background: #FFFFFF; border-bottom: 1px solid #E3E4E7;
+    display: flex; align-items: center; gap: 36px; padding: 0 120px; }
+  .site strong { font-size: 18px; }
+  .site nav { display: flex; gap: 32px; }
+  .site nav a { color: #1B1D21; text-decoration: none; font-size: 15px; }
+  .hero { position: relative; height: 400px; background-color: #F4F5F9; }
+  .hero .bg { position: absolute; inset: 0; background-image: linear-gradient(#E4E6EE 1px, transparent 1px), linear-gradient(90deg, #E4E6EE 1px, transparent 1px); background-size: 32px 32px; }
+  .hero .inner { position: relative; display: flex; gap: 40px; align-items: flex-start; padding: 76px 120px 0; }
+  .hero .text { width: 600px; }
+  .hero h1 { margin: 0 0 18px; font-size: 44px; line-height: 1.25; }
+  .hero p { margin: 0 0 28px; font-size: 18px; line-height: 1.7; color: #464B55; }
+  .btns { display: flex; gap: 12px; }
+  .btns a { height: 44px; padding: 0 20px; border-radius: 8px; border: 1px solid #CDD0D5; background: #FFFFFF; color: #1B1D21; text-decoration: none; display: inline-flex; align-items: center; font-size: 15px; }
+  .btns a.pri { background: #1B1D21; border-color: #1B1D21; color: #FFFFFF; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 56px); gap: 14px; }
+  .tiles div, .icons div { width: 56px; height: 56px; box-sizing: border-box; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E4E7; }
+  .icons div { width: 88px; height: 88px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 373px); gap: 40px; width: 1199px; margin: 40px auto 0; }
+  .card { height: 160px; box-sizing: border-box; border: 1px solid #E3E4E7; border-radius: 12px; padding: 28px; }
+  .card h3 { margin: 0 0 10px; font-size: 30px; line-height: 1.2; }
+  .card p { margin: 0; font-size: 15px; line-height: 1.6; color: #464B55; }
+  .use { width: 1199px; margin: 48px auto 0; }
+  .use h2 { margin: 0 0 12px; font-size: 28px; line-height: 1.3; }
+  .use p { margin: 0; font-size: 16px; line-height: 1.7; color: #464B55; max-width: 760px; }
+  .more { display: flex; gap: 40px; width: 1199px; margin: 48px auto; }
+  .icons { width: 640px; flex: none; display: grid; grid-template-columns: repeat(6, 88px); gap: 16px; align-content: start; }
+  .recent { width: 300px; flex: none; }
+  .recent h3 { margin: 0 0 12px; font-size: 18px; }
+  .recent ul { margin: 0; padding: 0; list-style: none; line-height: 2.2; }
+  .recent a { color: #1F5FD6; }
+  footer { border-top: 1px solid #E3E4E7; padding: 24px 0; text-align: center; color: #5E6470; font-size: 13px; }
+  .chat { position: fixed; right: 24px; bottom: 80px; width: 160px; height: 64px; box-sizing: border-box; border-radius: 32px;
+    background: #1F5FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .chat h2 { margin: 0; font-size: 15px; font-weight: 500; }
+  .cookie-notice { position: fixed; left: 0; right: 0; bottom: 0; height: 64px; box-sizing: border-box; background: #1B1D21; color: #FFFFFF;
+    display: flex; align-items: center; gap: 24px; padding: 0 120px; font-size: 14px; z-index: 9; }
+  .cookie-notice h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+  .cookie-notice button { height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #8A8F99; background: transparent; color: #FFFFFF; font: inherit; }
+  .cookie-notice button.ok { background: #FFFFFF; color: #1B1D21; }
+</style>
+</head>
+<body>
+<header class="site" data-t="header">
+  <strong>範例圖示</strong>
+  <nav><a href="#icons">圖示庫</a><a href="#docs">文件</a><a href="#license">授權</a><a href="#changelog">更新紀錄</a><a href="#sponsor">贊助</a></nav>
+</header>
+<main data-t="main">
+  <section class="hero" data-t="hero">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="inner">
+      <div class="text">
+        <h1>一千多個免費圖示，任你使用</h1>
+        <p>線條一致、粗細可調的開源圖示集，可以直接用在網頁與設計工具。</p>
+        <div class="btns"><a class="pri" href="#browse">瀏覽圖示</a><a href="#download">下載全部</a><a href="#source">查看原始碼</a></div>
+      </div>
+      <div class="tiles" aria-hidden="true">
+        <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+      </div>
+    </div>
+  </section>
+  <section class="stats" data-t="stats">
+    <div class="card" data-t="card-free"><h3>100% 免費</h3><p>MIT 授權，個人與商業專案都能使用</p></div>
+    <div class="card" data-t="card-count"><h3>1,500+ 個圖示</h3><p>涵蓋介面、檔案、裝置等常用類別</p></div>
+    <div class="card" data-t="card-weekly"><h3>每週更新</h3><p>依社群提議持續新增與修正</p></div>
+  </section>
+  <section class="use" data-t="use">
+    <h2>在任何專案中使用</h2>
+    <p>下載 SVG 放進設計稿，或安裝套件後以元件引用。</p>
+  </section>
+  <section class="more" data-t="more">
+    <div class="icons" data-t="icons"></div>
+    <div class="recent" data-t="recent">
+      <h3>最近更新</h3>
+      <ul>
+        <li><a href="#u1">新增天氣類圖示</a></li><li><a href="#u2">修正箭頭線條</a></li><li><a href="#u3">新增檔案類型</a></li>
+        <li><a href="#u4">調整圓角一致性</a></li><li><a href="#u5">新增裝置圖示</a></li><li><a href="#u6">更新使用文件</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer data-t="footer">© 範例圖示</footer>
+<div class="chat" data-t="chat"><h2>線上客服</h2></div>
+<div class="cookie-notice" data-t="cookie">
+  <h2>Cookie 通知</h2>
+  <span>本網站使用 Cookie 改善瀏覽體驗。</span>
+  <button class="ok" type="button">接受</button><button type="button">只用必要 Cookie</button>
+</div>
+<script>
+  // 48 個圖示格子
+  const icons = document.querySelector('.icons');
+  for (let i = 0; i < 48; i++) icons.appendChild(document.createElement('div'));
+</script>
+</body>
+</html>

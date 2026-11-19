@@ -13,6 +13,13 @@
     side: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>',
     eye: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg>',
     arrow: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"></path></svg>',
+    // 縮圖與預覽（設計稿 09～11）
+    pin: '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5.5 2h5M6.5 2v4.5L4 9.5h8L9.5 6.5V2M8 9.5V14"></path></svg>',
+    up: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M8 13V3M4 7l4-4 4 4"></path></svg>',
+    swap: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2 5h10M10 3l2 2-2 2M14 11H4M6 9l-2 2 2 2"></path></svg>',
+    info: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="8" cy="8" r="6"></circle><path d="M8 7.5v3.5M8 5h.01"></path></svg>',
+    minus: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"></path></svg>',
+    screen: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="2" y="3" width="12" height="8" rx="1"></rect><path d="M6 13.5h4"></path></svg>',
     eyeOff: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><path d="M2.5 2.5l11 11"></path></svg>',
   };
   // 類別：顏色與圖示依設計稿；每個類別另有線條圖示，不只靠顏色區分
@@ -84,16 +91,42 @@ button{font-family:inherit;}
 .layout .sum .k{font-size:12px;color:var(--mut);}
 .layout .sum .v{font-size:13px;font-weight:500;}
 .layout .sum .n{margin-left:auto;font-size:12px;color:var(--mut);}
-.thumb{height:98px;display:flex;flex-direction:column;gap:4px;}
-.trow{flex:1;min-height:0;display:flex;gap:4px;}
-.band{display:flex;gap:4px;flex:none;}
-.band.top .tb{height:14px;line-height:14px;} .band.bottom .tb{height:12px;line-height:12px;}
-.tcol{min-width:0;display:flex;flex-direction:column;gap:3px;padding:3px;border-radius:3px;border:1px solid var(--disline);overflow:hidden;}
-.tcol.scope{padding:2px;border:2px dashed var(--sel);background:var(--selbg);}
+.thumb{display:flex;flex-direction:column;gap:4px;}
+/* 整頁縮圖與畫面縮圖（FR-24；依設計稿 09～11） */
+.thumbs{display:flex;gap:8px;}
+.tpage{flex:1;min-width:0;display:flex;flex-direction:column;}
+.tcaprow{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.tcap{font-size:11px;line-height:20px;color:#5E6470;}
+.mini{width:20px;height:20px;border:0;border-radius:4px;background:transparent;color:var(--fg2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+.mini:hover{background:#ECEDEF;}
+.vpbtn{height:20px;padding:0 6px;font-size:11px;gap:4px;border-radius:4px;}
+.twrap{position:relative;}
+.tscroll{max-height:160px;overflow-y:auto;padding:3px 8px 3px 3px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#B9BDC4 #EEF0F2;}
+.tscroll::-webkit-scrollbar{width:4px;} .tscroll::-webkit-scrollbar-track{background:#EEF0F2;border-radius:2px;} .tscroll::-webkit-scrollbar-thumb{background:#B9BDC4;border-radius:2px;}
+.tfade{position:absolute;left:0;right:8px;bottom:0;height:18px;background:linear-gradient(rgba(255,255,255,0),#FFFFFF);pointer-events:none;display:none;}
+.twrap.more .tfade{display:block;}
+.tsecs{display:flex;flex-direction:column;gap:3px;}
+.tsec{display:flex;gap:4px;min-height:14px;flex:none;}
+.tsec>.tb{flex:1;}
+.tcol{min-width:0;display:flex;flex-direction:column;gap:3px;padding:2px;border-radius:3px;border:1px solid #E3E4E7;box-sizing:border-box;overflow:hidden;}
+.tcol.scope{border:2px dashed var(--sel);background:var(--selbg);}
+.tcol.stretched{border:2px dotted #1D7A46;}
 .tcol.off{flex:none!important;width:14px;padding:0;border:0;background:repeating-linear-gradient(135deg,#DADCE0 0 3px,#F1F2F4 3px 6px);}
-.tb{min-height:10px;border-radius:2px;font-size:10px;line-height:12px;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;flex-basis:0;}
-.band .tb{border-radius:3px;flex:1;}
+.tb{min-height:10px;border-radius:2px;font-size:10px;line-height:12px;padding:1px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;flex-basis:0;box-sizing:border-box;display:flex;align-items:flex-start;gap:3px;min-width:0;}
+.tb .tl{overflow:hidden;text-overflow:ellipsis;}
+.tb.scope{outline:2px dashed var(--sel);outline-offset:1px;}
+.tb.stretched{outline:2px dotted #1D7A46;outline-offset:-2px;}
 .tb.sel{box-shadow:inset 0 0 0 2px var(--sel);}
+.tscreen{width:72px;flex:none;display:flex;flex-direction:column;}
+.vbox{position:relative;box-sizing:border-box;border:1px solid #CDD0D5;border-radius:3px;background:#FAFAFB;}
+.vb{position:absolute;min-height:6px;padding:0;border-radius:2px;font-size:0;}
+.vb.c-nav{box-shadow:inset 0 0 0 1px #B7AAF0;} .vb.c-secondary{box-shadow:inset 0 0 0 1px #E3C88F;}
+.vb.c-main{box-shadow:inset 0 0 0 1px #A9D6B8;} .vb.c-ad{box-shadow:inset 0 0 0 1px #F0B7B1;}
+.vb.sel{box-shadow:inset 0 0 0 2px var(--sel);}
+.badge{position:absolute;width:12px;height:12px;box-sizing:border-box;border-radius:6px;background:#FFFFFF;border:1px solid #B7AAF0;color:#4B33A8;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.badge svg{width:8px;height:8px;}
+.tlegend{display:flex;align-items:center;gap:4px;font-size:11px;line-height:16px;color:#5E6470;}
+.item .ps svg{vertical-align:-1px;margin-right:3px;}
 .tb.off{text-decoration:line-through;}
 .c-main{background:#E3F3E9;color:#155C34;} .c-secondary{background:#FBF0D9;color:#7A4A05;}
 .c-nav{background:#ECE8FB;color:#4B33A8;} .c-ad{background:#FCE7E6;color:#9A2A1E;}
@@ -126,7 +159,7 @@ button{font-family:inherit;}
 .seg button[aria-checked="true"]{background:var(--fg);color:#fff;font-weight:500;}
 .info{font-size:12px;line-height:1.6;color:var(--fg2);}
 .pv{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.5;padding:6px 10px;border-radius:6px;background:#EFF8F2;color:#155C34;}
-.pv.warn{background:var(--sub);color:var(--fg2);}
+.pv.warn{background:#F2F4F7;color:#464B55;} /* 不承諾寬度的預覽：灰色（設計稿 11） */
 /* 行寬上限開關：設計稿未畫，暫用說明文字樣式 */
 .mtog{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2);cursor:pointer;}
 /* 組標題批次操作（FR-25）：「全部顯示」依設計稿，「全部隱藏」沿用同樣式 */
@@ -155,7 +188,7 @@ button{font-family:inherit;}
   <div class="view" data-view="page">
     <section class="layout">
       <div class="sum"><span class="k">版面</span><span class="v"></span><span class="n"></span></div>
-      <div class="thumb" role="img" aria-label="版面縮圖"></div>
+      <div class="thumb"></div>
     </section>
     <div class="list"></div>
     <div class="status" role="status" aria-live="polite"></div>
@@ -187,6 +220,7 @@ button{font-family:inherit;}
   let scope = null;           // 作用範圍 { kind: 'block'|'column', el, els, label, column }（FR-22）
   let ruleCount = 0;
   let running = true;
+  let screenMin = false;      // 畫面縮圖是否最小化；只在面板開著期間保留（FR-24）
   const undoStack = [];       // { undo, rules: [{ sel, action }], label }；一個操作可對應多條規則
   const sessionHidden = new Set(); // 本次開啟面板後由使用者隱藏的元素（區分「本次」與「規則」）
 
@@ -197,6 +231,9 @@ button{font-family:inherit;}
   const colOf = (b) => (analysis && b && analysis.columns.find((c) => c.id === b.columnId)) || null;
   const mainColumn = () => (analysis && analysis.columns.find((c) => c.role === 'main')) || null;
   const isHidden = (el) => !!el.closest('[' + DC.HIDE + ']');
+  /** 固定或黏住區塊在畫面上的位置（FR-24） */
+  const screenItem = (b) => (analysis && b && analysis.viewport.items.find((i) => i.blockId === b.id)) || null;
+  const isSticky = (b) => { const i = screenItem(b); return !!i && i.sticky; };
 
   // ---- 作用範圍（FR-22、ADR-006） ----
   const blockScope = (b) => ({ kind: 'block', el: b.el, els: [b.el], label: b.name, column: colOf(b) });
@@ -281,6 +318,11 @@ button{font-family:inherit;}
   const colHidden = (c) => c.els.every((el) => el.closest('[' + DC.HIDE + ']'));
 
   function renderLayout() {
+    const prevScroll = thumbEl.querySelector('.tscroll') ? thumbEl.querySelector('.tscroll').scrollTop : 0;
+    try { renderThumbs(); } finally { const sc = thumbEl.querySelector('.tscroll'); if (sc) sc.scrollTop = prevScroll; }
+  }
+
+  function renderThumbs() {
     const vEl = $('.layout .v'), nEl = $('.layout .n');
     if (!analysis) { vEl.textContent = ''; nEl.textContent = ''; thumbEl.textContent = ''; return; }
     const blocks = allBlocks();
@@ -295,30 +337,66 @@ button{font-family:inherit;}
       nEl.textContent = `${analysis.columns.length} 個欄位 · ${blocks.length} 個區塊`;
     }
 
-    const chip = (b, label) => {
+    const pin = (b) => (isSticky(b) ? ICON.pin : '');
+    const chip = (b, label, extra = '', style = '') => {
       const st = stateOf(b);
-      const cls = ['tb', 'c-' + b.category, st.hidden ? 'off' : '', b.el === selectedEl ? 'sel' : ''].filter(Boolean).join(' ');
+      const cls = ['tb', 'c-' + b.category, st.hidden ? 'off' : '', b.el === selectedEl ? 'sel' : '', extra].filter(Boolean).join(' ');
       const text = label + (b.category === 'main' && st.stretched ? '（已拉伸）' : '');
       const grow = Math.max(1, Math.round(b.rect.height));
-      return `<div class="${cls}" data-block="${esc(b.id)}" style="flex-grow:${grow}" title="${esc(b.name)}">${esc(text)}</div>`;
+      return `<div class="${cls}" data-block="${esc(b.id)}" style="${style || `flex-grow:${grow}`}" title="${esc(b.name)}"><span class="tl">${esc(text)}</span>${pin(b)}</div>`;
     };
     const topLevel = (c) => blocks.filter((b) => b.columnId === c.id && !b.parentId).sort((a, b) => a.rect.y - b.rect.y);
-    const band = (c, where) => {
-      const bs = topLevel(c);
-      if (!bs.length) return '';
-      return `<div class="band ${where}">${bs.map((b) => chip(b, bs.length === 1 ? c.name : shortName(b))).join('')}</div>`;
-    };
+    const inScope = (c) => scope && scope.kind === 'column' && c.els.includes(scope.el);
+    const stretchedCol = (c) => c.role === 'main' && c.els.some((el) => el.hasAttribute(DC.STRETCH) || el.querySelector('[' + DC.STRETCH + ']'));
 
-    let html = '';
-    for (const c of analysis.columns.filter((x) => x.role === 'header')) html += band(c, 'top');
-    const row = analysis.columns.filter((x) => x.role === 'main' || x.role === 'side').sort((a, b) => a.rect.x - b.rect.x);
-    html += '<div class="trow">' + row.map((c) => {
-      if (colHidden(c)) return `<div class="tcol off" title="${esc(c.name)}（已隱藏）"></div>`;
-      const inScope = scope && scope.kind === 'column' && c.els.includes(scope.el);
-      return `<div class="tcol${inScope ? ' scope' : ''}" style="flex:${Math.max(1, c.width)} 1 0">${topLevel(c).map((b) => chip(b, shortName(b))).join('')}</div>`;
-    }).join('') + '</div>';
-    for (const c of analysis.columns.filter((x) => x.role === 'footer')) html += band(c, 'bottom');
-    thumbEl.innerHTML = html;
+    // 整頁縮圖：每段一列，列高為段落實際高度 × 0.1（最少 14px）；段內欄位依實際寬度左右排，欄內區塊上下堆疊
+    const colHtml = (c, single) => {
+      const bs = topLevel(c);
+      if (!single && colHidden(c)) return `<div class="tcol off" title="${esc(c.name)}（已隱藏）"></div>`;
+      const flex = `flex:${Math.max(1, c.width)} 1 0`;
+      const mark = [inScope(c) ? 'scope' : '', stretchedCol(c) ? 'stretched' : ''].filter(Boolean).join(' ');
+      if (bs.length <= 1) {
+        if (!bs.length) return `<div class="tcol" style="${flex}" title="${esc(c.name)}"></div>`;
+        // 欄位只有一個區塊時直接畫晶片，以欄位名稱標示；作用範圍虛線畫在晶片外（設計稿 11）
+        return chip(bs[0], c.name, mark, flex);
+      }
+      return `<div class="tcol${mark ? ' ' + mark : ''}" style="${flex}">${bs.map((b) => chip(b, shortName(b))).join('')}</div>`;
+    };
+    const rows = (analysis.sections || []).map((sec) => {
+      const cols = sec.columnIds.map((id) => analysis.columns.find((c) => c.id === id));
+      const h = Math.max(14, Math.round(sec.rect.height * 0.1));
+      return `<div class="tsec" style="height:${h}px">${cols.map((c) => colHtml(c, cols.length === 1)).join('')}</div>`;
+    }).join('');
+
+    // 畫面縮圖：固定與黏住的區塊依視窗位置畫出；沒有就不顯示（FR-24）
+    const vp = analysis.viewport;
+    const items = vp.items.map((i) => ({ ...i, b: blockById(i.blockId) })).filter((i) => i.b);
+    const hasSticky = items.some((i) => i.sticky);
+    const vpBtn = items.length && screenMin
+      ? `<button class="btn vpbtn" type="button" data-a="vp-max" aria-expanded="false" aria-label="展開畫面縮圖（${items.length} 個固定或黏住的區塊）">${ICON.screen}畫面 ${items.length}</button>` : '';
+    let screen = '';
+    if (items.length && !screenMin) {
+      const W = 72, k = (W - 2) / vp.width, H = Math.round(W * vp.height / vp.width);
+      screen = `<div class="tscreen"><div class="tcaprow"><span class="tcap">畫面</span><button class="mini" type="button" data-a="vp-min" aria-expanded="true" aria-label="最小化畫面縮圖">${ICON.minus}</button></div>
+        <div class="vbox" role="img" aria-label="畫面縮圖" style="height:${H}px">${[...items].sort((p, q) => q.rect.width * q.rect.height - p.rect.width * p.rect.height).map((i) => {
+          // 大的先畫，小的（例如右下角按鈕）疊在上面，縮小後重疊時仍點得到
+          const st = stateOf(i.b);
+          const x = Math.max(0, Math.round(i.rect.x * k)), y = Math.max(0, Math.round(i.rect.y * k));
+          const w = Math.max(4, Math.min(W - 2 - x, Math.round(i.rect.width * k))), h = Math.max(6, Math.round(i.rect.height * k));
+          const top = Math.min(y, H - 2 - h);
+          const cls = ['tb', 'vb', 'c-' + i.b.category, st.hidden ? 'off' : '', i.b.el === selectedEl ? 'sel' : ''].filter(Boolean).join(' ');
+          const badge = i.sticky ? `<span class="badge" style="left:${Math.min(W - 10, x + w - 6)}px;top:${Math.max(-4, top - 4)}px">${ICON.pin}</span>` : '';
+          return `<div class="${cls}" data-block="${esc(i.b.id)}" title="${esc(i.b.name)}" style="left:${x}px;top:${top}px;width:${w}px;height:${h}px"></div>${badge}`;
+        }).join('')}</div></div>`;
+    }
+
+    thumbEl.innerHTML = `<div class="thumbs"><div class="tpage"><div class="tcaprow"><span class="tcap">整頁</span>${vpBtn}</div>
+      <div class="twrap"><div class="tscroll"><div class="tsecs" role="img" aria-label="整頁縮圖：${analysis.sections.length} 段">${rows}</div></div><div class="tfade"></div></div></div>${screen}</div>`
+      + (hasSticky ? `<div class="tlegend">${ICON.pin}捲動後黏住的區塊，兩個縮圖都會畫出</div>` : '');
+    const sc = thumbEl.querySelector('.tscroll');
+    const fade = () => sc.parentElement.classList.toggle('more', sc.scrollHeight - sc.scrollTop - sc.clientHeight > 1);
+    sc.addEventListener('scroll', fade);
+    fade();
   }
 
   function renderList() {
@@ -330,13 +408,10 @@ button{font-family:inherit;}
     let html = '';
     for (const cat of CATS) {
       const items = blocks.filter((b) => b.category === cat.key);
-      const allHidden = items.length && items.every((b) => stateOf(b).hidden);
-      const batchBtn = items.length ? `<button class="glink" type="button" data-a="batch" data-cat="${cat.key}">${allHidden ? '全部顯示' : '全部隱藏'}</button>` : '';
+      if (!items.length) continue; // 沒有區塊的分組不顯示；未找到正文由狀態列告知（FR-08，設計稿 09）
+      const allHidden = items.every((b) => stateOf(b).hidden);
+      const batchBtn = `<button class="glink" type="button" data-a="batch" data-cat="${cat.key}">${allHidden ? '全部顯示' : '全部隱藏'}</button>`;
       html += `<div class="ghead g-${cat.key}${batchBtn ? ' has-btn' : ''}"><span role="heading" aria-level="3" style="display:contents">${cat.icon}<span class="gl">${cat.label}</span><span class="gn">${items.length}${allHidden ? ' · 已全部隱藏' : ''}</span></span>${batchBtn}</div>`;
-      if (!items.length) {
-        if (cat.key === 'main') html += '<div class="gempty">未找到明確正文</div>';
-        continue;
-      }
       for (const b of items) html += itemHtml(b);
     }
     listEl.innerHTML = html;
@@ -354,7 +429,7 @@ button{font-family:inherit;}
     const eyeLabel = (st.hidden ? '顯示' : '隱藏') + b.name;
     let html = `<div class="item${st.hidden ? ' off' : ''}${open ? ' open' : ''}" data-block="${esc(b.id)}">
       <div class="r" data-a="select">
-        <div class="tx"><div class="nm">${esc(b.name)}</div><div class="ps">${esc(pos)}</div></div>
+        <div class="tx"><div class="nm">${esc(b.name)}</div><div class="ps">${isSticky(b) ? ICON.pin : ''}${esc(pos)}</div></div>
         ${chips}
         <button class="ghost" type="button" data-a="eye" aria-label="${esc(eyeLabel)}" title="${esc(eyeLabel)}">${st.hidden ? ICON.eyeOff : ICON.eye}</button>
       </div>`;
@@ -371,7 +446,8 @@ button{font-family:inherit;}
     const main = mainColumn();
     const mainEl = main && main.els[0];
     // 無法擴展的版面也保持可按，按下後在狀態列說明原因（FR-13）
-    const canStretch = !!mainEl && !mainEl.hasAttribute(DC.STRETCH) && !isHidden(mainEl);
+    const inMainSection = !!col && (col.role === 'main' || col.role === 'side');
+    const canStretch = inMainSection && !!mainEl && !mainEl.hasAttribute(DC.STRETCH) && !isHidden(mainEl);
     let h = '<div class="more">';
     if (col) {
       h += `<div class="scope-row"><span class="k">作用範圍</span><div class="seg" role="radiogroup" aria-label="作用範圍">
@@ -386,7 +462,7 @@ button{font-family:inherit;}
         <button class="btn" type="button" data-a="focus"${targetHidden ? ' disabled' : ''}>只保留</button>
       </div>`;
     const pv = isCol ? previewOf(col) : null;
-    if (pv) h += `<div class="pv${pv.warn ? ' warn' : ''}">${pv.warn ? '' : ICON.arrow}${esc(pv.text)}</div>`;
+    if (pv) h += `<div class="pv${pv.warn ? ' warn' : ''}">${ICON[pv.icon || 'arrow']}${esc(pv.text)}</div>`;
     if (col && col.role === 'main' && mainEl && mainEl.hasAttribute(DC.STRETCH)) {
       h += `<label class="mtog"><input type="checkbox" data-a="measure"${mainEl.hasAttribute(DC.MEASURE) ? ' checked' : ''}>限制文字行寬（45em）</label>`;
     }
@@ -397,10 +473,14 @@ button{font-family:inherit;}
   function columnInfo(col, b) {
     // 用目前的寬度（拉伸後會改變）；欄位整個被隱藏時用分析時的寬度
     const live = col.els.every(isHidden) ? col.width : Math.round(col.els[0].getBoundingClientRect().width);
-    const w = col.fullWidth ? `${col.name}為全寬` : `${col.name}寬 ${live}px`;
+    const si = screenItem(b);
+    const sticky = si && si.sticky;
+    const w = sticky ? `${col.name}寬 ${live}px，捲動後黏在畫面${si.rect.y < analysis.viewport.height / 2 ? '頂端' : '底部'}`
+      : col.fullWidth ? `${col.name}為全寬` : `${col.name}寬 ${live}px`;
+    const sep = sticky ? '；' : '，';
     const others = allBlocks().filter((x) => x.columnId === col.id && x !== b && !x.el.contains(b.el) && !b.el.contains(x.el));
-    if (!others.length) return `${w}，同一欄沒有其他區塊`;
-    return `${w}，同一欄還有：` + others.map((x) => {
+    if (!others.length) return `${w}${sep}同一欄沒有其他區塊`;
+    return `${w}${sep}同一欄還有：` + others.map((x) => {
       const st = stateOf(x);
       return x.name + (st.hidden ? (st.source === 'rule' ? '（已由規則隱藏）' : '（已隱藏）') : '');
     }).join('、');
@@ -408,14 +488,18 @@ button{font-family:inherit;}
 
   /** 隱藏整個欄位前的空間變化預覽（FR-23） */
   function previewOf(col) {
-    if (col.role === 'header' || col.role === 'footer') return { text: '隱藏後下方內容上移' };
+    if (col.role === 'header' || col.role === 'footer') return { text: '隱藏後下方內容上移', warn: true, icon: 'up' };
+    if (col.role === 'section') {
+      const n = analysis.columns.filter((c) => c.sectionId === col.sectionId).length;
+      return n > 1 ? { text: '隱藏後同一段的其他欄位可能重新排列', warn: true, icon: 'swap' } : { text: '隱藏後下方內容上移', warn: true, icon: 'up' };
+    }
     if (col.role !== 'side') return null;
     const main = mainColumn();
     // 正文欄已由網站規則拉伸（不是本次拉伸的）時無法重新計算，不承諾擴展
     const foreign = main && main.els[0].hasAttribute(DC.STRETCH) && !(stretchState && stretchState.el === main.els[0]);
     if (!main || foreign || col.layout === 'absolute' || !col.releasable || main.layout === 'absolute'
       || !DC.canStretchColumn(main.els[0], layoutContainer())) {
-      return { text: '這個版面無法自動擴展，只會隱藏', warn: true };
+      return { text: '這個版面無法自動擴展，只會隱藏', warn: true, icon: 'info' };
     }
     const hiddenSides = analysis.columns.filter((c) => c.role === 'side' && c !== col && c.els.every(isHidden)).map((c) => c.id);
     const from = window.DCAnalyze.expandedWidth(analysis, hiddenSides);
@@ -773,6 +857,7 @@ button{font-family:inherit;}
     else if (a === 'scope-block' && b) { scope = blockScope(b); render(); }
     else if (a === 'scope-column' && b && colOf(b)) { scope = columnScope(colOf(b)); render(); }
     else if (a === 'batch') { if (batch(t.dataset.cat)) render(); }
+    else if (a === 'vp-min' || a === 'vp-max') { screenMin = a === 'vp-min'; renderLayout(); }
     else if (a === 'pick') startPick();
     else if (a === 'close') toggle();
     else if (a === 'side') panel.classList.toggle('left');
