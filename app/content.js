@@ -381,16 +381,18 @@ button{font-family:inherit;}
       screen = `<div class="tscreen"><div class="tcaprow"><span class="tcap">畫面</span><button class="mini" type="button" data-a="vp-min" aria-expanded="true" aria-label="最小化畫面縮圖">${ICON.minus}</button></div>
         <div class="vbox" role="img" aria-label="畫面縮圖" style="height:${H}px">${[...items].sort((p, q) => q.rect.width * q.rect.height - p.rect.width * p.rect.height).map((i) => {
           // 大的先畫，小的（例如右下角按鈕）疊在上面，縮小後重疊時仍點得到
-          const st = stateOf(i.b);
           const x = Math.max(0, Math.round(i.rect.x * k)), y = Math.max(0, Math.round(i.rect.y * k));
           const w = Math.max(4, Math.min(W - 2 - x, Math.round(i.rect.width * k))), h = Math.max(6, Math.round(i.rect.height * k));
           const top = Math.min(y, H - 2 - h);
           // 一個黏住元素含多個區塊時只畫一格，提示寫欄位名稱與區塊數（設計稿沒畫到，待補設計）
           const ids = i.blockIds || [i.blockId];
-          const sel = ids.some((id) => { const x = blockById(id); return x && x.el === selectedEl; });
+          const members = ids.map(blockById).filter(Boolean);
+          // 格子裡的區塊全部隱藏才畫成已隱藏；只隱藏部分時維持一般樣式（部分隱藏的樣式待補設計）
+          const allHidden = members.length > 0 && members.every((m) => stateOf(m).hidden);
+          const sel = members.some((m) => m.el === selectedEl);
           const col = colOf(i.b);
           const title = ids.length > 1 && col ? `${col.name}（${ids.length} 個區塊）` : i.b.name;
-          const cls = ['tb', 'vb', 'c-' + i.b.category, st.hidden ? 'off' : '', sel ? 'sel' : ''].filter(Boolean).join(' ');
+          const cls = ['tb', 'vb', 'c-' + i.b.category, allHidden ? 'off' : '', sel ? 'sel' : ''].filter(Boolean).join(' ');
           const badge = i.sticky ? `<span class="badge" style="left:${Math.min(W - 10, x + w - 6)}px;top:${Math.max(-4, top - 4)}px">${ICON.pin}</span>` : '';
           return `<div class="${cls}" data-block="${esc(i.b.id)}" title="${esc(title)}" style="left:${x}px;top:${top}px;width:${w}px;height:${h}px"></div>${badge}`;
         }).join('')}</div></div>`;

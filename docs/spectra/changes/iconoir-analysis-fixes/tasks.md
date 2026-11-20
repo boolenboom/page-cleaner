@@ -25,3 +25,10 @@
 - [x] 5.2 Large text opening a card names the block (FR-06)：規格補上實作的三個條件（後面還有子元素、不含標題元素、不是圖片等單一元素），並在 T12 加 30 字大字的通知框測截斷。驗收：Playwright `FR-06 T12 超過 24 字的大字開頭以前 24 字加「…」命名`。
 - [x] 5.3 Sticky elements counted once in the screen thumbnail (FR-24)：T11 面板測試選取「授權」確認欄位說明含「捲動後黏在畫面頂端」。驗收：Playwright `AC-42 T11 畫面縮圖中黏住的右側欄只有一格`。
 - [x] 5.4 [after: 5.1, 5.2, 5.3] 執行 `npm test` 全部通過，`spectra validate iconoir-analysis-fixes` 通過。
+
+## 6. review 後續
+
+- [x] 6.1 Sticky elements counted once in the screen thumbnail (FR-24)：多區塊合成的一格只有在全部區塊都隱藏時才畫成已隱藏。驗收：Playwright `FR-24 T11 黏住欄位的格子在欄內區塊全部隱藏時才畫成已隱藏`（修正前失敗、修正後通過）。
+- [x] 6.2 [after: 6.1] `narrowMain` 的重複掃描記入 `design.md` 的「之後的效能工作」，本變更不處理。驗收：內容檢查。
+- [x] 6.3 [after: 6.2] Main content narrowed to one section (FR-05, FR-09)：匯出的 `findMain` 改為回傳收斂後的正文元素，與 `analyze().main` 相同。驗收：Playwright `FR-09 findMain 回傳收斂後的正文元素，與分析結果一致`。
+- [x] 6.4 [after: 6.3] 執行 `npm test` 全部通過，`spectra validate iconoir-analysis-fixes` 通過。

@@ -720,6 +720,26 @@ test('AC-42 T11 畫面縮圖中黏住的右側欄只有一格', async ({ page })
   await expect(row(page, '授權').locator('.info')).toContainText('捲動後黏在畫面頂端');
 });
 
+test('FR-24 T11 黏住欄位的格子在欄內區塊全部隱藏時才畫成已隱藏', async ({ page }) => {
+  await page.goto('/t11-stats.html');
+  await openPanel(page);
+  const box = () => page.locator(`${P} .vbox .vb[title="第 5 段 · 右欄（3 個區塊）"]`);
+  const hideBlock = async (name) => {
+    await row(page, name).locator('.r').click();
+    await row(page, name).locator('[data-a="scope-block"]').click();
+    await row(page, name).locator('button[data-a="hide"]').click();
+  };
+  // 只隱藏第一個區塊：其他兩個仍看得到，格子不變灰
+  await hideBlock('篩選');
+  await expect(box()).not.toHaveClass(/\boff\b/);
+  // 只剩第一個區塊看得到：格子也不變灰
+  await hideBlock('授權');
+  await expect(box()).not.toHaveClass(/\boff\b/);
+  // 三個都隱藏：格子變灰
+  await hideBlock('支持這個專案');
+  await expect(box()).toHaveClass(/\boff\b/);
+});
+
 test('FR-09 T13 正文無法收斂時狀態列寫出未找到明確正文', async ({ page }) => {
   await page.goto('/t13-link-paras.html');
   await openPanel(page);

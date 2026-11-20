@@ -135,7 +135,8 @@ window.DCAnalyze = window.DCAnalyze || (() => {
     return { el: lca(first, last), paras };
   }
 
-  const findMain = () => readArticle().el;
+  /** 正文元素（已收斂到單一段落，與 analyze().main 相同）；沒有明確正文時為 null。供手動除錯 */
+  const findMain = () => narrowMain(readArticle());
 
   // ============ 廣告（FR-10） ============
   /** 是廣告就回傳判斷依據（給使用者看的文字），否則 null */

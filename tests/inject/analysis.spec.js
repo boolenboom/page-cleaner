@@ -348,6 +348,18 @@ test('FR-06 T12 超過 24 字的大字開頭以前 24 字加「…」命名', as
   expect(notice[0].name).toHaveLength(25);
 });
 
+test('FR-09 findMain 回傳收斂後的正文元素，與分析結果一致', async ({ page }) => {
+  for (const url of ['/t1-news.html', '/t11-stats.html', '/t13-link-paras.html']) {
+    await page.goto(url);
+    await loadAnalyzer(page);
+    const same = await page.evaluate(() => window.DCAnalyze.findMain() === window.DCAnalyze.analyze().main);
+    expect(same, url).toBe(true);
+  }
+  await page.goto('/t11-stats.html');
+  await loadAnalyzer(page);
+  expect(await page.evaluate(() => window.DCAnalyze.findMain().dataset.t)).toBe('row');
+});
+
 test('FR-09 T13 正文段落都是連結時無法收斂，視為沒有明確正文', async ({ page }) => {
   await page.goto('/t13-link-paras.html');
   await loadAnalyzer(page);
