@@ -528,3 +528,93 @@ tests:
   - tests/inject/marquee-states.spec.js
   - tests/inject/site-rules.spec.js
 -->
+
+---
+### Requirement: Keyboard access to thumbnail cells (FR-24)
+
+Every cell of the page thumbnail and the screen thumbnail that selects a block when clicked SHALL be focusable and exposed to assistive technology as a button whose accessible name is the cell's hint text. When such a cell receives focus, the panel SHALL show the same dark hint box that appears on pointer hover, above the cell, and SHALL hide it when focus leaves. `Enter` or the space key on a focused cell SHALL select the cell's block, exactly as a click does. Cells that do nothing when clicked, such as a hidden column or a column without blocks, SHALL NOT be focusable but SHALL keep their accessible name. The thumbnail containers SHALL expose their cells to assistive technology rather than presenting the thumbnail as a single image.
+
+#### Scenario: Select a block from the thumbnail by keyboard
+
+- **WHEN** the user on T1 tabs to the page thumbnail cell of 「熱門新聞（3 則連結）」 and presses `Enter`
+- **THEN** the hint box with 「熱門新聞（3 則連結）」 is shown while the cell has focus, and after `Enter` the 「熱門新聞（3 則連結）」 item is selected and expanded
+
+#### Scenario: Hidden column cell is not focusable
+
+- **WHEN** the right column of T1 is hidden and the user tabs through the page thumbnail
+- **THEN** focus never lands on the hidden column's cell, and that cell still has an accessible name ending in 「（已隱藏）」
+
+<!-- @trace
+source: keyboard-and-panel-sizing
+updated: 2026-11-21
+code:
+  - docs/design/README.md
+  - docs/design/17-clear-rules.png
+  - docs/design/16-reassign.png
+  - docs/design/html/16-reassign.html
+  - tests/pages/t13-link-paras.html
+  - docs/design/15-marquee-result.png
+  - docs/adr/0009-page-sections.md
+  - docs/design/22-dark-states.png
+  - docs/design/14-marquee-active.png
+  - docs/design/20-dark-select.png
+  - app/apply.js
+  - docs/design/html/02-after-hide.html
+  - app/lib.js
+  - docs/design/html/06-analyzing.html
+  - docs/design/html/19-dark-palette.html
+  - docs/design/01-select-scope.png
+  - docs/design/13-resize.png
+  - docs/design/html/08-narrow-collapsed.html
+  - CLAUDE.md
+  - docs/design/html/09-landing-scope.html
+  - docs/實作計畫.md
+  - docs/design/html/10-sticky-select.html
+  - docs/design/21-dark-rules.png
+  - docs/design/02-after-hide.png
+  - docs/design/html/18-other-states.html
+  - docs/design/html/17-clear-rules.html
+  - docs/design/html/21-dark-rules.html
+  - app/analyze.js
+  - docs/design/09-landing-scope.png
+  - docs/design/18-other-states.png
+  - docs/design/05-empty-state.png
+  - docs/design/11-thumbnail-spec.png
+  - docs/design/html/03-site-rules.html
+  - docs/design/19-dark-palette.png
+  - tests/pages/t10-landing.html
+  - app/content.js
+  - docs/design/html/13-resize.html
+  - docs/design/html/15-marquee-result.html
+  - docs/design/10-sticky-select.png
+  - docs/design/07-narrow-panel.png
+  - tests/fixtures.js
+  - docs/design/html/01-select-scope.html
+  - docs/design/html/20-dark-select.html
+  - docs/design/08-narrow-collapsed.png
+  - tests/pages/t9-absolute.html
+  - docs/design/設計工作交接.md
+  - docs/design/12-keyboard-focus.png
+  - docs/adr/README.md
+  - docs/design/html/22-dark-states.html
+  - tests/pages/t11-stats.html
+  - docs/design/03-site-rules.png
+  - docs/design/html/05-empty-state.html
+  - tests/pages/t12-cards.html
+  - docs/design/html/11-thumbnail-spec.html
+  - docs/design/html/12-keyboard-focus.html
+  - docs/design/html/14-marquee-active.html
+  - docs/design/html/07-narrow-panel.html
+  - tests/pages/t8-float.html
+  - docs/design/06-analyzing.png
+  - docs/頁面整理工具 v1 規格文件.md
+  - app/manifest.json
+tests:
+  - tests/inject/panel.spec.js
+  - tests/inject/layout-ops.spec.js
+  - tests/inject/marquee-states.spec.js
+  - tests/extension/extension.spec.js
+  - tests/inject/keyboard-sizing.spec.js
+  - tests/inject/analysis.spec.js
+  - tests/inject/site-rules.spec.js
+-->

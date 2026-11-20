@@ -10,6 +10,8 @@
   const ICON = {
     pick: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1"></rect></svg>',
     close: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>',
+    collapse: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l4 4-4 4"></path><path d="M13.5 2.5v11"></path><path d="M2.5 8H12"></path></svg>',
+    expand: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>',
     side: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>',
     eye: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg>',
     arrow: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"></path></svg>',
@@ -83,9 +85,29 @@ button{font-family:inherit;}
 .marquee{position:fixed;border:2px dashed var(--pri);background:rgba(31,95,214,.08);border-radius:2px;pointer-events:none;}
 .btn[aria-pressed="true"]{background:#E6EEFC;border-color:#B9CDF2;color:#163F8F;}
 /* 面板 */
-.panel{position:fixed;top:12px;right:12px;bottom:12px;width:400px;max-width:calc(100vw - 24px);background:#fff;color:var(--fg);
+.panel{position:fixed;top:12px;right:12px;bottom:12px;width:var(--pw,400px);max-width:calc(100vw - 24px);background:#fff;color:var(--fg);
   border:1px solid var(--frame);border-radius:12px;box-shadow:0 10px 32px rgba(20,24,32,.16);display:flex;flex-direction:column;overflow:hidden;font-size:13px;line-height:1.45;}
 .panel.left{right:auto;left:12px;}
+/* 調整寬度（UI-10；設計稿 13）：面板內側邊緣 16px 寬的拖曳區，滑鼠移入才出現握把；面板在左側時在右緣（設計稿未畫，左右鏡像） */
+.rz{position:fixed;top:12px;bottom:12px;right:calc(12px + min(var(--pw,400px), 100vw - 24px) - 8px);width:16px;cursor:ew-resize;z-index:2;touch-action:none;}
+.rz.left{right:auto;left:calc(12px + min(var(--pw,400px), 100vw - 24px) - 8px);}
+.rz::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--pri);opacity:.5;display:none;}
+.grip{position:absolute;left:4px;top:50%;margin-top:-24px;width:8px;height:48px;border-radius:4px;background:#fff;border:1px solid #B9BDC4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3px;}
+.grip i{width:2px;height:2px;border-radius:1px;background:#5E6470;}
+.rz:hover .grip,.rz.drag .grip{display:flex;}
+.grip:hover,.rz.drag .grip{background:var(--pri);border-color:var(--pri);}
+.grip:hover i,.rz.drag .grip i{background:#fff;}
+.rz.drag::before,.rz:has(.grip:hover)::before{display:block;}
+.wtip{position:absolute;top:calc(50% - 14px);right:calc(100% + 6px);font-size:12px;line-height:1.5;color:var(--tipfg);background:var(--tipbg);border-radius:6px;padding:6px 10px;white-space:nowrap;pointer-events:none;}
+.rz.left .wtip{right:auto;left:calc(100% + 6px);}
+/* 窄視窗收合（UI-10；設計稿 07、08）：收合按鈕只在視窗寬小於 900px 時出現；收合後只留貼齊視窗邊緣的直立按鈕。面板在左側時左右鏡像（設計稿未畫） */
+.panel.left [data-a="collapse"] svg{transform:scaleX(-1);}
+.fab{position:fixed;right:0;top:50%;transform:translateY(-50%);width:40px;height:156px;border:1px solid var(--frame);border-right:0;border-radius:10px 0 0 10px;background:#fff;box-shadow:0 6px 20px rgba(20,24,32,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:var(--fg);padding:0;}
+.fab.left{right:auto;left:0;border-right:1px solid var(--frame);border-left:0;border-radius:0 10px 10px 0;}
+.fab.left svg{transform:scaleX(-1);}
+.fab .vt{writing-mode:vertical-rl;font-size:13px;font-weight:500;letter-spacing:2px;}
+.fab .n{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#E6EEFC;color:#163F8F;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.fab:focus-visible{outline:2px solid var(--pri);outline-offset:2px;}
 .head{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);}
 .head .ttl{flex:1;min-width:0;}
 .head .ttl b{display:block;font-size:15px;font-weight:700;}
@@ -142,6 +164,9 @@ button{font-family:inherit;}
 .tb.scope{outline:2px dashed var(--sel);outline-offset:1px;}
 .tb.stretched{outline:2px dotted #1D7A46;outline-offset:-2px;}
 .tb.sel{box-shadow:inset 0 0 0 2px var(--sel);}
+/* 縮圖格子的鍵盤焦點（FR-24）：設計稿沒畫，沿用其他元件的 2px 藍色外框；欄位框內的格子外框畫在內側，避免被欄位框裁掉 */
+.tb:focus-visible{outline:2px solid var(--pri);outline-offset:1px;}
+.tcol .tb:focus-visible{outline-offset:-2px;}
 .tscreen{width:72px;flex:none;display:flex;flex-direction:column;}
 .vbox{position:relative;box-sizing:border-box;border:1px solid #CDD0D5;border-radius:3px;background:#FAFAFB;}
 .vb{position:absolute;min-height:6px;padding:0;border-radius:2px;font-size:0;}
@@ -195,7 +220,10 @@ button{font-family:inherit;}
 .item{cursor:pointer;}
 .item:hover{background:#FAFAFB;}
 .item.open{background:var(--selbg);box-shadow:inset 0 0 0 1.5px var(--sel);}
-.item .r{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;}
+.item .r{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-radius:8px;}
+/* 鍵盤焦點（UI-09；設計稿 12）：列表列為 2px 藍色內框、四周內縮 2px，畫在選取的橘框內；其他元件為 2px 藍色外框。只在鍵盤操作時出現 */
+.item .r:focus-visible{outline:2px solid var(--pri);outline-offset:-4px;}
+.btn:focus-visible,.ghost:focus-visible,.tab:focus-visible,.seg button:focus-visible,.mini:focus-visible,.glink:focus-visible,.link:focus-visible,.switch:focus-visible{outline:2px solid var(--pri);outline-offset:2px;}
 .item .tx{flex:1;min-width:0;}
 .item .nm{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .item .ps{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -203,11 +231,19 @@ button{font-family:inherit;}
 .item.off .nm{text-decoration:line-through;}
 .item .more{padding:2px 16px 14px;display:flex;flex-direction:column;gap:10px;cursor:default;}
 .item .ops{display:flex;gap:6px;flex-wrap:wrap;}
+/* 操作按鈕內的快捷鍵鍵帽（UI-09；設計稿 12）：以 CSS 產生，按鈕文字與可讀名稱不含鍵帽（快捷鍵由 aria-keyshortcuts 提供） */
+.ops .btn[data-key]::after{content:attr(data-key) / "";font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:11px;line-height:16px;min-width:16px;text-align:center;padding:0 4px;border-radius:3px;border:1px solid var(--btnline);background:#fff;color:var(--fg2);box-sizing:border-box;}
+.ops .btn-pri[data-key]::after{background:transparent;border-color:rgba(255,255,255,.55);color:#fff;}
+/* 「顯示」與停用按鈕上的鍵帽：設計稿沒畫，沿用各自按鈕的框色與字色 */
+.ops .btn-show[data-key]::after{background:transparent;border-color:var(--okline);color:var(--okfg);}
+.ops .btn[data-key]:disabled::after{background:transparent;border-color:var(--disline);color:var(--disfg);}
 /* 作用範圍切換與預覽（FR-22、FR-23；依設計稿 01-select-scope） */
 .scope-row{display:flex;align-items:center;gap:10px;}
 .scope-row .k{font-size:12px;color:var(--mut);flex:none;}
-.seg{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--btnline);border-radius:6px;overflow:hidden;background:#fff;}
+.seg{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--btnline);border-radius:6px;background:#fff;}
 .seg button{font-size:12px;height:30px;border:0;background:#fff;color:var(--fg2);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;}
+/* 不用 overflow:hidden 裁圓角，焦點外框才不會被切掉（設計稿 12） */
+.seg button:first-child{border-radius:5px 0 0 5px;} .seg button:last-child{border-radius:0 5px 5px 0;}
 .seg button[aria-checked="true"]{background:var(--fg);color:#fff;font-weight:500;}
 .info{font-size:12px;line-height:1.6;color:var(--fg2);}
 .pv{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.5;padding:6px 10px;border-radius:6px;background:#EFF8F2;color:#155C34;}
@@ -226,6 +262,10 @@ button{font-family:inherit;}
 /* 鍵帽（設計稿 14、16） */
 .kbd{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:11px;line-height:16px;min-width:16px;text-align:center;padding:0 4px;border-radius:3px;border:1px solid var(--btnline);background:#fff;color:var(--fg2);box-sizing:border-box;display:inline-block;margin:0 2px;}
 .bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--sub);}
+/* 快捷鍵提示列（UI-09；設計稿 12）：鍵盤焦點在分類列表時出現在復原列上方 */
+.kbhint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:8px 12px;border-top:1px solid var(--line);background:var(--infobg);color:var(--infofg);font-size:12px;line-height:18px;}
+.kbhint>span{white-space:nowrap;}
+.kbhint .kbd{margin:0;}
 /* 儲存提示（FR-26；依設計稿 02-after-hide） */
 .sprompt{margin:0 12px 12px;padding:12px;border-radius:8px;border:1px solid #B9CDF2;background:#F2F6FD;display:flex;flex-direction:column;gap:8px;}
 .sprompt .q{font-size:13px;font-weight:500;}
@@ -299,11 +339,14 @@ button{font-family:inherit;}
 </style>
 <div class="hl hl-scope"></div><div class="hl hl-sel"></div><div class="hl hl-hover"></div><div class="hl-label"></div><div class="hl-rules"></div>
 <div class="shield" hidden></div><div class="marquee" hidden></div><div class="tip" role="tooltip" hidden></div>
+<button class="fab" type="button" data-a="expand" aria-expanded="false" hidden>${ICON.expand}<span class="vt">頁面整理</span><span class="n" aria-hidden="true">0</span></button>
+<div class="rz" aria-hidden="true"><div class="grip"><i></i><i></i><i></i></div><div class="wtip" hidden></div></div>
 <div class="panel" role="dialog" aria-label="頁面整理">
   <div class="head">
     <div class="ttl"><b>頁面整理</b><span class="host"></span></div>
     <button class="btn" type="button" data-a="pick">${ICON.pick}框選</button>
     <button class="btn btn-icon" type="button" data-a="side" aria-label="面板移到另一側" title="面板移到另一側">${ICON.side}</button>
+    <button class="btn btn-icon" type="button" data-a="collapse" aria-label="收合到右側邊緣" data-tip="收合到右側邊緣" hidden>${ICON.collapse}</button>
     <button class="btn btn-icon" type="button" data-a="close" aria-label="關閉面板" title="關閉（Alt+Shift+D）">${ICON.close}</button>
   </div>
   <div class="tabs" role="tablist" aria-label="面板分頁">
@@ -325,6 +368,7 @@ button{font-family:inherit;}
       <div class="d"></div>
       <div class="acts"><button class="btn btn-pri" type="button" data-a="prompt-save">儲存為網站規則</button><button class="btn" type="button" data-a="prompt-dismiss">只用這次</button></div>
     </div>
+    <div class="kbhint" role="status" hidden><span><span class="kbd">↑↓</span> 移動</span> <span><span class="kbd">Enter</span> 選取</span> <span><span class="kbd">H</span> 隱藏</span> <span><span class="kbd">S</span> 拉伸</span> <span><span class="kbd">F</span> 只保留</span> <span><span class="kbd">Ctrl+Z</span> 復原</span></div>
     <div class="bar">
       <button class="btn" type="button" data-a="undo">復原</button>
       <button class="btn" type="button" data-a="reset">全部還原</button>
@@ -365,7 +409,7 @@ button{font-family:inherit;}
 
   const $ = (s) => root.querySelector(s);
   const panel = $('.panel'), listEl = $('.list'), thumbEl = $('.thumb'), statusEl = $('.status');
-  const shield = $('.shield'), marquee = $('.marquee');
+  const shield = $('.shield'), marquee = $('.marquee'), kbHint = $('.kbhint');
   const hl = { hover: $('.hl-hover'), sel: $('.hl-sel'), scope: $('.hl-scope'), label: $('.hl-label') };
   $('.host').textContent = location.hostname || location.protocol.replace(':', '');
 
@@ -383,6 +427,7 @@ button{font-family:inherit;}
   let confirmingClear = false; // 清除全部規則的確認視窗是否開著（UI-11）
   let reassigning = null;     // 正在重新指定目標的規則 id（FR-21）
   let ruleHoverEls = [];      // 滑鼠所指的規則在頁面上的目標
+  const focusByCat = {};      // 分類列表每個分組中可用 Tab 進入的那一列（UI-09；每組同一時間只有一列在 Tab 順序中）
   // 復原紀錄：{ undo, rules: [規則草稿], label }；一個操作可對應多條規則
   // 規則草稿 { action, label, target, measure? } 在操作當下由作用範圍產生（依類別／依欄位／依區塊）
   const undoStack = [];
@@ -518,7 +563,14 @@ button{font-family:inherit;}
   function renderLayout() {
     $('.tip').hidden = true; // 格子重畫後原本指著的格子已不存在
     const prevScroll = thumbEl.querySelector('.tscroll') ? thumbEl.querySelector('.tscroll').scrollTop : 0;
+    const active = root.activeElement;
+    const keep = active && thumbEl.contains(active) && active.dataset.block ? { id: active.dataset.block, vb: active.classList.contains('vb') } : null;
     try { renderThumbs(); } finally { const sc = thumbEl.querySelector('.tscroll'); if (sc) sc.scrollTop = prevScroll; }
+    // 重畫前焦點在縮圖格子上時放回同一格（FR-24），鍵盤使用者可以繼續操作
+    if (keep) {
+      const back = thumbEl.querySelector(`${keep.vb ? '.vb' : '.tb:not(.vb)'}[data-block="${CSS.escape(keep.id)}"][tabindex]`);
+      if (back) back.focus({ preventScroll: true });
+    }
   }
 
   function renderThumbs() {
@@ -546,7 +598,7 @@ button{font-family:inherit;}
       const cls = ['tb', 'c-' + b.category, st.hidden ? 'off' : '', b.el === selectedEl ? 'sel' : '', extra].filter(Boolean).join(' ');
       const text = label + (b.category === 'main' && st.stretched ? '（已拉伸）' : '');
       const grow = Math.max(1, Math.round(b.rect.height));
-      return `<div class="${cls}" data-block="${esc(b.id)}" style="${style || `flex-grow:${grow}`}" data-tip="${esc(b.name)}" aria-label="${esc(b.name)}"><span class="tl">${esc(text)}</span>${pin(b)}</div>`;
+      return `<div class="${cls}" data-block="${esc(b.id)}" style="${style || `flex-grow:${grow}`}" role="button" tabindex="0" data-tip="${esc(b.name)}" aria-label="${esc(b.name)}"><span class="tl">${esc(text)}</span>${pin(b)}</div>`;
     };
     const topLevel = (c) => blocks.filter((b) => b.columnId === c.id && !b.parentId).sort((a, b) => a.rect.y - b.rect.y);
     const inScope = (c) => scope && scope.kind === 'column' && c.els.includes(scope.el);
@@ -555,11 +607,11 @@ button{font-family:inherit;}
     // 整頁縮圖：每段一列，列高為段落實際高度 × 0.1（最少 14px）；段內欄位依實際寬度左右排，欄內區塊上下堆疊
     const colHtml = (c, single) => {
       const bs = topLevel(c);
-      if (!single && colHidden(c)) return `<div class="tcol off" data-tip="${esc(c.name)}（已隱藏）" aria-label="${esc(c.name)}（已隱藏）"></div>`;
+      if (!single && colHidden(c)) return `<div class="tcol off" role="img" data-tip="${esc(c.name)}（已隱藏）" aria-label="${esc(c.name)}（已隱藏）"></div>`;
       const flex = `flex:${Math.max(1, c.width)} 1 0`;
       const mark = [inScope(c) ? 'scope' : '', stretchedCol(c) ? 'stretched' : ''].filter(Boolean).join(' ');
       if (bs.length <= 1) {
-        if (!bs.length) return `<div class="tcol" style="${flex}" data-tip="${esc(c.name)}" aria-label="${esc(c.name)}"></div>`;
+        if (!bs.length) return `<div class="tcol" style="${flex}" role="img" data-tip="${esc(c.name)}" aria-label="${esc(c.name)}"></div>`;
         // 欄位只有一個區塊時直接畫晶片，以欄位名稱標示；作用範圍虛線畫在晶片外（設計稿 11）
         return chip(bs[0], c.name, mark, flex);
       }
@@ -581,7 +633,7 @@ button{font-family:inherit;}
     if (items.length && !screenMin) {
       const W = 72, k = (W - 2) / vp.width, H = Math.round(W * vp.height / vp.width);
       screen = `<div class="tscreen"><div class="tcaprow"><span class="tcap">畫面</span><button class="mini" type="button" data-a="vp-min" aria-expanded="true" aria-label="最小化畫面縮圖">${ICON.minus}</button></div>
-        <div class="vbox" role="img" aria-label="畫面縮圖" style="height:${H}px">${[...items].sort((p, q) => q.rect.width * q.rect.height - p.rect.width * p.rect.height).map((i) => {
+        <div class="vbox" role="group" aria-label="畫面縮圖" style="height:${H}px">${[...items].sort((p, q) => q.rect.width * q.rect.height - p.rect.width * p.rect.height).map((i) => {
           // 大的先畫，小的（例如右下角按鈕）疊在上面，縮小後重疊時仍點得到
           const x = Math.max(0, Math.round(i.rect.x * k)), y = Math.max(0, Math.round(i.rect.y * k));
           const w = Math.max(4, Math.min(W - 2 - x, Math.round(i.rect.width * k))), h = Math.max(6, Math.round(i.rect.height * k));
@@ -600,12 +652,12 @@ button{font-family:inherit;}
           const keep = part ? `--keep:${Math.round((1 - nHidden / members.length) * 100)}%;` : '';
           const cls = ['tb', 'vb', 'c-' + i.b.category, allHidden ? 'off' : '', part ? 'part' : '', sel ? 'sel' : ''].filter(Boolean).join(' ');
           const badge = i.sticky ? `<span class="badge" style="left:${Math.min(W - 10, x + w - 6)}px;top:${Math.max(-4, top - 4)}px">${ICON.pin}</span>` : '';
-          return `<div class="${cls}" data-block="${esc(i.b.id)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}" style="${keep}left:${x}px;top:${top}px;width:${w}px;height:${h}px"></div>${badge}`;
+          return `<div class="${cls}" data-block="${esc(i.b.id)}" role="button" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip)}" style="${keep}left:${x}px;top:${top}px;width:${w}px;height:${h}px"></div>${badge}`;
         }).join('')}</div></div>`;
     }
 
     thumbEl.innerHTML = `<div class="thumbs"><div class="tpage"><div class="tcaprow"><span class="tcap">整頁</span>${vpBtn}</div>
-      <div class="twrap"><div class="tscroll"><div class="tsecs" role="img" aria-label="整頁縮圖：${analysis.sections.length} 段">${rows}</div></div><div class="tfade"></div></div></div>${screen}</div>`
+      <div class="twrap"><div class="tscroll"><div class="tsecs" role="group" aria-label="整頁縮圖：${analysis.sections.length} 段">${rows}</div></div><div class="tfade"></div></div></div>${screen}</div>`
       + (hasSticky ? `<div class="tlegend">${ICON.pin}捲動後黏住的區塊，兩個縮圖都會畫出</div>` : '');
     const sc = thumbEl.querySelector('.tscroll');
     const fade = () => sc.parentElement.classList.toggle('more', sc.scrollHeight - sc.scrollTop - sc.clientHeight > 1);
@@ -634,7 +686,41 @@ button{font-family:inherit;}
       html += `<div class="ghead g-${cat.key}${batchBtn ? ' has-btn' : ''}"><span role="heading" aria-level="3" style="display:contents">${cat.icon}<span class="gl">${cat.label}</span><span class="gn">${items.length}${allHidden ? ' · 已全部隱藏' : ''}</span></span>${batchBtn}</div>`;
       for (const b of items) html += itemHtml(b);
     }
+    // 重畫前焦點在列表內時記下位置，重畫後放回（UI-09），否則焦點掉到面板外，之後的按鍵不再經過面板
+    const active = root.activeElement;
+    const keep = active && listEl.contains(active) && active.closest('.item')
+      ? { id: active.closest('.item').dataset.block, a: active.classList.contains('r') ? null : active.dataset.a } : null;
+    const keepCat = active && listEl.contains(active) && active.matches('.glink') ? active.dataset.cat : null; // 分組的「全部隱藏／全部顯示」
     listEl.innerHTML = html;
+    syncRowTabs();
+    if (keepCat) {
+      const g = listEl.querySelector(`.glink[data-cat="${CSS.escape(keepCat)}"]`);
+      if (g) g.focus({ preventScroll: true });
+    } else if (keep) {
+      const item = listEl.querySelector(`.item[data-block="${CSS.escape(keep.id)}"]`);
+      const back = item && ((keep.a && item.querySelector(`[data-a="${CSS.escape(keep.a)}"]:not(:disabled)`)) || item.querySelector('.r'));
+      if (back) { focusByCat[item.dataset.cat] = keep.id; syncRowTabs(); back.focus({ preventScroll: true }); }
+    }
+  }
+
+  // ---- 列表的鍵盤焦點（UI-09）：roving tabindex，只有一列是 tabindex=0 ----
+  const rows = () => [...listEl.querySelectorAll('.item > .r')];
+  // 每個分組各有一列在 Tab 順序中：從分組的「全部隱藏／全部顯示」按 Tab 會進到該組的列
+  const catOf = (r) => r.parentElement.dataset.cat;
+  function syncRowTabs() {
+    const all = rows();
+    for (const cat of new Set(all.map(catOf))) {
+      const g = all.filter((r) => catOf(r) === cat);
+      const cur = g.find((r) => r.parentElement.dataset.block === focusByCat[cat])
+        || g.find((r) => r.parentElement.classList.contains('open')) || g[0];
+      g.forEach((r) => { r.tabIndex = r === cur ? 0 : -1; });
+    }
+  }
+  function focusRow(r) {
+    if (!r) return;
+    focusByCat[catOf(r)] = r.parentElement.dataset.block;
+    syncRowTabs();
+    r.focus();
   }
 
   function itemHtml(b) {
@@ -647,11 +733,11 @@ button{font-family:inherit;}
       st.stretched ? '<span class="chip chip-stretch">已拉伸</span>' : '',
     ].join('');
     const eyeLabel = (st.hidden ? '顯示' : '隱藏') + b.name;
-    let html = `<div class="item${st.hidden ? ' off' : ''}${open ? ' open' : ''}" data-block="${esc(b.id)}">
-      <div class="r" data-a="select">
+    let html = `<div class="item${st.hidden ? ' off' : ''}${open ? ' open' : ''}" data-block="${esc(b.id)}" data-cat="${b.category}">
+      <div class="r" data-a="select" tabindex="-1">
         <div class="tx"><div class="nm">${esc(b.name)}</div><div class="ps">${isSticky(b) ? ICON.pin : ''}${esc(pos)}</div></div>
         ${chips}
-        <button class="ghost" type="button" data-a="eye" aria-label="${esc(eyeLabel)}" title="${esc(eyeLabel)}">${st.hidden ? ICON.eyeOff : ICON.eye}</button>
+        <button class="ghost" type="button" data-a="eye" tabindex="-1" aria-label="${esc(eyeLabel)}" title="${esc(eyeLabel)}">${st.hidden ? ICON.eyeOff : ICON.eye}</button>
       </div>`;
     if (open) html += moreHtml(b);
     return html + '</div>';
@@ -678,10 +764,10 @@ button{font-family:inherit;}
     }
     h += `<div class="ops">
         ${targetHidden
-    ? `<button class="btn btn-show" type="button" data-a="show">${isCol ? '顯示' + esc(col.name) : '顯示'}</button>`
-    : `<button class="btn btn-pri" type="button" data-a="hide">${isCol ? '隱藏' + esc(col.name) : '隱藏'}</button>`}
-        <button class="btn" type="button" data-a="stretch"${canStretch ? '' : ' disabled'}>拉伸</button>
-        <button class="btn" type="button" data-a="focus"${targetHidden ? ' disabled' : ''}>只保留</button>
+    ? `<button class="btn btn-show" type="button" data-a="show" data-key="H" aria-keyshortcuts="H">${isCol ? '顯示' + esc(col.name) : '顯示'}</button>`
+    : `<button class="btn btn-pri" type="button" data-a="hide" data-key="H" aria-keyshortcuts="H">${isCol ? '隱藏' + esc(col.name) : '隱藏'}</button>`}
+        <button class="btn" type="button" data-a="stretch" data-key="S" aria-keyshortcuts="S"${canStretch ? '' : ' disabled'}>拉伸</button>
+        <button class="btn" type="button" data-a="focus" data-key="F" aria-keyshortcuts="F"${targetHidden ? ' disabled' : ''}>只保留</button>
       </div>`;
     const pv = isCol ? previewOf(col) : null;
     if (pv) h += `<div class="pv${pv.warn ? ' warn' : ''}">${ICON[pv.icon || 'arrow']}${esc(pv.text)}</div>`;
@@ -1245,6 +1331,46 @@ button{font-family:inherit;}
     }
   });
 
+  // ---- 分類列表的鍵盤操作（UI-09；設計稿 12） ----
+  // 綁在 shadow root：焦點在頁面上時事件不經過這裡，頁面的按鍵完全不受影響
+  root.addEventListener('focusin', (e) => {
+    const r = e.target.matches && e.target.matches('.item > .r') ? e.target : null;
+    if (r && r.parentElement.dataset.block !== focusByCat[catOf(r)]) { focusByCat[catOf(r)] = r.parentElement.dataset.block; syncRowTabs(); }
+    // 快捷鍵提示列：只在鍵盤焦點（:focus-visible）位於分類列表時顯示，滑鼠點列表不顯示
+    kbHint.hidden = !(listEl.contains(e.target) && e.target.matches(':focus-visible'));
+  });
+  root.addEventListener('focusout', (e) => { if (!e.relatedTarget || !listEl.contains(e.relatedTarget)) kbHint.hidden = true; });
+  const KEY_OPS = { h: '.ops [data-a="hide"], .ops [data-a="show"]', s: '.ops [data-a="stretch"]', f: '.ops [data-a="focus"]' };
+  root.addEventListener('keydown', (e) => {
+    const active = root.activeElement;
+    if (confirmingClear || !shield.hidden || !active || !listEl.contains(active)) return;
+    const done = () => { e.preventDefault(); e.stopPropagation(); };
+    const row = active.closest('.item') && active.closest('.item').querySelector(':scope > .r');
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const plain = !e.ctrlKey && !e.altKey && !e.metaKey;
+    if ((key === 'ArrowDown' || key === 'ArrowUp') && plain && row && !active.closest('.seg')) {
+      // 上下鍵只移動焦點，不選取；到第一列或最後一列時停住
+      const all = rows(), i = all.indexOf(row);
+      focusRow(all[key === 'ArrowDown' ? Math.min(all.length - 1, i + 1) : Math.max(0, i - 1)]);
+      done();
+    } else if ((key === 'ArrowDown' || key === 'ArrowUp') && plain && active.matches('.glink')) {
+      // 分組按鈕上：下鍵到該組第一列，上鍵到上一組最後一列（第一組時不動）
+      const all = rows(), first = all.findIndex((r) => catOf(r) === active.dataset.cat);
+      const to = key === 'ArrowDown' ? all[first] : all[first - 1];
+      if (to) { focusRow(to); done(); }
+    } else if ((key === 'Enter' || key === ' ') && plain && active === row) {
+      select(blockById(row.parentElement.dataset.block), { toggle: false });
+      done();
+    } else if (KEY_OPS[key] && plain && !e.repeat) {
+      // 等同按下展開項目的按鈕：作用範圍、停用狀態都與滑鼠操作相同；沒有展開項目或按鈕停用時不做事
+      const open = listEl.querySelector('.item.open');
+      const btn = open && open.querySelector(KEY_OPS[key]);
+      if (btn && !btn.disabled) { act(btn.dataset.a, blockById(open.dataset.block)); done(); }
+    } else if (key === 'z' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
+      if (undoStack.length) { undo(); done(); }
+    }
+  });
+
   const ruleById = (id) => rulesData.rules.find((r) => r.id === id) || null;
 
   async function deleteRule(id) {
@@ -1410,6 +1536,12 @@ button{font-family:inherit;}
   }
   function loop() {
     if (!running) return;
+    // 收合時頁面上不留任何反白（UI-13）
+    if (collapsed) {
+      [hl.hover, hl.sel, hl.scope, hl.label, ...$('.hl-rules').children].forEach((x) => { x.style.display = 'none'; });
+      requestAnimationFrame(loop);
+      return;
+    }
     place(hl.hover, hoverEl, 2);
     place(hl.sel, selectedEl, 4);
     const sr = place(hl.scope, scope && scope.kind === 'column' ? scope.el : null, 6);
@@ -1453,7 +1585,9 @@ button{font-family:inherit;}
     else if (a === 'pick') startPick();
     else if (a === 'reanalyze') runAnalysis(); // 空狀態的「重新分析」（UI-03）
     else if (a === 'close') toggle();
-    else if (a === 'side') panel.classList.toggle('left');
+    else if (a === 'side') { panel.classList.toggle('left'); syncSide(); }
+    else if (a === 'collapse') collapse();
+    else if (a === 'expand') expand();
     else if (a === 'undo') undo();
     else if (a === 'reset') reset();
     else if (a === 'save' || a === 'prompt-save') saveRules().catch((err) => status('儲存失敗：' + err.message));
@@ -1507,8 +1641,83 @@ button{font-family:inherit;}
     const t = e.target.closest('[data-tip]');
     if (t) showTip(t); else hideTip();
   });
-  // 縮圖格子目前無法以鍵盤聚焦；鍵盤操作與聚焦時的提示由 keyboard-and-panel-sizing 處理
   panel.addEventListener('mouseleave', hideTip);
+  // 縮圖格子的鍵盤操作（FR-24）：聚焦時顯示同一個提示框，Enter／空白鍵等同點擊
+  root.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches('.tb[data-tip]')) showTip(e.target); });
+  root.addEventListener('focusout', (e) => { if (e.target.matches && e.target.matches('.tb[data-tip]')) hideTip(); });
+  root.addEventListener('keydown', (e) => {
+    const c = root.activeElement;
+    if (!c || !c.matches('.tb[data-block][role="button"]') || (e.key !== 'Enter' && e.key !== ' ') || e.ctrlKey || e.altKey || e.metaKey) return;
+    e.preventDefault(); e.stopPropagation();
+    select(blockById(c.dataset.block), { toggle: false });
+  });
+
+  // ---- 調整面板寬度（UI-10；設計稿 13）：320–600px，且不超過視窗寬減 24px；只保留到面板關閉 ----
+  const PANEL_W = 400, MIN_W = 320, MAX_W = 600;
+  const rz = $('.rz'), wtip = $('.wtip');
+  const setPanelWidth = (w) => host.style.setProperty('--pw', w + 'px');
+  const panelWidth = () => Math.round(panel.getBoundingClientRect().width);
+  let resizing = null;
+  rz.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    rz.setPointerCapture(e.pointerId);
+    resizing = { x: e.clientX, w: panelWidth(), left: panel.classList.contains('left') };
+    rz.classList.add('drag');
+    resizeTo(resizing.w);
+  });
+  rz.addEventListener('pointermove', (e) => {
+    if (!resizing) return;
+    const dx = e.clientX - resizing.x;
+    resizeTo(resizing.w + (resizing.left ? dx : -dx));
+  });
+  const endDrag = () => { if (!resizing) return; resizing = null; rz.classList.remove('drag'); wtip.hidden = true; };
+  rz.addEventListener('pointerup', endDrag);
+  rz.addEventListener('pointercancel', endDrag);
+  function resizeTo(want) {
+    const max = Math.min(MAX_W, innerWidth - 24);
+    const w = Math.round(Math.max(Math.min(MIN_W, max), Math.min(max, want)));
+    setPanelWidth(w);
+    wtip.textContent = `寬 ${w}px` + (w <= MIN_W ? ' · 已到最小寬度' : w >= MAX_W ? ' · 已到最大寬度' : '');
+    wtip.hidden = false;
+  }
+
+  // ---- 窄視窗收合（UI-10；設計稿 07、08） ----
+  const NARROW_W = 900;
+  const fab = $('.fab'), collapseBtn = $('[data-a="collapse"]');
+  let collapsed = false;
+  /** 面板在左側或右側時，握把、收合按鈕與直立按鈕跟著換邊 */
+  function syncSide() {
+    const left = panel.classList.contains('left');
+    rz.classList.toggle('left', left);
+    fab.classList.toggle('left', left);
+    const label = left ? '收合到左側邊緣' : '收合到右側邊緣';
+    collapseBtn.setAttribute('aria-label', label);
+    collapseBtn.dataset.tip = label;
+  }
+  const syncNarrow = () => { collapseBtn.hidden = innerWidth >= NARROW_W; };
+  window.addEventListener('resize', syncNarrow);
+  syncNarrow();
+  function collapse() {
+    if (collapsed) return;
+    // 框選中收合等同取消框選，狀態列不留下「按 Esc 取消」的提示
+    if (reassigning) cancelReassign('已取消重新指定');
+    else if (!shield.hidden) { endPick(); status('已取消框選'); }
+    endDrag(); hideTip(); hoverEl = null; ruleHoverEls = [];
+    collapsed = true;
+    const n = allBlocks().filter((b) => stateOf(b).hidden).length;
+    fab.querySelector('.n').textContent = String(n);
+    fab.setAttribute('aria-label', `展開頁面整理面板，本頁已隱藏 ${n} 個區塊`);
+    panel.hidden = true; rz.hidden = true; fab.hidden = false;
+    fab.focus();
+  }
+  /** 恢復面板：寬度、選取與復原紀錄都還在；視窗變寬後仍維持收合，直到按下直立按鈕 */
+  function expand() {
+    if (!collapsed) return;
+    collapsed = false;
+    fab.hidden = true; panel.hidden = false; rz.hidden = false;
+    (collapseBtn.hidden ? $('[data-a="close"]') : collapseBtn).focus();
+  }
 
   function toggle() {
     const showing = host.style.display !== 'none';
@@ -1518,6 +1727,8 @@ button{font-family:inherit;}
       screenMin = false; // 畫面縮圖的最小化只保留到面板關閉（FR-24）
       reassigning = null; closeClear(null);
       rstatus(''); // 網站規則分頁的訊息（例如「按 Esc 取消重新指定」）不帶到下次開啟
+      endDrag(); setPanelWidth(PANEL_W); // 調整後的寬度不保存，下次開啟回到 400px（UI-10）
+      if (collapsed) expand(); // 收合中關閉，下次開啟回到展開的面板
     } else {
       host.style.display = ''; running = true; requestAnimationFrame(loop); runAnalysis(); loadRules();
     }
@@ -1544,6 +1755,8 @@ button{font-family:inherit;}
       busy: () => analysisPending, // 分析尚未完成（UI-04）
       reanalyze: () => runAnalysis(),
       lastRun: () => ({ ms: lastRun.ms, busyShown: lastRun.busyShown }),
+      panelWidth, // 目前面板寬度（UI-10）
+      collapsed: () => collapsed, // 是否收合（UI-10）
     },
   };
 
