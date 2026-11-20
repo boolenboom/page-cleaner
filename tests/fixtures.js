@@ -53,7 +53,12 @@ const memRules = {
 /** 開啟面板（等同按下工具列圖示）。再呼叫一次會切換開關。 */
 async function openPanel(page) {
   for (const f of PANEL_FILES) await page.addScriptTag({ path: path.join(APP, f) });
-  await page.waitForFunction(() => !!window.__dcUI);
+  await waitAnalysed(page);
+}
+
+/** 等面板的分析完成（分析在放上「分析中」層的下一個畫面才執行，UI-04） */
+async function waitAnalysed(page) {
+  await page.waitForFunction(() => !!window.__dcUI && !window.__dcUI._debug.busy());
 }
 
 // ---------- extension 模式 ----------
@@ -152,4 +157,4 @@ const elementCount = (page) => page.evaluate(() =>
 /** 元素是否顯示在畫面上 */
 const isDisplayed = (locator) => locator.evaluate((el) => el.getClientRects().length > 0);
 
-module.exports = { injectTest, extTest, expect, openPanel, injectApply, memRules, CONTENT_FILES, toggleExtPanel, storage, t, panelButton, snapshot, elementCount, isDisplayed };
+module.exports = { injectTest, extTest, expect, openPanel, waitAnalysed, injectApply, memRules, CONTENT_FILES, toggleExtPanel, storage, t, panelButton, snapshot, elementCount, isDisplayed };

@@ -265,6 +265,9 @@ window.DCAnalyze = window.DCAnalyze || (() => {
   function sectionCandidates(main) {
     let el = document.body, ks = flowKids(el);
     for (let i = 0; i < MAX_DEPTH && ks.length === 1 && !LEAF.has(ks[0].tagName); i++) { el = ks[0]; ks = flowKids(el); }
+    // 沒有任何可見內容（沒有可見子元素也沒有文字）：沒有段落，列表顯示空狀態（UI-03）
+    // 以 kids 判斷（不排除絕對定位的子元素，例如只有絕對定位圖片的頁面仍有內容）；innerText 不含 script 與隱藏元素的文字
+    if (!ks.length && !kids(el).length && !norm(el.innerText)) return [];
     if (ks.length <= 1) return [ks[0] || el];
     const out = [];
     const walk = (k, depth) => {
@@ -667,5 +670,36 @@ window.DCAnalyze = window.DCAnalyze || (() => {
       .reduce((n, c) => n + c.releasable, 0);
   }
 
-  return { analyze, findMain, expandedWidth };
+  /**
+   * 框選加入的區塊命名（FR-03）：與分析相同的順序——標題文字、內容類型加數量、位置描述。
+   * @param el 框選到的元素
+   * @param result 最近一次 analyze() 的結果（可為 null，例如分析失敗或空白頁）
+   * @returns {{ name, columnId, position }}，position 固定為「<欄位> · 框選加入」
+   */
+  function nameCustom(el, result) {
+    const columns = result ? result.columns : [];
+    const main = result ? result.main : null;
+    const col = columns.find((c) => c.els.some((x) => x === el || x.contains(el))) || null;
+    const colName = col ? col.name : '頁面';
+    const named = nameOf(el, 'secondary', { main, columns, col: col || { role: 'overlay' } }, null);
+    let name = named;
+    if (!name) {
+      // 位置描述：依它與正文的相對位置，或在欄位中的高度位置
+      let detail = '';
+      if (main && main !== el && main.contains(el)) {
+        const n = [...main.querySelectorAll('p')].filter((p) => p.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING && !p.contains(el)).length;
+        detail = n ? `文章第 ${n} 段後` : '文章開頭';
+      } else if (main && col && col.role === 'main' && !el.contains(main)) {
+        detail = main.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING ? '文章下方' : '文章上方';
+      } else if (col) {
+        const r = docRect(el), cy = r.y + r.height / 2;
+        const top = col.rect.y, h = col.rect.height || 1;
+        detail = cy < top + h / 3 ? '頂端' : cy > top + h * 2 / 3 ? '底部' : '中段';
+      }
+      name = `${colName}${detail}的區塊`;
+    }
+    return { name, columnId: col ? col.id : null, position: `${colName} · 框選加入` };
+  }
+
+  return { analyze, findMain, expandedWidth, nameCustom };
 })();

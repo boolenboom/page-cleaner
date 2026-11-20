@@ -30,6 +30,19 @@
     { key: 'ad', label: '廣告', icon: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9A2A1E" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h2.5l6-3v9l-6-3H2.5z"></path><path d="M5 9.5l1 3.5"></path></svg>' },
   ];
 
+  // 分析中的骨架（UI-04；依設計稿 06-analyzing）
+  const skRow = (w1, w2) => `<div class="bit"><div class="sk" style="width:${w1}%;height:11px"></div><div class="sk2" style="width:${w2}%;height:9px"></div></div>`;
+  const skHead = (w) => `<div class="bgh"><div class="sk" style="width:14px;height:14px"></div><div class="sk" style="width:${w}px;height:10px"></div></div>`;
+  const BUSY_HTML = `<section class="bl" aria-hidden="true">
+      <div class="bsum"><span class="k">版面</span><div class="sk" style="width:72px;height:10px"></div><div class="sk2" style="margin-left:auto;width:96px;height:10px"></div></div>
+      <div class="bth"><div class="sk2" style="height:14px"></div><div style="flex:1;display:flex;gap:4px"><div class="sk2" style="flex:62"></div><div class="sk2" style="flex:34"></div></div><div class="sk2" style="height:12px"></div></div>
+    </section>
+    <div class="bst" role="status" aria-live="polite"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="#E3E4E7" stroke-width="2.5"></circle><path d="M10 2a8 8 0 0 1 8 8" stroke="#1F5FD6" stroke-width="2.5" stroke-linecap="round"></path></svg>
+      <div><b>分析中</b><span>這個頁面的內容較多，完成後會自動顯示分類</span></div></div>
+    <div aria-hidden="true">${skHead(40)}${skRow(78, 36)}${skHead(56)}${skRow(52, 30)}${skRow(60, 40)}${skHead(40)}${skRow(56, 34)}${skRow(30, 28)}${skHead(40)}${skRow(48, 22)}</div>`;
+  // 空狀態（UI-03；依設計稿 05-empty-state）。設計稿的「重新分析」規格未要求，先不做
+  const EMPTY_ART = '<svg width="80" height="72" viewBox="0 0 80 72" fill="none" aria-hidden="true"><rect x="4" y="6" width="72" height="60" rx="5" stroke="#CDD0D5" stroke-width="1.5"></rect><path d="M4 17h72" stroke="#CDD0D5" stroke-width="1.5"></path><circle cx="11" cy="11.5" r="1.6" fill="#CDD0D5"></circle><circle cx="17" cy="11.5" r="1.6" fill="#CDD0D5"></circle><rect x="18" y="27" width="44" height="28" rx="2" stroke="#1F5FD6" stroke-width="2" stroke-dasharray="4 3"></rect><path d="M58 51l9 9M58 51v7M58 51h7" stroke="#1F5FD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
   function lca(a, b) {
@@ -59,8 +72,10 @@ button{font-family:inherit;}
 .hl-sel{border:3px solid var(--sel);}
 .hl-scope{border:2px dashed var(--sel);background:repeating-linear-gradient(135deg,rgba(194,86,12,.10) 0 6px,rgba(194,86,12,0) 6px 12px);}
 .hl-label{position:fixed;pointer-events:none;display:none;font-size:12px;font-weight:500;line-height:24px;padding:0 8px;border-radius:4px;background:var(--sel);color:#fff;white-space:nowrap;}
-.shield{position:fixed;inset:0;cursor:crosshair;background:rgba(0,0,0,.04);}
+/* 框選模式（FR-03、UI-06）：設計稿沒畫，十字游標＋淡色遮罩，矩形沿用滑鼠所指反白的主色 */
+.shield{position:fixed;inset:0;cursor:crosshair;background:rgba(27,29,33,.10);}
 .marquee{position:fixed;border:2px solid var(--pri);background:rgba(31,95,214,.12);pointer-events:none;}
+.btn[aria-pressed="true"]{background:#E6EEFC;border-color:#B9CDF2;color:#163F8F;}
 /* 面板 */
 .panel{position:fixed;top:12px;right:12px;bottom:12px;width:400px;max-width:calc(100vw - 24px);background:#fff;color:var(--fg);
   border:1px solid var(--frame);border-radius:12px;box-shadow:0 10px 32px rgba(20,24,32,.16);display:flex;flex-direction:column;overflow:hidden;font-size:13px;line-height:1.45;}
@@ -84,6 +99,7 @@ button{font-family:inherit;}
 .tab{font-size:13px;height:40px;border:0;background:transparent;padding:0;color:var(--fg2);display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
 .tab[aria-selected="true"]{color:var(--fg);font-weight:500;box-shadow:inset 0 -2px 0 var(--pri);}
 .tab .count{font-size:11px;line-height:18px;min-width:18px;padding:0 4px;text-align:center;border-radius:9px;background:#E6EEFC;color:#163F8F;font-weight:400;}
+.tab .count.zero{background:#F0F1F3;color:#5E6470;}
 .view{flex:1;min-height:0;display:flex;flex-direction:column;}
 /* 版面縮圖（FR-24） */
 .layout{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px;}
@@ -140,6 +156,31 @@ button{font-family:inherit;}
 .ghead .gl{font-weight:500;}
 .g-main .gl{color:#155C34;} .g-secondary .gl{color:#7A4A05;} .g-nav .gl{color:#4B33A8;} .g-ad .gl{color:#9A2A1E;}
 .gempty{padding:8px 16px;font-size:12px;color:var(--mut);}
+.pbody{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;}
+/* 空狀態（UI-03；依設計稿 05-empty-state） */
+.list.is-empty{display:flex;flex-direction:column;}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px 36px 72px;text-align:center;box-sizing:border-box;}
+.empty .et{font-size:15px;font-weight:700;}
+.empty p{margin:0;font-size:13px;line-height:1.7;color:var(--fg2);}
+.empty .eacts{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.empty .btn-pri{height:36px;padding:0 16px;}
+/* 分析中（UI-04；依設計稿 06-analyzing）：放進畫面後先透明，300ms 後才顯示。
+   透明度與旋轉動畫由合成執行緒執行，分析佔住主執行緒時仍會照時間出現；300ms 內完成的分析會在出現前被結果取代 */
+/* 不能寫成 0s 長度加 300ms 延遲：長度為 0 的動畫 Chrome 不交給合成執行緒（compositeFailed 8），分析期間就不會出現 */
+@keyframes dc-reveal{0%,99.9%{opacity:0;}100%{opacity:1;}}
+@keyframes dc-spin{to{transform:rotate(360deg);}}
+.busy{position:absolute;inset:0;z-index:3;background:#fff;display:flex;flex-direction:column;overflow:hidden;opacity:0;will-change:opacity;animation:dc-reveal 300ms linear forwards;}
+.busy .bl{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px;}
+.busy .bsum{display:flex;align-items:center;gap:8px;height:19px;}
+.busy .bsum .k{font-size:12px;color:var(--mut);}
+.busy .bth{height:98px;display:flex;flex-direction:column;gap:4px;}
+.busy .bst{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;}
+.busy .bst svg{will-change:transform;animation:dc-spin 1s linear infinite;flex:none;}
+.busy .bst b{display:block;font-size:13px;font-weight:500;}
+.busy .bst span{display:block;font-size:12px;color:var(--mut);}
+.busy .bgh{display:flex;align-items:center;gap:8px;height:28px;padding:0 16px;background:var(--sub);}
+.busy .bit{display:flex;flex-direction:column;gap:6px;padding:10px 16px;}
+.sk{background:#ECEDF0;border-radius:3px;} .sk2{background:#F3F4F6;border-radius:3px;}
 .item{cursor:pointer;}
 .item:hover{background:#FAFAFB;}
 .item.open{background:var(--selbg);box-shadow:inset 0 0 0 1.5px var(--sel);}
@@ -237,11 +278,14 @@ button{font-family:inherit;}
     <button class="tab" role="tab" type="button" data-tab="rules" aria-selected="false">網站規則 <span class="count">0</span></button>
   </div>
   <div class="view" data-view="page">
+    <div class="pbody">
     <section class="layout">
       <div class="sum"><span class="k">版面</span><span class="v"></span><span class="n"></span></div>
       <div class="thumb"></div>
     </section>
     <div class="list"></div>
+    <div class="busy" hidden>${BUSY_HTML}</div>
+    </div>
     <div class="status" role="status" aria-live="polite"></div>
     <div class="sprompt" role="region" aria-label="儲存提示" hidden>
       <div class="q"></div>
@@ -339,15 +383,35 @@ button{font-family:inherit;}
 
   // ============ 分析（FR-04） ============
   let analyzedHref = '';
+  // 分析中狀態（UI-04）：分析是同步執行、會佔住主執行緒，無法事先知道要多久。
+  // 做法：先放上「分析中」層（透明，300ms 後由 CSS 動畫顯示），等一個畫面讓它進到合成執行緒，再執行分析；
+  // 300ms 內完成就在顯示前換成結果，超過 300ms 則動畫照時間顯示。
+  let analysisPending = false;
+  const lastRun = { ms: 0, busyShown: false }; // 最近一次分析的時間，以及「分析中」是否會出現（測試用）
+  const busyEl = $('.busy'), pickBtn = $('[data-a="pick"]');
   function runAnalysis() {
+    if (analysisPending) return;
+    analysisPending = true;
+    busyEl.hidden = false; // 從隱藏變成顯示時 CSS 動畫重新開始，300ms 由此起算
+    lastRun.startedAt = performance.now();
+    let done = false;
+    const go = () => { if (done) return; done = true; analyzeNow(); };
+    requestAnimationFrame(() => setTimeout(go, 0));
+    setTimeout(go, 100); // 分頁在背景時 requestAnimationFrame 不會執行
+  }
+
+  function analyzeNow() {
+    const t0 = performance.now();
     try {
       analysis = window.DCAnalyze.analyze();
     } catch (err) {
       analysis = null;
+      finishAnalysis(t0);
       status('分析失敗：' + err.message);
       render();
       return;
     }
+    finishAnalysis(t0);
     analyzedHref = location.href;
     customBlocks = customBlocks.filter((b) => b.el.isConnected && !analysis.blocks.some((x) => x.el === b.el));
     if (selectedEl && !blockByEl(selectedEl)) selectedEl = null;
@@ -357,8 +421,16 @@ button{font-family:inherit;}
     } else scope = null;
     status(analysis.blocks.length
       ? `已分析整頁，找到 ${analysis.blocks.length} 個區塊` + (analysis.mainFound ? '' : '，未找到明確正文')
-      : '這個頁面沒有找到可整理的區塊，可以用「框選」自己指定');
+      : '已分析整頁，沒有找到區塊');
     render();
+  }
+
+  function finishAnalysis(t0) {
+    const now = performance.now();
+    lastRun.ms = Math.round(now - t0);
+    lastRun.busyShown = now - lastRun.startedAt > 300; // 從放上「分析中」層起算
+    analysisPending = false;
+    busyEl.hidden = true;
   }
 
   function analysisStale() {
@@ -396,8 +468,12 @@ button{font-family:inherit;}
 
   function renderThumbs() {
     const vEl = $('.layout .v'), nEl = $('.layout .n');
-    if (!analysis) { vEl.textContent = ''; nEl.textContent = ''; thumbEl.textContent = ''; return; }
     const blocks = allBlocks();
+    if (!analysis || !analysis.columns.length) {
+      // 分析失敗或沒有任何欄位：依設計稿 05 寫「未偵測到欄位」，不畫縮圖
+      vEl.textContent = '未偵測到欄位'; nEl.textContent = `${blocks.length} 個區塊`; thumbEl.textContent = '';
+      return;
+    }
     const sides = analysis.columns.filter((c) => c.role === 'side');
     const hiddenSides = sides.filter(colHidden).length;
     if (hiddenSides) {
@@ -480,8 +556,14 @@ button{font-family:inherit;}
 
   function renderList() {
     const blocks = allBlocks();
+    listEl.classList.toggle('is-empty', !blocks.length);
     if (!blocks.length) {
-      listEl.innerHTML = `<div class="gempty">${analysis ? '這個頁面沒有找到可整理的區塊。按上方的「框選」，在頁面上拖曳框出想整理的範圍。' : ''}</div>`;
+      // 空狀態（UI-03）：說明原因並引導框選；分析失敗時同樣適用，失敗原因寫在狀態列
+      listEl.innerHTML = `<div class="empty" role="status">${EMPTY_ART}
+        <div class="et">這個頁面沒有找到可整理的區塊</div>
+        <p>頁面可能還在載入、內容大多是圖片或嵌入的播放器，或版面沒有能分開的區域。</p>
+        <p>在頁面上框出一塊區域，它會加入列表，<br>之後就能隱藏或拉伸。</p>
+        <div class="eacts"><button class="btn btn-pri" type="button" data-a="pick">${ICON.pick}框選一塊區域</button></div></div>`;
       return;
     }
     let html = '';
@@ -592,6 +674,7 @@ button{font-family:inherit;}
     $('[data-a="reset"]').disabled = !undoStack.length;
     $('[data-a="save"]').disabled = !undoStack.some((u) => u.rules.length);
     $('.tab .count').textContent = String(ruleCount); // 「清除全部規則」的狀態由 renderRules 處理
+    $('.tab .count').classList.toggle('zero', !ruleCount); // 沒有規則時為灰色（設計稿 05）
     renderPrompt();
   }
 
@@ -1097,11 +1180,13 @@ button{font-family:inherit;}
 
   // ============ 框選 ============
   let drag = null;
+  // 框選模式（UI-06）：十字游標、淡色遮罩、拖曳時即時矩形、狀態列提示 Esc；標題列的「框選」維持按下狀態
   function startPick() {
     shield.hidden = false;
+    pickBtn.setAttribute('aria-pressed', 'true');
     status('在頁面上拖曳框出範圍，按 Esc 取消');
   }
-  function endPick() { shield.hidden = true; marquee.hidden = true; drag = null; }
+  function endPick() { shield.hidden = true; marquee.hidden = true; drag = null; pickBtn.removeAttribute('aria-pressed'); }
   shield.addEventListener('mousedown', (e) => {
     e.preventDefault();
     drag = { x: e.clientX, y: e.clientY };
@@ -1151,19 +1236,16 @@ button{font-family:inherit;}
     return r;
   }
 
-  // 框選結果加入列表（FR-03 的完整命名與 UI-06 在階段 5 處理）
+  // 框選結果加入「次要內容」（FR-03）：命名與分析相同（標題文字 → 內容類型加數量 → 位置描述）
   let customN = 0;
   function addCustomBlock(el) {
     const existing = blockByEl(el);
     if (existing) { select(existing, { toggle: false }); status(`已選取${existing.name}`); return; }
-    const col = analysis && analysis.columns.find((c) => c.els.some((x) => x === el || x.contains(el)));
-    const h = el.querySelector('h1,h2,h3,h4,h5,h6');
-    const heading = h ? norm(h.textContent).slice(0, 24) : '';
-    const colName = col ? col.name : '頁面';
+    const { name, columnId, position } = window.DCAnalyze.nameCustom(el, analysis);
     const r = el.getBoundingClientRect();
     const b = {
-      id: 'u' + (++customN), name: heading || `${colName}的自訂區塊`, category: 'secondary',
-      columnId: col ? col.id : null, parentId: null, position: `${colName} · 框選加入`, reason: '使用者框選',
+      id: 'u' + (++customN), name, category: 'secondary',
+      columnId, parentId: null, position, reason: '使用者框選',
       rect: { x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), width: Math.round(r.width), height: Math.round(r.height) },
       hidden: false, el, custom: true,
     };
@@ -1293,6 +1375,9 @@ button{font-family:inherit;}
       undoStack,
       drafts: () => structuredClone(sessionDrafts()), // 本次的規則草稿（FR-17）
       getRules: () => structuredClone(rulesData),
+      busy: () => analysisPending, // 分析尚未完成（UI-04）
+      reanalyze: () => runAnalysis(),
+      lastRun: () => ({ ms: lastRun.ms, busyShown: lastRun.busyShown }),
     },
   };
 

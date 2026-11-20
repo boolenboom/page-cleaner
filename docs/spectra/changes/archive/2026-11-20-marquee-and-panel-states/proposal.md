@@ -33,5 +33,5 @@
 
 - `app/content.js`：框選模式的遮罩與提示、自訂區塊命名、空狀態與分析中狀態。
 - `app/analyze.js`：對外提供單一元素的命名函式，讓框選結果與自動分析使用相同命名規則。
-- `tests/inject/panel.spec.js`：AC-04、AC-05、UI-03、UI-04 的測試；UI-04 使用 T3 測試頁。
+- `tests/inject/marquee-states.spec.js`（新檔）：AC-04、AC-05、FR-03、UI-03、UI-04、UI-06 的測試；UI-04 使用 T3 測試頁；`tests/inject/panel.spec.js` 移除舊的框選測試。
 - 依賴：需在 `readable-site-rules` 之後實作，以免兩者同時修改面板的同一區域。

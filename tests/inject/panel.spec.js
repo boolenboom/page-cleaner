@@ -419,24 +419,7 @@ test.describe('T1', () => {
     await expect(page.locator(`${P} .item.off`)).toHaveCount(0);
   });
 
-  test('框選：框住頁面一塊區域加入次要內容；Esc 取消', async ({ page }) => {
-    // 框住文章的作者列（不是分析出的區塊）
-    const r = await t(page, 'article').locator('.byline').boundingBox();
-    await btn(page, 'pick').click();
-    await expect(page.locator(`${P} .shield`)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator(`${P} .shield`)).toBeHidden();
-    await expect(status(page)).toHaveText('已取消框選');
-
-    await btn(page, 'pick').click();
-    await page.mouse.move(r.x + 2, r.y + 2);
-    await page.mouse.down();
-    await page.mouse.move(r.x + r.width - 4, r.y + r.height - 2, { steps: 4 });
-    await page.mouse.up();
-    await expect(group(page, '次要內容').locator('.gn')).toHaveText('3');
-    await expect(row(page, '主欄的自訂區塊').locator('.ps')).toHaveText('主欄 · 框選加入');
-    await expect(row(page, '主欄的自訂區塊')).toHaveClass(/open/);
-  });
+  // 框選（FR-03、AC-04、AC-05、UI-06）的測試在 marquee-states.spec.js
 });
 
 test('AC-27 T6 React 頁面隱藏與拉伸後互動正常', async ({ page }) => {
