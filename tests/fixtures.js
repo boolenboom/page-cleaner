@@ -19,11 +19,14 @@ const injectTest = base.test.extend({
   page: async ({ page }, use) => {
     await page.addInitScript(() => {
       if (window.chrome && window.chrome.storage) return;
-      const mem = {};
+      // 存在 sessionStorage，同一分頁重新載入後仍保留（模擬網站規則跨頁面載入）
+      let mem = {};
+      try { mem = JSON.parse(sessionStorage.getItem('__dcMem') || '{}'); } catch { mem = {}; }
+      const persist = () => { try { sessionStorage.setItem('__dcMem', JSON.stringify(mem)); } catch { /* 無法寫入時只留在記憶體 */ } };
       const local = {
         async get(key) { return key in mem ? { [key]: structuredClone(mem[key]) } : {}; },
-        async set(obj) { Object.assign(mem, structuredClone(obj)); },
-        async remove(key) { delete mem[key]; },
+        async set(obj) { Object.assign(mem, structuredClone(obj)); persist(); },
+        async remove(key) { delete mem[key]; persist(); },
       };
       window.chrome = Object.assign(window.chrome || {}, { storage: { local } });
       window.__memStorage = mem;
@@ -31,6 +34,21 @@ const injectTest = base.test.extend({
     await use(page);
   },
 });
+
+/** manifest 宣告的 content scripts（lib.js、Readability.js、analyze.js、apply.js） */
+const CONTENT_FILES = JSON.parse(require('fs').readFileSync(path.join(APP, 'manifest.json'), 'utf8')).content_scripts[0].js;
+
+/** 模擬 content script：注入 manifest 的 content scripts，讓 apply.js 套用網站規則（FR-18） */
+async function injectApply(page) {
+  for (const f of CONTENT_FILES) await page.addScriptTag({ path: path.join(APP, f) });
+  await page.waitForFunction(() => !!window.__dcApply);
+}
+
+/** inject 模式寫入網站規則（記憶體儲存區，重新載入後仍保留） */
+const memRules = {
+  set: (page, value) => page.evaluate((v) => window.chrome.storage.local.set({ 'dc:localhost': v }), value),
+  get: (page) => page.evaluate(async () => (await window.chrome.storage.local.get('dc:localhost'))['dc:localhost']),
+};
 
 /** 開啟面板（等同按下工具列圖示）。再呼叫一次會切換開關。 */
 async function openPanel(page) {
@@ -134,4 +152,4 @@ const elementCount = (page) => page.evaluate(() =>
 /** 元素是否顯示在畫面上 */
 const isDisplayed = (locator) => locator.evaluate((el) => el.getClientRects().length > 0);
 
-module.exports = { injectTest, extTest, expect, openPanel, toggleExtPanel, storage, t, panelButton, snapshot, elementCount, isDisplayed };
+module.exports = { injectTest, extTest, expect, openPanel, injectApply, memRules, CONTENT_FILES, toggleExtPanel, storage, t, panelButton, snapshot, elementCount, isDisplayed };

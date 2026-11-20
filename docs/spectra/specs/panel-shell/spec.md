@@ -33,7 +33,7 @@ The panel SHALL open on the right edge of the viewport and SHALL provide a heade
 ---
 ### Requirement: Panel structure (UI-01)
 
-The panel SHALL show, from top to bottom: a header with the title 「頁面整理」, the current hostname, a 「框選」 button, a side button and a close button; a tab bar with 「這個頁面」 and 「網站規則」, where the latter shows the number of saved rules for the hostname. The 「這個頁面」 tab SHALL contain, in order, the layout summary with thumbnail, the category list, a status line, and an undo bar with 「復原」, 「全部還原」 and 「儲存為網站規則」.
+The panel SHALL show, from top to bottom: a header with the title 「頁面整理」, the current hostname, a 「框選」 button, a side button and a close button; a tab bar with 「這個頁面」 and 「網站規則」, where the latter shows the number of saved rules for the hostname. The 「這個頁面」 tab SHALL contain, in order, the layout summary with thumbnail, the category list, a status line, the save prompt when it applies, and an undo bar with 「復原」, 「全部還原」 and 「儲存為網站規則」. The 「網站規則」 tab SHALL contain the rule list defined by the site-rules capability.
 
 #### Scenario: Open on T1
 
@@ -43,7 +43,57 @@ The panel SHALL show, from top to bottom: a header with the title 「頁面整�
 #### Scenario: Switch to the site rules tab
 
 - **WHEN** the user selects the 「網站規則」 tab
-- **THEN** the category list is hidden and the tab shows the rule count summary and a 「清除全部規則」 button
+- **THEN** the category list is hidden and the tab shows the automatic application switch, the rule list and 「清除全部規則」
+
+
+<!-- @trace
+source: readable-site-rules
+updated: 2026-11-20
+code:
+  - docs/design/html/05-empty-state.html
+  - docs/design/html/11-thumbnail-spec.html
+  - docs/design/html/08-narrow-collapsed.html
+  - app/analyze.js
+  - tests/pages/t9-absolute.html
+  - docs/design/10-sticky-select.png
+  - docs/design/html/01-select-scope.html
+  - app/apply.js
+  - app/lib.js
+  - docs/design/html/06-analyzing.html
+  - docs/design/09-landing-scope.png
+  - app/manifest.json
+  - tests/pages/t12-cards.html
+  - docs/design/01-select-scope.png
+  - docs/design/05-empty-state.png
+  - tests/fixtures.js
+  - docs/design/11-thumbnail-spec.png
+  - docs/design/html/10-sticky-select.html
+  - docs/adr/README.md
+  - docs/頁面整理工具 v1 規格文件.md
+  - docs/design/設計工作交接.md
+  - docs/design/02-after-hide.png
+  - docs/design/README.md
+  - docs/design/html/09-landing-scope.html
+  - tests/pages/t10-landing.html
+  - tests/pages/t11-stats.html
+  - docs/實作計畫.md
+  - tests/pages/t13-link-paras.html
+  - docs/design/07-narrow-panel.png
+  - app/content.js
+  - docs/design/html/02-after-hide.html
+  - docs/design/08-narrow-collapsed.png
+  - docs/design/06-analyzing.png
+  - docs/design/html/07-narrow-panel.html
+  - docs/adr/0009-page-sections.md
+  - CLAUDE.md
+  - tests/pages/t8-float.html
+tests:
+  - tests/inject/panel.spec.js
+  - tests/extension/extension.spec.js
+  - tests/inject/layout-ops.spec.js
+  - tests/inject/site-rules.spec.js
+  - tests/inject/analysis.spec.js
+-->
 
 ---
 ### Requirement: Button availability (UI-02)

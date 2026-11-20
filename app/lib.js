@@ -321,5 +321,133 @@ window.DC = window.DC || (() => {
 
   const storageKey = () => 'dc:' + location.hostname;
 
-  return { HIDE, STRETCH, FOCUS, MEASURE, setIgnore, setMeasure, hide, stretch, stretchColumn, canStretchColumn, focus, focusMany, cssPath, applyRule, storageKey, isShown };
+  // ============ 網站規則 v2（FR-17、FR-18、ADR-007） ============
+  // 儲存值：{ version: 2, paused, rules: [{ id, action, label, target, measure?, path, createdAt, lastAppliedAt }] }
+  // target：{ kind: 'category', category } | { kind: 'column', role, side, section, name, width, sels }
+  //       | { kind: 'block', name, sel, text }
+  const CAT_LABEL = { main: '正文', secondary: '次要內容', nav: '導覽', ad: '廣告' };
+  const ACTION_LABEL = { hide: '隱藏', stretch: '拉伸', focus: '只保留' };
+  const emptyRules = () => ({ version: 2, paused: false, rules: [] });
+  const newId = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  /** 區塊的文字指紋：前 40 個非空白字元 */
+  const fingerprint = (el) => (el.textContent || '').replace(/\s+/g, '').slice(0, 40);
+
+  /** 規則顯示的名稱（不含動作），例如「所有廣告」「右側欄」 */
+  function targetName(t) {
+    if (!t) return '';
+    if (t.kind === 'category') return '所有' + (CAT_LABEL[t.category] || t.category);
+    return t.name || '';
+  }
+
+  /** 由 v0.1 的 { sel, action } 轉成依區塊規則 */
+  function migrateV1(list) {
+    const now = new Date().toISOString();
+    return {
+      version: 2, paused: false,
+      rules: list.filter((r) => r && r.sel && ACTION_LABEL[r.action]).map((r, i) => {
+        const name = `舊規則 ${i + 1}`;
+        return { id: newId(), action: r.action, label: ACTION_LABEL[r.action] + name,
+          target: { kind: 'block', name, sel: r.sel, text: '' }, path: null, createdAt: now, lastAppliedAt: null };
+      }),
+    };
+  }
+
+  /** 讀取這個網站的規則；v0.1 的陣列格式自動轉成 v2 並寫回 */
+  async function loadRules() {
+    const key = storageKey();
+    const data = (await chrome.storage.local.get(key))[key];
+    if (Array.isArray(data)) {
+      const migrated = migrateV1(data);
+      await chrome.storage.local.set({ [key]: migrated });
+      return migrated;
+    }
+    if (!data || data.version !== 2 || !Array.isArray(data.rules)) return emptyRules();
+    return { version: 2, paused: !!data.paused, rules: data.rules };
+  }
+
+  /** 寫入這個網站的規則；沒有規則且未暫停時移除整筆資料 */
+  async function saveRules(data) {
+    const key = storageKey();
+    if (!data.rules.length && !data.paused) { await chrome.storage.local.remove(key); return; }
+    await chrome.storage.local.set({ [key]: { version: 2, paused: !!data.paused, rules: data.rules } });
+  }
+
+  /** 同目標同動作視為同一條規則 */
+  function ruleKey(r) {
+    const t = r.target || {};
+    if (t.kind === 'category') return `${r.action}|category|${t.category}`;
+    if (t.kind === 'column') return `${r.action}|column|${t.role}|${t.side || ''}|${t.section ? `${t.section.index}.${t.section.col}/${t.section.cols}` : ''}`;
+    return `${r.action}|block|${t.sel}`;
+  }
+
+  /** 規則是否適用於目前的路徑（path 為空表示全站） */
+  const pathMatches = (r) => !r.path || location.pathname.startsWith(r.path);
+
+  /** 依欄位規則需要的欄位描述：角色、側邊、段落位置 */
+  function columnTarget(col, analysis) {
+    const sec = analysis.sections.find((s) => s.id === col.sectionId);
+    const main = analysis.columns.find((c) => c.role === 'main');
+    const side = col.role === 'side' && main ? (col.rect.x < main.rect.x ? 'left' : 'right') : null;
+    const section = col.role === 'section' && sec
+      ? { index: sec.index, col: sec.columnIds.indexOf(col.id) + 1, cols: sec.columnIds.length } : null;
+    return { kind: 'column', role: col.role, side, section, name: col.name, width: Math.round(col.width), sels: col.els.map(cssPath) };
+  }
+
+  const near = (a, b) => !a || !b || Math.abs(a - b) <= Math.max(a, b) * 0.1;
+
+  /** 在分析結果中找依欄位規則的目標欄位；找不到回傳 null */
+  function findColumn(t, analysis) {
+    if (!analysis) return null;
+    return analysis.columns.find((c) => {
+      if (c.role !== t.role) return false;
+      if (t.role === 'main' || t.role === 'header' || t.role === 'footer') return true;
+      const ct = columnTarget(c, analysis);
+      if (t.role === 'side') return ct.side === t.side && near(c.width, t.width);
+      return !!ct.section && !!t.section && ct.section.index === t.section.index && ct.section.col === t.section.col
+        && ct.section.cols === t.section.cols && near(c.width, t.width);
+    }) || null;
+  }
+
+  function querySel(sel) {
+    try { return [...document.querySelectorAll(sel)]; } catch { return []; }
+  }
+
+  /**
+   * 規則在目前頁面上的目標元素；找不到回傳空陣列。
+   * 依類別、依欄位需要分析結果（analysis 為 null 時視為找不到；主欄規則不退回選擇器）。
+   */
+  function resolveTarget(rule, analysis) {
+    const t = rule.target || {};
+    if (t.kind === 'block') {
+      // 指紋為空（v0.1 遷移來的規則）時與舊版相同：所有符合選擇器的元素
+      return querySel(t.sel).filter((el) => !t.text || fingerprint(el) === t.text);
+    }
+    if (t.kind === 'category') {
+      if (!analysis) return [];
+      return analysis.blocks.filter((b) => b.category === t.category).map((b) => b.el);
+    }
+    if (t.kind === 'column') {
+      const col = findColumn(t, analysis);
+      if (col) return [...col.els];
+      // 頁面沒有主欄（找不到正文）時，主欄規則不以選擇器硬套
+      if (t.role === 'main' || !analysis) return [];
+      const els = (t.sels || []).map((s) => querySel(s)[0]).filter(Boolean);
+      return els.length === (t.sels || []).length ? els : [];
+    }
+    return [];
+  }
+
+  /** 正文欄所在的版面容器：並排欄位的共同祖先；單欄時為正文欄的父元素 */
+  function layoutContainer(analysis) {
+    const main = analysis && analysis.columns.find((c) => c.role === 'main');
+    if (!main) return null;
+    const row = analysis.columns.filter((c) => c.role === 'main' || c.role === 'side').flatMap((c) => c.els);
+    if (row.length < 2) return main.els[0].parentElement;
+    const lca = (a, b) => { const s = new Set(); for (let x = a; x; x = x.parentElement) s.add(x); for (let y = b; y; y = y.parentElement) if (s.has(y)) return y; return null; };
+    return row.reduce((a, el) => lca(a, el) || a);
+  }
+
+  return { HIDE, STRETCH, FOCUS, MEASURE, CAT_LABEL, ACTION_LABEL, setIgnore, setMeasure, hide, stretch, stretchColumn, canStretchColumn, focus, focusMany, cssPath, applyRule, storageKey, isShown,
+    loadRules, saveRules, ruleKey, newId, fingerprint, targetName, pathMatches, columnTarget, findColumn, resolveTarget, layoutContainer };
 })();

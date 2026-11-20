@@ -61,6 +61,10 @@ test.describe('T1', () => {
     await tabs.nth(1).click();
     await expect(page.locator(`${P} .rules-sum`)).toContainText('還沒有規則');
     await expect(page.locator(`${P} .list`)).toBeHidden();
+    // 網站規則分頁：自動套用開關、規則清單、清除全部規則（UI-01）
+    await expect(btn(page, 'pause')).toBeVisible();
+    await expect(page.locator(`${P} .rlist`)).toBeAttached();
+    await expect(btn(page, 'clear')).toBeVisible();
   });
 
   test('FR-01 再觸發一次會關閉，只有一個面板；UI-13 關閉後不留反白', async ({ page }) => {
@@ -563,7 +567,8 @@ test('FR-13 T2 先後隱藏左右兩側欄：正文欄依新的隱藏狀態重�
   expect(await t(page, 'article').evaluate((el) => el.hasAttribute('data-dc-stretch'))).toBe(false);
 });
 
-test('FR-15 只保留多個元素組成的欄位：兩者都保留，但不存成網站規則', async ({ page }) => {
+// 真正的欄位範圍（例如頁首）會存成含所有元素的依欄位規則，見 site-rules.spec.js「FR-17 T1 頁首只保留…」
+test('FR-15 只保留沒有對應欄位的多個元素：兩者都保留，無法以單一規則表示所以不存', async ({ page }) => {
   await page.goto('/t1-news.html');
   await openPanel(page);
   await page.evaluate(() => {
