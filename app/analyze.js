@@ -599,7 +599,8 @@ window.DCAnalyze = window.DCAnalyze || (() => {
    * @returns {{ sections, columns, blocks, viewport, main, mainFound, layoutName, stats }}
    *   sections: [{ id, index, name, rect, columnIds }]（由上而下）
    *   columns: [{ id, name, role: 'header'|'main'|'side'|'footer'|'section', sectionId, rect, width, releasable, stretchable, layout, els }]
-   *   viewport: { width, height, items: [{ blockId, rect, sticky }] }（固定與黏住的區塊在畫面上的位置）
+   *   viewport: { width, height, items: [{ blockId, blockIds, rect, sticky }] }（固定與黏住的區塊在畫面上的位置；
+   *     blockIds 為同一個黏住元素裡的所有區塊，blockId 為其中第一個）
    *   blocks:  [{ id, name, category: 'main'|'secondary'|'nav'|'ad', columnId, parentId, position, reason, rect, hidden, el }]
    */
   function analyze() {

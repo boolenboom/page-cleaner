@@ -888,6 +888,7 @@ button{font-family:inherit;}
     if (showing) {
       // 關閉後頁面上不留任何反白或遮罩（UI-13）
       host.style.display = 'none'; running = false; endPick(); hoverEl = null;
+      screenMin = false; // 畫面縮圖的最小化只保留到面板關閉（FR-24）
     } else {
       host.style.display = ''; running = true; requestAnimationFrame(loop); runAnalysis(); loadRuleCount();
     }

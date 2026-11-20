@@ -104,6 +104,7 @@ test('AC-08 T2 三欄 grid：偵測到 3 個並排欄位，中欄含正文', asy
   expect(row[1].els).toEqual(['article']);
   expect(r.main).toBe('article');
   expect(row.every((c) => c.layout === 'grid')).toBe(true);
+  expect(new Set(row.map((c) => c.sectionId)).size).toBe(1); // 三欄在同一段
   expect(r.columns[0].name).toBe('頁首');
   expect(byEl(r, 'right-ad').category).toBe('ad');
 });

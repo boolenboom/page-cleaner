@@ -23,3 +23,11 @@
 - [x] 4.2 在本變更的 design.md 補「實作說明」：實際採用的門檻常數、與設計稿 09～11 的目視對照結果與差異。驗收：內容審閱。[after: 3.1, 3.2, 3.3, 3.4]
 - [x] 4.3 手動在 iconoir.com 開啟面板，確認版面不是「雙欄文章頁」、主視覺為 1 個區塊、黏住的導覽列出現在畫面縮圖頂端；結果記入 design.md 實作說明。驗收：手動檢查結果記錄。[after: 3.2, 2.3]
 - [x] 4.4 跑 `npm test` 全部通過，並跑 `spectra validate page-sections-and-viewport`。驗收：兩個指令都成功。[after: 4.1, 4.2, 4.3]
+
+## 5. 驗證後修正（/spectra-verify 2026-11-20）
+
+- [x] 5.1 補測試斷言：AC-08 檢查 T2 三欄在同一段，T1 分組測試檢查「頁首選單（4 個連結）」的圖釘與位置描述；`viewport.items` 的說明補上 `blockIds`。驗收：Playwright 測試「AC-08 T2 三欄 grid」「FR-08、AC-11、AC-13、AC-14 依類別分組」通過。
+- [x] 5.2 關閉面板時重設畫面縮圖的最小化，滿足 Layout thumbnail (FR-24)。驗收：Playwright 測試「FR-24 關閉面板後畫面縮圖的最小化重設」。
+- [x] 5.3 Layout thumbnail (FR-24) 寫明單欄段落整個隱藏時保持整列寬、加斜線與刪除線，多欄段落的欄位才縮成窄條。驗收：Playwright 測試「FR-24 單欄段落整個隱藏時保持整列寬、加斜線與刪除線；多欄段落的欄位縮成窄條」。
+- [x] 5.4 Screen positions of fixed and sticky elements (FR-24) 改為引用「One screen entry per sticky element」，與已封存的 `iconoir-analysis-fixes` 一致。驗收：`spectra validate page-sections-and-viewport` 通過，內容審閱。
+- [x] 5.5 跑 `npm test` 全部通過。驗收：指令成功。[after: 5.1, 5.2, 5.3, 5.4]

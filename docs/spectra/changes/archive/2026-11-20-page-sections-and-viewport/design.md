@@ -65,7 +65,7 @@
 
 ### 黏住元素同時屬於頁面與畫面
 
-分析結果新增 `viewport: { width, height, items: [{ blockId, rect, sticky }] }`。固定元素的 rect 為目前在視窗中的位置；黏住元素（自身或欄位內的祖先為 `position: sticky`）的 rect 為黏住後的位置：left、width、height 取目前值，y 取 `top` 值，`top` 為 auto 時取「視窗高度 − `bottom` − 高度」。黏住元素仍屬原本的欄位，所以整頁縮圖照原位置畫、畫面縮圖也畫；兩邊的晶片帶同一個 `data-block`，點擊與選取外框共用既有邏輯。固定元素的位置描述依它在畫面上的區域：寬度至少半個視窗且貼齊上緣或下緣時為「畫面頂端／畫面底部 · 固定」，否則依中心點所在象限為「畫面左上角／右上角／左下角／右下角 · 固定」，中心在中間三分之一時為「畫面中央 · 固定」（設計稿標為暫定寫法）。
+分析結果新增 `viewport: { width, height, items: [{ blockId, blockIds, rect, sticky }] }`（`blockIds` 由後續變更 `iconoir-analysis-fixes` 加入：同一個黏住元素裡的區塊合成一個項目，`blockId` 為其中第一個）。固定元素的 rect 為目前在視窗中的位置；黏住元素（自身或欄位內的祖先為 `position: sticky`）的 rect 為黏住後的位置：left、width、height 取目前值，y 取 `top` 值，`top` 為 auto 時取「視窗高度 − `bottom` − 高度」。黏住元素仍屬原本的欄位，所以整頁縮圖照原位置畫、畫面縮圖也畫；兩邊的晶片帶同一個 `data-block`，點擊與選取外框共用既有邏輯。固定元素的位置描述依它在畫面上的區域：寬度至少半個視窗且貼齊上緣或下緣時為「畫面頂端／畫面底部 · 固定」，否則依中心點所在象限為「畫面左上角／右上角／左下角／右下角 · 固定」，中心在中間三分之一時為「畫面中央 · 固定」（設計稿標為暫定寫法）。
 
 ### 縮圖以段落為列、區塊依實際位置排
 
@@ -88,7 +88,7 @@
 **分析輸出（`window.DCAnalyze.analyze()`）**
 
 - 新增 `sections: [{ id, index, name, rect, columnIds }]`；`columns[]` 每項新增 `sectionId`，`role` 增加 `'section'`，`layout` 不再出現 `'band'`。
-- 新增 `viewport: { width, height, items: [{ blockId, rect: { x, y, width, height }, sticky }] }`。
+- 新增 `viewport: { width, height, items: [{ blockId, blockIds, rect: { x, y, width, height }, sticky }] }`（`blockIds` 見上方「黏住元素同時屬於頁面與畫面」）。
 - `layoutName`：有正文時為「單欄／雙欄／三欄／N 欄」+「文章頁」，欄數為正文段的欄位數；無正文時為「N 段頁面」。
 - 區塊位置描述：主視覺為「<欄位> · 主視覺」；固定區塊為「畫面<區域> · 固定」。
 - T1 輸出：3 段，欄位「頁首」「主欄」「右側欄」「頁尾」，區塊與名稱、位置描述與現在相同；`viewport.items` 含頁首選單（sticky、y 0）。
@@ -151,3 +151,9 @@
   2. 數字卡片段被切成 4 欄，每欄再切成「頂端的區塊」「底部的區塊」，因為卡片沒有標題元素，用的是大字的段落。
   3. 右側篩選欄是黏住的，裡面 9 個區塊都被當成黏住區塊畫進畫面縮圖。
   這三項需要另開變更處理。規格文件真實網站手動測試記為 W11「部分通過」。
+
+## 驗證後修正
+
+- **畫面縮圖最小化**：關閉面板時把最小化狀態重設，與「畫面縮圖可最小化，狀態只保留到面板關閉」一致。
+- **單欄段落整個隱藏**：規格原寫「整欄隱藏縮成窄條」，實作只對多欄段落的欄位縮成 14px 斜線條，單欄段落（頁首、頁尾、編號段）縮成窄條就看不出是哪一段，所以保持整列寬、加斜線與刪除線。設計稿 11 只畫了多欄段落的情況，這裡依最接近的現有樣式（已隱藏晶片）處理，並改寫 Layout thumbnail (FR-24) 的規格文字。
+- **畫面位置的項目**：後續變更 `iconoir-analysis-fixes` 先封存了「One screen entry per sticky element」，同一個黏住元素裡的區塊合成一個項目。本變更的 Screen positions of fixed and sticky elements (FR-24) 改寫為引用該需求，避免封存後兩條需求互相矛盾；原先「黏住區塊的子區塊沒有列入」的問題因合併而不再成立。

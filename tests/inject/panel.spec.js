@@ -96,6 +96,9 @@ test.describe('T1', () => {
     expect(await groupNames(page, 'nav')).toEqual(['頁首選單（4 個連結）', '頁尾']);
     expect(await groupNames(page, 'ad')).toEqual(['文中廣告', '側欄廣告 300×250']);
     await expect(row(page, '熱門新聞（3 則連結）').locator('.ps')).toHaveText('右側欄 · 頂端');
+    // 黏住的頁首選單：位置描述前加圖釘
+    await expect(row(page, '頁首選單（4 個連結）').locator('.ps')).toHaveText('頁首 · 固定在頂端');
+    await expect(row(page, '頁首選單（4 個連結）').locator('.ps svg')).toHaveCount(1);
   });
 
   test('FR-24 T1 縮圖：首段頁首（圖釘）、主欄與右側欄並排、末段頁尾，依類別上色；畫面縮圖畫出黏住的頁首', async ({ page }) => {
@@ -745,4 +748,32 @@ test('FR-09 T13 正文無法收斂時狀態列寫出未找到明確正文', asyn
   await openPanel(page);
   await expect(status(page)).toHaveText(/，未找到明確正文$/);
   await expect(page.locator(`${P} .ghead .gl`, { hasText: /^正文$/ })).toHaveCount(0);
+});
+
+test('FR-24 關閉面板後畫面縮圖的最小化重設', async ({ page }) => {
+  await page.goto('/t10-landing.html');
+  await openPanel(page);
+  await page.locator(`${P} [data-a="vp-min"]`).click();
+  await expect(page.locator(`${P} .tscreen`)).toHaveCount(0);
+  await page.evaluate(() => window.__dcUI.toggle()); // 關閉
+  await page.evaluate(() => window.__dcUI.toggle()); // 再開啟
+  await expect(page.locator(`${P} .tscreen`)).toHaveCount(1);
+  await expect(page.locator(`${P} [data-a="vp-max"]`)).toHaveCount(0);
+});
+
+test('FR-24 單欄段落整個隱藏時保持整列寬、加斜線與刪除線；多欄段落的欄位縮成窄條', async ({ page }) => {
+  await page.goto('/t10-landing.html');
+  await openPanel(page);
+  const use = row(page, '在任何專案中使用');
+  await use.locator('.r').click();
+  await use.locator('button[data-a="hide"]').click();
+  const sec4 = page.locator(`${P} .tsec`).nth(3);
+  await expect(sec4.locator('.tb.off')).toHaveCount(1);
+  await expect(sec4.locator('.tcol.off')).toHaveCount(0);
+  const [rowW, chipW] = await Promise.all([sec4.evaluate((e) => e.getBoundingClientRect().width), sec4.locator('.tb').evaluate((e) => e.getBoundingClientRect().width)]);
+  expect(chipW).toBeGreaterThan(rowW - 2);
+  const card = row(page, '100% 免費');
+  await card.locator('.r').click();
+  await card.locator('button[data-a="hide"]').click();
+  await expect(page.locator(`${P} .tsec`).nth(2).locator('.tcol.off')).toHaveCount(1);
 });
