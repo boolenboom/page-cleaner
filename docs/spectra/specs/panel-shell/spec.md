@@ -381,3 +381,99 @@ tests:
   - tests/inject/analysis.spec.js
   - tests/inject/site-rules.spec.js
 -->
+
+---
+### Requirement: Light and dark mode (NFR-10)
+
+The panel SHALL follow the system colour scheme: it SHALL use the light palette when `prefers-color-scheme` is light and the dark palette from `docs/design/` 19–22 when it is dark. The palette SHALL cover every part of the panel, including the panel surface, text, buttons, category colours, state chips, rule statistics, info bars, tooltips, keycaps, skeletons, the layout thumbnails and the confirmation dialog, and it SHALL also cover what the panel draws over the page: the hover, selection and scope highlights with their label, the rule highlight, and the marquee veil and rectangle. The colours of the page itself SHALL NOT change. In both palettes, text SHALL have a WCAG contrast ratio of at least 4.5:1 against its background, and icons, focus outlines and selection lines SHALL have at least 3:1; disabled buttons are exempt.
+
+#### Scenario: Dark system setting
+
+- **WHEN** the browser reports `prefers-color-scheme: dark` and the panel opens on T1
+- **THEN** the panel background is `#1C1E22`, the primary button is `#8AB4F8` with `#0E1B33` text, and every visible text that is not inside a disabled button has a contrast ratio of at least 4.5:1 against its background
+
+#### Scenario: Light system setting
+
+- **WHEN** the browser reports `prefers-color-scheme: light` and the panel opens on T1
+- **THEN** the panel background is `#FFFFFF`, the primary button is `#1F5FD6` with white text, and every visible text that is not inside a disabled button has a contrast ratio of at least 4.5:1 against its background
+
+#### Scenario: Page highlights follow the panel palette
+
+- **WHEN** the browser reports `prefers-color-scheme: dark`, the panel is open on T1 and the user selects 「熱門新聞」
+- **THEN** the selection outline on the page is `#F0954A`, the scope label has a `#F0954A` background with `#1B1D21` text, and the page's own background colour is unchanged
+
+<!-- @trace
+source: dark-mode
+updated: 2026-11-21
+code:
+  - docs/design/html/10-sticky-select.html
+  - docs/design/html/21-dark-rules.html
+  - docs/design/html/11-thumbnail-spec.html
+  - CLAUDE.md
+  - app/apply.js
+  - docs/design/README.md
+  - docs/design/html/19-dark-palette.html
+  - docs/design/10-sticky-select.png
+  - docs/design/07-narrow-panel.png
+  - docs/design/22-dark-states.png
+  - docs/design/html/17-clear-rules.html
+  - docs/design/html/12-keyboard-focus.html
+  - docs/design/html/22-dark-states.html
+  - docs/design/html/18-other-states.html
+  - docs/design/html/14-marquee-active.html
+  - tests/pages/t8-float.html
+  - docs/design/14-marquee-active.png
+  - docs/design/17-clear-rules.png
+  - docs/design/15-marquee-result.png
+  - tests/pages/t11-stats.html
+  - app/lib.js
+  - docs/design/html/15-marquee-result.html
+  - docs/design/13-resize.png
+  - docs/design/html/13-resize.html
+  - tests/pages/t12-cards.html
+  - docs/design/05-empty-state.png
+  - docs/design/08-narrow-collapsed.png
+  - docs/design/html/06-analyzing.html
+  - docs/design/html/16-reassign.html
+  - tests/fixtures.js
+  - docs/design/02-after-hide.png
+  - docs/design/16-reassign.png
+  - docs/design/18-other-states.png
+  - app/content.js
+  - docs/design/09-landing-scope.png
+  - docs/design/06-analyzing.png
+  - docs/design/html/01-select-scope.html
+  - docs/實作計畫.md
+  - docs/design/html/09-landing-scope.html
+  - docs/design/html/05-empty-state.html
+  - docs/design/html/20-dark-select.html
+  - docs/design/20-dark-select.png
+  - docs/design/19-dark-palette.png
+  - tests/pages/t10-landing.html
+  - docs/design/html/02-after-hide.html
+  - docs/design/html/07-narrow-panel.html
+  - tests/pages/t9-absolute.html
+  - docs/design/12-keyboard-focus.png
+  - docs/design/01-select-scope.png
+  - docs/design/html/08-narrow-collapsed.html
+  - docs/design/03-site-rules.png
+  - docs/design/11-thumbnail-spec.png
+  - docs/design/html/03-site-rules.html
+  - docs/adr/0009-page-sections.md
+  - docs/design/21-dark-rules.png
+  - app/analyze.js
+  - tests/pages/t13-link-paras.html
+  - docs/頁面整理工具 v1 規格文件.md
+  - docs/design/設計工作交接.md
+  - docs/adr/README.md
+  - app/manifest.json
+tests:
+  - tests/extension/extension.spec.js
+  - tests/inject/layout-ops.spec.js
+  - tests/inject/keyboard-sizing.spec.js
+  - tests/inject/analysis.spec.js
+  - tests/inject/panel.spec.js
+  - tests/inject/site-rules.spec.js
+  - tests/inject/dark-mode.spec.js
+  - tests/inject/marquee-states.spec.js
+-->
