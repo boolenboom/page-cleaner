@@ -1,0 +1,173 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>頁面整理 v2 深色：選取區塊並預覽作用範圍</title>
+
+<style>
+body{margin:0}
+a{color:#8AB4F8}
+.btn{font-family:inherit;font-size:13px;height:32px;padding:0 12px;border:1px solid #4A4F57;border-radius:6px;background:#24272C;color:#ECEDEF;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.btn-pri{background:#8AB4F8;border-color:#8AB4F8;color:#0E1B33}
+.btn-danger{background:#F28B82;border-color:#F28B82;color:#1C1E22}
+.btn-icon{width:32px;padding:0;justify-content:center}
+.btn:disabled{background:#2A2D33;border-color:#33363C;color:#6B707A;cursor:default}
+.ghost{font-family:inherit;width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:#C3C7CE;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.chip{font-size:11px;line-height:18px;padding:0 6px;border-radius:4px;flex:none}
+.link{font-family:inherit;font-size:12px;border:0;background:transparent;color:#8AB4F8;padding:0;cursor:pointer}
+.tcap{font-size:11px;line-height:20px;color:#A2A7B0}
+.tcol{display:flex;flex-direction:column;gap:3px;padding:2px;border-radius:3px;border:1px solid #2E3238;box-sizing:border-box;min-width:0}
+.tchip{border-radius:2px;font-size:10px;line-height:12px;padding:1px 6px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;gap:3px;box-sizing:border-box;min-width:0}
+.mini{font-family:inherit;width:20px;height:20px;border:0;border-radius:4px;background:transparent;color:#C3C7CE;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.badge{position:absolute;width:12px;height:12px;box-sizing:border-box;border-radius:6px;background:#2A2D33;border:1px solid #7F72C8;color:#C5B9FF;display:flex;align-items:center;justify-content:center}
+.kbd{font-family:ui-monospace,'SFMono-Regular',Menlo,monospace;font-size:11px;line-height:16px;min-width:16px;text-align:center;padding:0 4px;border-radius:3px;border:1px solid #4A4F57;background:#2A2D33;color:#C3C7CE;box-sizing:border-box;display:inline-block}
+.btn-pri .kbd{background:transparent;border-color:rgba(14,27,51,0.45);color:#0E1B33}
+.focus{outline:2px solid #8AB4F8;outline-offset:2px}
+</style>
+
+<style>*{font-family:"Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif}[style*="JetBrains"],.mono{font-family:ui-monospace,monospace!important}</style></head><body>
+<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: #121417; font-family: 'Noto Sans TC', system-ui, sans-serif; color: #E3E5E8">
+<header style="position: absolute; left: 0; top: 0; width: 1440px; height: 56px; background: #050607; color: #E3E5E8; display: flex; align-items: center; gap: 28px; padding: 0 40px; box-sizing: border-box; font-size: 14px">
+<span style="font-size: 17px; font-weight: 700">範例新聞</span>
+<span>首頁</span><span>國際</span><span>科技</span><span>財經</span>
+</header>
+<article style="position: absolute; left: 40px; top: 88px; width: 620px">
+<h1 style="margin: 0 0 20px; font-size: 32px; line-height: 1.3; font-weight: 700">研究團隊發現新的珊瑚復育方法</h1>
+<p style="margin: 0 0 16px; font-size: 17px; line-height: 1.8">研究人員在台灣東北角海域進行了為期三年的實驗，嘗試以人工基座搭配本地珊瑚幼體，觀察其在不同水溫條件下的存活率與成長速度。</p><p style="margin: 0 0 16px; font-size: 17px; line-height: 1.8">結果顯示，在水溫波動較小的區域，珊瑚幼體的存活率比對照組高出許多，研究團隊認為這項方法未來有機會應用在更大範圍的海域。</p><p style="margin: 0 0 16px; font-size: 17px; line-height: 1.8">不過研究人員也提醒，復育只是延緩衰退的手段，真正關鍵仍在於減少海洋暖化與陸源污染，否則再多的人工基座也難以抵擋整體環境的變化。</p><p style="margin: 0 0 16px; font-size: 17px; line-height: 1.8">團隊接下來計畫與地方漁會合作，擴大試驗範圍，並建立長期監測資料庫，讓其他研究者也能使用這些數據進行後續分析與比較研究。</p>
+</article>
+
+<section style="position: absolute; left: 40px; top: 624px; width: 620px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font-size: 14px; line-height: 1.5">
+<a href="#" style="color: #8AB4F8">海洋保育政策檢討與未來展望</a><a href="#" style="color: #8AB4F8">潛水觀光帶動地方經濟成長</a><a href="#" style="color: #8AB4F8">海水溫度再創歷史新高紀錄</a>
+</section>
+<aside style="position: absolute; left: 690px; top: 88px; width: 300px">
+<div style="font-size: 15px; font-weight: 700">熱門新聞</div>
+<ol style="margin: 8px 0 0; padding-left: 20px; font-size: 14px; line-height: 2">
+<li><a href="#" style="color: #8AB4F8">颱風路徑最新預測</a></li><li><a href="#" style="color: #8AB4F8">捷運新線通車時程</a></li><li><a href="#" style="color: #8AB4F8">年終獎金調查出爐</a></li>
+</ol>
+</aside>
+<footer style="position: absolute; left: 0; top: 780px; width: 1440px; height: 120px; background: #1D2024; box-sizing: border-box; padding: 24px 40px; font-size: 13px; color: #A9AEB6">版權所有 © 範例新聞</footer>
+<div aria-hidden="true" style="position: absolute; left: 684px; top: 82px; width: 312px; height: 604px; box-sizing: border-box; border: 2px dashed #F0954A; background: repeating-linear-gradient(135deg, rgba(240,149,74,0.16) 0 6px, rgba(0,0,0,0) 6px 12px); border-radius: 3px"></div><div aria-hidden="true" style="position: absolute; left: 694px; top: 648px; font-size: 12px; font-weight: 500; line-height: 24px; padding: 0 8px; border-radius: 4px; background: #F0954A; color: #1B1D21">作用範圍：右側欄</div><div aria-hidden="true" style="position: absolute; left: 686px; top: 84px; width: 308px; height: 118px; box-sizing: border-box; border: 3px solid #F0954A; border-radius: 3px"></div><div aria-hidden="true" style="position: absolute; left: 430px; top: 700px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; line-height: 24px; padding: 0 8px; border-radius: 4px; background: #18382A; color: #8FDCAB">正文欄 620 → 950px<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2 8h11M9 4l4 4-4 4"></path></svg></div><div style="left: 1028px; top: 12px; width: 400px; height: 876px; box-sizing: border-box; background: #1C1E22; border: 1px solid #3A3E45; border-radius: 12px; box-shadow: 0 10px 32px rgba(0,0,0,0.55); display: flex; flex-direction: column; overflow: hidden; position: absolute; font-family: 'Noto Sans TC', system-ui, sans-serif; color: #ECEDEF">
+<header style="display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid #2E3238">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 15px; font-weight: 700">頁面整理</div>
+<div style="font-size: 12px; color: #A2A7B0">news.example.com</div>
+</div>
+<button class="btn" type="button" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2" aria-hidden="true" style="flex: none"><rect x="2" y="2" width="12" height="12" rx="1"></rect></svg>框選</button>
+<button class="btn btn-icon" type="button" aria-label="關閉面板"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+</header><div role="tablist" aria-label="面板分頁" style="display: flex; padding: 0 16px; gap: 20px; border-bottom: 1px solid #2E3238">
+<button role="tab" aria-selected="true" type="button" style="font-family: inherit; font-size: 13px; height: 40px; border: 0; background: transparent; padding: 0; font-weight: 500; color: #ECEDEF; box-shadow: inset 0 -2px 0 #8AB4F8; cursor: pointer">這個頁面</button>
+<button role="tab" aria-selected="false" type="button" style="font-family: inherit; font-size: 13px; height: 40px; border: 0; background: transparent; padding: 0; color: #C3C7CE; display: inline-flex; align-items: center; gap: 6px; cursor: pointer">網站規則 <span style="font-size: 11px; line-height: 18px; min-width: 18px; text-align: center; border-radius: 9px; background: #1E3054; color: #A8C7FF">1</span></button>
+</div><section style="padding: 12px 16px; border-bottom: 1px solid #2E3238; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 12px; color: #A2A7B0">版面</span>
+<span style="font-size: 13px; font-weight: 500; white-space: nowrap">雙欄文章頁</span>
+<span style="margin-left: auto; font-size: 12px; color: #A2A7B0; white-space: nowrap">4 個欄位 · 7 個區塊</span>
+</div>
+<div style="display: flex; gap: 8px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div class="tcap">整頁</div>
+<div role="img" aria-label="整頁縮圖：頁首、主欄與右側欄、頁尾" style="display: flex; flex-direction: column; gap: 3px">
+<div class="tchip" style="background: #2C2752; color: #C5B9FF; height: 14px;">頁首<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5.5 2h5M6.5 2v4.5L4 9.5h8L9.5 6.5V2M8 9.5V14"></path></svg></div>
+<div style="height: 72px; display: flex; gap: 4px">
+<div class="tcol" style="flex: 62">
+<div class="tchip" style="background: #18382A; color: #8FDCAB; flex: 1; align-items: flex-start;">文章</div>
+<div class="tchip" style="background: #3B2E14; color: #F0C878; height: 12px; padding: 0 6px;">相關新聞</div>
+</div>
+<div class="tcol" style="flex: 30; border: 2px dashed #F0954A; background: #33261B">
+<div class="tchip" style="background: #3B2E14; color: #F0C878; height: 22px; align-items: flex-start; padding-top: 3px;box-shadow: inset 0 0 0 2px #F0954A;">熱門新聞</div>
+<div class="tchip" style="flex: 1; align-items: flex-start; background: repeating-linear-gradient(135deg, #5A2A26 0 3px, #45221F 3px 6px); color: #F5A89E; text-decoration: line-through">廣告</div>
+</div>
+</div>
+<div class="tchip" style="background: #2C2752; color: #C5B9FF; height: 14px;">頁尾</div>
+</div>
+</div>
+<div style="width: 72px; flex: none; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between"><span class="tcap">畫面</span><button class="mini" type="button" aria-label="最小化畫面縮圖" aria-expanded="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3.5 8h9"></path></svg></button></div>
+<div role="img" aria-label="畫面縮圖：頁首選單黏在頂端" style="position: relative; height: 45px; box-sizing: border-box; border: 1px solid #4A4F57; border-radius: 3px; background: #202226">
+<div style="position: absolute; left: 2px; right: 2px; top: 2px; height: 6px; border-radius: 2px; background: #2C2752; box-shadow: inset 0 0 0 1px #7F72C8; "></div><span class="badge" style="right: -4px; top: -4px"><svg width="8" height="8" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5.5 2h5M6.5 2v4.5L4 9.5h8L9.5 6.5V2M8 9.5V14"></path></svg></span>
+</div>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 4px; font-size: 11px; line-height: 16px; color: #A2A7B0"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5.5 2h5M6.5 2v4.5L4 9.5h8L9.5 6.5V2M8 9.5V14"></path></svg>捲動後黏住的區塊，兩個縮圖都會畫出</div>
+</section><div style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column"><div style="display: flex; align-items: center; gap: 8px; height: 28px; flex: none; padding: 0 8px 0 16px; background: #24272C; font-size: 12px; color: #C3C7CE">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#8FDCAB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1.5"></rect><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3"></path></svg>
+<span style="font-weight: 500; color: #8FDCAB">正文</span><span>1</span>
+</div>
+<div style="flex: none"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px; ">
+<div style="flex: 1; min-width: 0; ">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ">文章｜研究團隊發現新的珊瑚復育方法</div>
+<div style="font-size: 12px; color: #A2A7B0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">主欄 · 約 680 字</div>
+</div>
+<button class="ghost" type="button" aria-label="隱藏文章｜研究團隊發現新的珊瑚復育方法"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg></button>
+</div></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 28px; flex: none; padding: 0 8px 0 16px; background: #24272C; font-size: 12px; color: #C3C7CE">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#F0C878" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l6 3-6 3-6-3 6-3z"></path><path d="M2 8.5l6 3 6-3"></path><path d="M2 11.5l6 3 6-3"></path></svg>
+<span style="font-weight: 500; color: #F0C878">次要內容</span><span>2</span>
+</div>
+<div style="flex: none; background: #33261B; box-shadow: inset 0 0 0 1.5px #F0954A">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px; ">
+<div style="flex: 1; min-width: 0; ">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ">熱門新聞（3 則連結）</div>
+<div style="font-size: 12px; color: #A2A7B0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">右側欄 · 頂端</div>
+</div>
+<button class="ghost" type="button" aria-label="隱藏熱門新聞（3 則連結）"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg></button>
+</div>
+<div style="padding: 2px 16px 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-size: 12px; color: #A2A7B0; flex: none">作用範圍</span>
+<div role="radiogroup" aria-label="作用範圍" style="flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #4A4F57; border-radius: 6px; overflow: hidden; background: #24272C">
+<button role="radio" aria-checked="false" type="button" style="font-family: inherit; font-size: 12px; height: 30px; border: 0; background: #24272C; color: #C3C7CE; cursor: pointer; white-space: nowrap">只有此區塊</button>
+<button role="radio" aria-checked="true" type="button" style="font-family: inherit; font-size: 12px; height: 30px; border: 0; font-weight: 500; background: #ECEDEF; color: #1C1E22; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">整個右側欄</button>
+</div>
+</div>
+<div style="font-size: 12px; line-height: 1.6; color: #C3C7CE">右側欄寬 300px，同一欄還有：側欄廣告（已由規則隱藏）</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><button class="btn btn-pri" type="button">隱藏右側欄</button><button class="btn" type="button">拉伸</button><button class="btn" type="button">只保留</button></div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.5; padding: 6px 10px; border-radius: 6px; background: #18382A; color: #8FDCAB"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2 8h11M9 4l4 4-4 4"></path></svg>隱藏後正文欄可從 620px 擴展到 950px</div>
+</div>
+</div>
+<div style="flex: none"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px; ">
+<div style="flex: 1; min-width: 0; ">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ">相關新聞（3 則連結）</div>
+<div style="font-size: 12px; color: #A2A7B0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">主欄 · 文章下方</div>
+</div>
+<button class="ghost" type="button" aria-label="隱藏相關新聞（3 則連結）"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg></button>
+</div></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 28px; flex: none; padding: 0 8px 0 16px; background: #24272C; font-size: 12px; color: #C3C7CE">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#C5B9FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"></path></svg>
+<span style="font-weight: 500; color: #C5B9FF">導覽</span><span>2</span>
+</div>
+<div style="flex: none"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px; ">
+<div style="flex: 1; min-width: 0; ">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ">頁首選單（4 個連結）</div>
+<div style="font-size: 12px; color: #A2A7B0; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5.5 2h5M6.5 2v4.5L4 9.5h8L9.5 6.5V2M8 9.5V14"></path></svg>頁首 · 固定在頂端</div>
+</div>
+<button class="ghost" type="button" aria-label="隱藏頁首選單（4 個連結）"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg></button>
+</div></div>
+<div style="flex: none"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px; ">
+<div style="flex: 1; min-width: 0; ">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ">頁尾</div>
+<div style="font-size: 12px; color: #A2A7B0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">頁尾 · 版權資訊</div>
+</div>
+<button class="ghost" type="button" aria-label="隱藏頁尾"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg></button>
+</div></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 28px; flex: none; padding: 0 8px 0 16px; background: #24272C; font-size: 12px; color: #C3C7CE">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#F5A89E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h2.5l6-3v9l-6-3H2.5z"></path><path d="M5 9.5l1 3.5"></path></svg>
+<span style="font-weight: 500; color: #F5A89E">廣告</span><span>2</span><span>· 已全部隱藏</span><button type="button" class="link" style="margin-left: auto; height: 24px">全部顯示</button>
+</div>
+<div style="flex: none"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px; ">
+<div style="flex: 1; min-width: 0; opacity: 0.6;">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: line-through;">側欄廣告 300×250</div>
+<div style="font-size: 12px; color: #A2A7B0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">右側欄</div>
+</div>
+<span class="chip" style="background: #1E3054; color: #A8C7FF">規則</span><button class="ghost" type="button" aria-label="顯示側欄廣告 300×250"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><path d="M2.5 2.5l11 11"></path></svg></button>
+</div></div>
+<div style="flex: none"><div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px; ">
+<div style="flex: 1; min-width: 0; opacity: 0.6;">
+<div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: line-through;">文中廣告</div>
+<div style="font-size: 12px; color: #A2A7B0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">主欄 · 文章第 2 段後</div>
+</div>
+<span class="chip" style="background: #1E3054; color: #A8C7FF">規則</span><button class="ghost" type="button" aria-label="顯示文中廣告"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><path d="M2.5 2.5l11 11"></path></svg></button>
+</div></div></div><div style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid #2E3238; background: #24272C">
+<button class="btn" type="button" disabled>復原</button>
+<button class="btn" type="button" disabled>全部還原</button>
+<button class="btn" type="button" disabled style="margin-left: auto">儲存為網站規則</button>
+</div>
+</div>
+</div>
+</body></html>

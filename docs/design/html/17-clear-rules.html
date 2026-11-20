@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>頁面整理 v2：清除全部規則的確認與沒有規則</title>
+
+<style>
+body{margin:0}
+a{color:#1F5FD6}
+.btn{font-family:inherit;font-size:13px;height:32px;padding:0 12px;border:1px solid #CDD0D5;border-radius:6px;background:#FFFFFF;color:#1B1D21;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.btn-pri{background:#1F5FD6;border-color:#1F5FD6;color:#FFFFFF}
+.btn-danger{background:#B42318;border-color:#B42318;color:#FFFFFF}
+.btn-icon{width:32px;padding:0;justify-content:center}
+.btn:disabled{background:#F4F4F5;border-color:#E3E4E7;color:#8A8F99;cursor:default}
+.ghost{font-family:inherit;width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:#464B55;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.chip{font-size:11px;line-height:18px;padding:0 6px;border-radius:4px;flex:none}
+.link{font-family:inherit;font-size:12px;border:0;background:transparent;color:#1F5FD6;padding:0;cursor:pointer}
+.tcap{font-size:11px;line-height:20px;color:#5E6470}
+.tcol{display:flex;flex-direction:column;gap:3px;padding:2px;border-radius:3px;border:1px solid #E6E7EA;box-sizing:border-box;min-width:0}
+.tchip{border-radius:2px;font-size:10px;line-height:12px;padding:1px 6px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;gap:3px;box-sizing:border-box;min-width:0}
+.mini{font-family:inherit;width:20px;height:20px;border:0;border-radius:4px;background:transparent;color:#464B55;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.badge{position:absolute;width:12px;height:12px;box-sizing:border-box;border-radius:6px;background:#FFFFFF;border:1px solid #B7AAF0;color:#4B33A8;display:flex;align-items:center;justify-content:center}
+.kbd{font-family:ui-monospace,'SFMono-Regular',Menlo,monospace;font-size:11px;line-height:16px;min-width:16px;text-align:center;padding:0 4px;border-radius:3px;border:1px solid #CDD0D5;background:#FFFFFF;color:#464B55;box-sizing:border-box;display:inline-block}
+.btn-pri .kbd{background:transparent;border-color:rgba(255,255,255,0.55);color:#FFFFFF}
+.focus{outline:2px solid #1F5FD6;outline-offset:2px}
+</style>
+
+<style>*{font-family:"Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif}[style*="JetBrains"],.mono{font-family:ui-monospace,monospace!important}</style></head><body>
+<div style="width: 880px; height: 876px; display: flex; gap: 80px"><div style="width: 400px; height: 876px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #D9DBDF; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; position: relative; font-family: 'Noto Sans TC', system-ui, sans-serif; color: #1B1D21">
+<header style="display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid #E6E7EA">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 15px; font-weight: 700">頁面整理</div>
+<div style="font-size: 12px; color: #5E6470">news.example.com</div>
+</div>
+<button class="btn" type="button" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2" aria-hidden="true" style="flex: none"><rect x="2" y="2" width="12" height="12" rx="1"></rect></svg>框選</button>
+<button class="btn btn-icon" type="button" aria-label="關閉面板"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+</header><div role="tablist" aria-label="面板分頁" style="display: flex; padding: 0 16px; gap: 20px; border-bottom: 1px solid #E6E7EA">
+<button role="tab" aria-selected="false" type="button" style="font-family: inherit; font-size: 13px; height: 40px; border: 0; background: transparent; padding: 0; color: #464B55; cursor: pointer">這個頁面</button>
+<button role="tab" aria-selected="true" type="button" style="font-family: inherit; font-size: 13px; height: 40px; border: 0; background: transparent; padding: 0; font-weight: 500; color: #1B1D21; box-shadow: inset 0 -2px 0 #1F5FD6; display: inline-flex; align-items: center; gap: 6px; cursor: pointer">網站規則 <span style="font-size: 11px; line-height: 18px; min-width: 18px; text-align: center; border-radius: 9px; background: #E6EEFC; color: #163F8F">4</span></button>
+</div><section style="padding: 14px 16px; border-bottom: 1px solid #E6E7EA; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 14px; font-weight: 500">news.example.com</div>
+<div style="font-size: 12px; color: #5E6470">套用到這個網域的所有頁面</div>
+</div>
+<button type="button" role="switch" aria-checked="true" style="font-family: inherit; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0; cursor: pointer; font-size: 13px; color: #1B1D21; height: 32px">自動套用
+<span aria-hidden="true" style="width: 32px; height: 18px; border-radius: 9px; background: #1F5FD6; position: relative; display: inline-block"><span style="position: absolute; top: 2px; left: 16px; width: 14px; height: 14px; border-radius: 7px; background: #FFFFFF"></span></span></button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="border-radius: 6px; background: #EFF8F2; padding: 8px 10px"><div style="font-size: 18px; font-weight: 700; color: #155C34">3</div><div style="font-size: 12px; color: #155C34">在本頁生效</div></div>
+<div style="border-radius: 6px; background: #FDF3F2; padding: 8px 10px"><div style="font-size: 18px; font-weight: 700; color: #B42318">1</div><div style="font-size: 12px; color: #B42318">本頁找不到目標</div></div>
+</div>
+</section><div role="list" style="flex: 1; overflow: hidden"><div role="listitem" style="display: flex; gap: 10px; padding: 12px 8px 12px 16px; border-bottom: 1px solid #EEEFF1; ">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 6px"><span class="chip" style="background: #ECEDEF; color: #464B55">隱藏</span><span style="font-size: 13px; font-weight: 500">所有廣告</span></div>
+<div style="font-size: 12px; color: #5E6470">依類別 · 本頁符合 2 個區塊</div>
+<div style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #155C34"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 8.5l3 3 7-7"></path></svg>生效中</div>
+</div>
+<button class="ghost" type="button" aria-label="刪除規則：隱藏所有廣告"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"></path></svg></button>
+</div><div role="listitem" style="display: flex; gap: 10px; padding: 12px 8px 12px 16px; border-bottom: 1px solid #EEEFF1; ">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 6px"><span class="chip" style="background: #ECEDEF; color: #464B55">隱藏</span><span style="font-size: 13px; font-weight: 500">右側欄</span></div>
+<div style="font-size: 12px; color: #5E6470">版面欄位 · 含熱門新聞、側欄廣告</div>
+<div style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #155C34"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 8.5l3 3 7-7"></path></svg>生效中</div>
+</div>
+<button class="ghost" type="button" aria-label="刪除規則：隱藏右側欄"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"></path></svg></button>
+</div><div role="listitem" style="display: flex; gap: 10px; padding: 12px 8px 12px 16px; border-bottom: 1px solid #EEEFF1; ">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 6px"><span class="chip" style="background: #DDF3F1; color: #0E5F59">拉伸</span><span style="font-size: 13px; font-weight: 500">正文欄</span></div>
+<div style="font-size: 12px; color: #5E6470">版面欄位 · 文字行寬維持 45em</div>
+<div style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #155C34"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 8.5l3 3 7-7"></path></svg>生效中</div>
+</div>
+<button class="ghost" type="button" aria-label="刪除規則：拉伸正文欄"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"></path></svg></button>
+</div><div role="listitem" style="display: flex; gap: 10px; padding: 12px 8px 12px 16px; border-bottom: 1px solid #EEEFF1; background: #FDF3F2;">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 6px"><span class="chip" style="background: #ECEDEF; color: #464B55">隱藏</span><span style="font-size: 13px; font-weight: 500">訂閱電子報彈窗</span></div>
+<div style="font-size: 12px; color: #5E6470">區塊 · 最後一次生效：2026-11-08</div>
+<div style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: #B42318"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="8" cy="8" r="6"></circle><path d="M8 5v3.5M8 11h0"></path></svg>本頁找不到，網站可能改版</div><div style="display: flex; gap: 6px; margin-top: 4px"><button class="btn" type="button" style="height: 28px; font-size: 12px">重新指定</button></div>
+</div>
+<button class="ghost" type="button" aria-label="刪除規則：隱藏訂閱電子報彈窗"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"></path></svg></button>
+</div></div><div style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid #E6E7EA; background: #F7F7F8">
+<button class="btn" type="button" style="color: #B42318; border-color: #E8B4AE">清除全部規則</button>
+<span style="margin-left: auto; font-size: 12px; color: #5E6470">滑鼠移到規則上可在頁面標出</span>
+</div><div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(27,29,33,0.32); border-radius: 12px"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="clear-title" style="position: absolute; left: 32px; right: 32px; top: 300px; box-sizing: border-box; padding: 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #D9DBDF; box-shadow: 0 12px 32px rgba(20,24,32,0.24); display: flex; flex-direction: column; gap: 10px">
+<div id="clear-title" style="font-size: 15px; font-weight: 700">刪除 news.example.com 的 4 條規則？</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.7; color: #464B55">刪除後，下次造訪不會再自動套用，這個頁面也會恢復原狀。這個動作無法復原。</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px">
+<button class="btn focus" type="button">取消</button>
+<button class="btn btn-danger" type="button">刪除 4 條規則</button>
+</div>
+</div>
+</div><div style="width: 400px; height: 876px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #D9DBDF; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; position: relative; font-family: 'Noto Sans TC', system-ui, sans-serif; color: #1B1D21">
+<header style="display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid #E6E7EA">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 15px; font-weight: 700">頁面整理</div>
+<div style="font-size: 12px; color: #5E6470">news.example.com</div>
+</div>
+<button class="btn" type="button" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2" aria-hidden="true" style="flex: none"><rect x="2" y="2" width="12" height="12" rx="1"></rect></svg>框選</button>
+<button class="btn btn-icon" type="button" aria-label="關閉面板"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+</header><div role="tablist" aria-label="面板分頁" style="display: flex; padding: 0 16px; gap: 20px; border-bottom: 1px solid #E6E7EA">
+<button role="tab" aria-selected="false" type="button" style="font-family: inherit; font-size: 13px; height: 40px; border: 0; background: transparent; padding: 0; color: #464B55; cursor: pointer">這個頁面</button>
+<button role="tab" aria-selected="true" type="button" style="font-family: inherit; font-size: 13px; height: 40px; border: 0; background: transparent; padding: 0; font-weight: 500; color: #1B1D21; box-shadow: inset 0 -2px 0 #1F5FD6; display: inline-flex; align-items: center; gap: 6px; cursor: pointer">網站規則 <span style="font-size: 11px; line-height: 18px; min-width: 18px; text-align: center; border-radius: 9px; background: #ECEDEF; color: #5E6470">0</span></button>
+</div><section style="padding: 14px 16px; border-bottom: 1px solid #E6E7EA; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 14px; font-weight: 500">news.example.com</div>
+<div style="font-size: 12px; color: #5E6470">套用到這個網域的所有頁面</div>
+</div>
+<button type="button" role="switch" aria-checked="true" style="font-family: inherit; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0; cursor: pointer; font-size: 13px; color: #1B1D21; height: 32px">自動套用
+<span aria-hidden="true" style="width: 32px; height: 18px; border-radius: 9px; background: #1F5FD6; position: relative; display: inline-block"><span style="position: absolute; top: 2px; left: 16px; width: 14px; height: 14px; border-radius: 7px; background: #FFFFFF"></span></span></button>
+</div>
+
+</section><div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px 36px 96px; text-align: center">
+<svg width="64" height="56" viewBox="0 0 64 56" fill="none" aria-hidden="true"><rect x="6" y="6" width="52" height="44" rx="5" stroke="#CDD0D5" stroke-width="1.5"></rect><path d="M16 20h32M16 28h24M16 36h18" stroke="#CDD0D5" stroke-width="1.5" stroke-linecap="round"></path></svg>
+<div style="font-size: 15px; font-weight: 700">這個網域還沒有規則</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.7; color: #464B55">在「這個頁面」隱藏或拉伸區塊後，選「儲存為網站規則」，下次造訪就會自動套用。</p>
+<button class="btn" type="button" style="margin-top: 4px">回到這個頁面</button>
+</div><div style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid #E6E7EA; background: #F7F7F8">
+<button class="btn" type="button" disabled>清除全部規則</button>
+<span role="status" style="margin-left: auto; font-size: 12px; color: #155C34">已刪除 4 條規則</span>
+</div>
+</div></div>
+</body></html>
