@@ -33,7 +33,10 @@ test.describe('框選（T1）', () => {
     const added = row(page, '主欄文章開頭的區塊');
     await expect(added.locator('.ps')).toHaveText('主欄 · 框選加入');
     await expect(added).toHaveClass(/open/);
-    await expect(status(page)).toHaveText('已加入主欄文章開頭的區塊');
+    // 成功列（設計稿 15）
+    await expect(status(page)).toHaveText('已加入「主欄文章開頭的區塊」到次要內容');
+    await expect(status(page)).toHaveClass('status ok');
+    expect(await status(page).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(239, 248, 242)');
   });
 
   test('FR-03 框選加入的區塊依序以標題、內容類型加數量命名', async ({ page }) => {
@@ -60,6 +63,7 @@ test.describe('框選（T1）', () => {
     await page.keyboard.press('Escape');
     await expect(shield(page)).toBeHidden();
     await expect(status(page)).toHaveText('已取消框選');
+    await expect(status(page)).toHaveClass('status'); // 一般樣式
     await expect(headBtn(page, 'pick')).not.toHaveAttribute('aria-pressed', 'true');
     expect(await page.locator(`${P} .list`).innerHTML()).toBe(before);
   });
@@ -67,7 +71,7 @@ test.describe('框選（T1）', () => {
   test('UI-06 框選模式：十字游標、淡色遮罩、狀態列提示 Esc、拖曳時矩形跟著游標', async ({ page }) => {
     await headBtn(page, 'pick').click();
     await expect(headBtn(page, 'pick')).toHaveAttribute('aria-pressed', 'true');
-    await expect(status(page)).toHaveText('在頁面上拖曳框出範圍，按 Esc 取消');
+    await expect(status(page)).toHaveText('在頁面上拖曳框出要加入的區域，按 Esc 取消');
     const look = await shield(page).evaluate((el) => { const s = getComputedStyle(el); return { cursor: s.cursor, bg: s.backgroundColor }; });
     expect(look.cursor).toBe('crosshair');
     expect(look.bg).not.toBe('rgba(0, 0, 0, 0)');
@@ -76,12 +80,34 @@ test.describe('框選（T1）', () => {
     await page.mouse.down();
     await page.mouse.move(300, 260, { steps: 3 });
     await expect(marquee).toBeVisible();
+    expect(await marquee.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
     expect(await marquee.boundingBox()).toMatchObject({ x: 200, y: 200, width: 100, height: 60 });
     await page.mouse.move(360, 320, { steps: 3 });
     expect(await marquee.boundingBox()).toMatchObject({ width: 160, height: 120 });
     await page.mouse.up();
     await expect(marquee).toBeHidden();
     await expect(shield(page)).toBeHidden();
+  });
+});
+
+test.describe('狀態列語氣（T1）', () => {
+  test('FR-03 框選模式的狀態列為資訊列', async ({ page }) => {
+    await page.goto('/t1-news.html');
+    await openPanel(page);
+    await headBtn(page, 'pick').click();
+    await expect(status(page)).toHaveClass('status info');
+    expect(await status(page).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(238, 243, 252)');
+    await expect(status(page).locator('.kbd')).toHaveText('Esc');
+  });
+
+  test('UI-05 隱藏區塊後狀態列為一般樣式', async ({ page }) => {
+    await page.goto('/t1-news.html');
+    await openPanel(page);
+    await headBtn(page, 'pick').click();
+    await page.keyboard.press('Escape');
+    await row(page, '相關新聞（3 則連結）').locator('button[data-a="eye"]').click();
+    await expect(status(page)).toHaveText('已隱藏相關新聞（3 則連結）');
+    await expect(status(page)).toHaveClass('status');
   });
 });
 
@@ -95,9 +121,27 @@ test.describe('列表狀態', () => {
     await expect(empty.locator('.et')).toHaveText('這個頁面沒有找到可整理的區塊');
     await expect(page.locator(`${P} .layout .v`)).toHaveText('未偵測到欄位');
     await expect(page.locator(`${P} .layout .n`)).toHaveText('0 個區塊');
+    await expect(empty.locator('button[data-a="reanalyze"]')).toHaveText('重新分析');
     await empty.locator('button[data-a="pick"]').click();
     await expect(shield(page)).toBeVisible();
-    await expect(status(page)).toHaveText('在頁面上拖曳框出範圍，按 Esc 取消');
+    await expect(status(page)).toHaveText('在頁面上拖曳框出要加入的區域，按 Esc 取消');
+  });
+
+  test('UI-03 內容晚到時按重新分析後出現列表', async ({ page }) => {
+    await page.goto('/t1-news.html');
+    await page.evaluate(() => { document.body.innerHTML = ''; });
+    await openPanel(page);
+    await expect(page.locator(`${P} .list .empty`)).toBeVisible();
+    await page.evaluate(() => {
+      document.body.innerHTML = '<article style="max-width:640px;margin:40px auto"><h1>晚到的文章標題</h1>'
+        + '<p>這是頁面載入後才插入的第一段內容，用來確認重新分析可以找到它，段落要夠長才會被當成正文。</p>'
+        + '<p>第二段內容同樣是晚一步出現的文字，測試按下重新分析之後，空狀態會被分類列表取代。</p>'
+        + '<p>第三段補足字數，讓分析能判斷這是一篇文章，而不是零散的文字片段或導覽選單。</p></article>';
+    });
+    await page.locator(`${P} .list .empty button[data-a="reanalyze"]`).click();
+    await waitAnalysed(page);
+    await expect(page.locator(`${P} .list .empty`)).toHaveCount(0);
+    await expect(page.locator(`${P} .item`).first()).toBeVisible();
   });
 
   test('UI-03 只有絕對定位圖片、沒有文字的頁面不顯示空狀態', async ({ page }) => {

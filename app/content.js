@@ -20,6 +20,8 @@
     info: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="8" cy="8" r="6"></circle><path d="M8 7.5v3.5M8 5h.01"></path></svg>',
     minus: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"></path></svg>',
     screen: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="2" y="3" width="12" height="8" rx="1"></rect><path d="M6 13.5h4"></path></svg>',
+    check: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 8.5l3 3 7-7"></path></svg>',
+    eyeOffSm: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><path d="M2.5 2.5l11 11"></path></svg>',
     eyeOff: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"></path><path d="M2.5 2.5l11 11"></path></svg>',
   };
   // 類別：顏色與圖示依設計稿；每個類別另有線條圖示，不只靠顏色區分
@@ -40,7 +42,9 @@
     <div class="bst" role="status" aria-live="polite"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="#E3E4E7" stroke-width="2.5"></circle><path d="M10 2a8 8 0 0 1 8 8" stroke="#1F5FD6" stroke-width="2.5" stroke-linecap="round"></path></svg>
       <div><b>分析中</b><span>這個頁面的內容較多，完成後會自動顯示分類</span></div></div>
     <div aria-hidden="true">${skHead(40)}${skRow(78, 36)}${skHead(56)}${skRow(52, 30)}${skRow(60, 40)}${skHead(40)}${skRow(56, 34)}${skRow(30, 28)}${skHead(40)}${skRow(48, 22)}</div>`;
-  // 空狀態（UI-03；依設計稿 05-empty-state）。設計稿的「重新分析」規格未要求，先不做
+  // 空狀態（UI-03；依設計稿 05-empty-state）
+  // 網站規則分頁沒有規則時的插圖（設計稿 17）
+  const RULES_ART = '<svg width="64" height="56" viewBox="0 0 64 56" fill="none" aria-hidden="true"><rect x="6" y="6" width="52" height="44" rx="5" stroke="#CDD0D5" stroke-width="1.5"></rect><path d="M16 20h32M16 28h24M16 36h18" stroke="#CDD0D5" stroke-width="1.5" stroke-linecap="round"></path></svg>';
   const EMPTY_ART = '<svg width="80" height="72" viewBox="0 0 80 72" fill="none" aria-hidden="true"><rect x="4" y="6" width="72" height="60" rx="5" stroke="#CDD0D5" stroke-width="1.5"></rect><path d="M4 17h72" stroke="#CDD0D5" stroke-width="1.5"></path><circle cx="11" cy="11.5" r="1.6" fill="#CDD0D5"></circle><circle cx="17" cy="11.5" r="1.6" fill="#CDD0D5"></circle><rect x="18" y="27" width="44" height="28" rx="2" stroke="#1F5FD6" stroke-width="2" stroke-dasharray="4 3"></rect><path d="M58 51l9 9M58 51v7M58 51h7" stroke="#1F5FD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -62,7 +66,9 @@
   root.innerHTML = `
 <style>
 :host{--fg:#1B1D21;--fg2:#464B55;--mut:#5E6470;--line:#E6E7EA;--frame:#D9DBDF;--btnline:#CDD0D5;--sub:#F7F7F8;
-  --pri:#1F5FD6;--danger:#B42318;--sel:#C2560C;--selbg:#FFF7EF;--disbg:#F4F4F5;--disline:#E3E4E7;--disfg:#8A8F99;}
+  --pri:#1F5FD6;--danger:#B42318;--sel:#C2560C;--selbg:#FFF7EF;--disbg:#F4F4F5;--disline:#E3E4E7;--disfg:#8A8F99;
+  --infobg:#EEF3FC;--infofg:#163F8F;--okbg:#EFF8F2;--okfg:#155C34;--okline:#A9D6B8;--okhover:#E3F3E9;
+  --tipbg:#1B1D21;--tipfg:#FFFFFF;--veil:rgba(27,29,33,.32);}
 *{box-sizing:border-box;font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;}
 [hidden]{display:none!important;}
 button{font-family:inherit;}
@@ -72,9 +78,9 @@ button{font-family:inherit;}
 .hl-sel{border:3px solid var(--sel);}
 .hl-scope{border:2px dashed var(--sel);background:repeating-linear-gradient(135deg,rgba(194,86,12,.10) 0 6px,rgba(194,86,12,0) 6px 12px);}
 .hl-label{position:fixed;pointer-events:none;display:none;font-size:12px;font-weight:500;line-height:24px;padding:0 8px;border-radius:4px;background:var(--sel);color:#fff;white-space:nowrap;}
-/* 框選模式（FR-03、UI-06）：設計稿沒畫，十字游標＋淡色遮罩，矩形沿用滑鼠所指反白的主色 */
+/* 框選模式（FR-03、UI-06；設計稿 14）：十字游標、淡色遮罩、藍色虛線矩形 */
 .shield{position:fixed;inset:0;cursor:crosshair;background:rgba(27,29,33,.10);}
-.marquee{position:fixed;border:2px solid var(--pri);background:rgba(31,95,214,.12);pointer-events:none;}
+.marquee{position:fixed;border:2px dashed var(--pri);background:rgba(31,95,214,.08);border-radius:2px;pointer-events:none;}
 .btn[aria-pressed="true"]{background:#E6EEFC;border-color:#B9CDF2;color:#163F8F;}
 /* 面板 */
 .panel{position:fixed;top:12px;right:12px;bottom:12px;width:400px;max-width:calc(100vw - 24px);background:#fff;color:var(--fg);
@@ -88,6 +94,9 @@ button{font-family:inherit;}
 .btn:hover:not(:disabled){background:var(--sub);}
 .btn-pri{background:var(--pri);border-color:var(--pri);color:#fff;}
 .btn-pri:hover:not(:disabled){background:#1A52BA;}
+/* 「顯示」按鈕（UI-15）：設計稿沒畫，使用者指定與「隱藏」不同的綠色系（沿用寬度預覽的綠色） */
+.btn-show{background:var(--okbg);border-color:var(--okline);color:var(--okfg);}
+.btn-show:hover:not(:disabled){background:var(--okhover);}
 .btn-danger{color:var(--danger);}
 .btn-icon{width:32px;padding:0;justify-content:center;}
 .btn:disabled{background:var(--disbg);border-color:var(--disline);color:var(--disfg);cursor:default;}
@@ -144,12 +153,13 @@ button{font-family:inherit;}
 .tlegend{display:flex;align-items:center;gap:4px;font-size:11px;line-height:16px;color:#5E6470;}
 .item .ps svg{vertical-align:-1px;margin-right:3px;}
 .tb.off{text-decoration:line-through;}
-.c-main{background:#E3F3E9;color:#155C34;} .c-secondary{background:#FBF0D9;color:#7A4A05;}
-.c-nav{background:#ECE8FB;color:#4B33A8;} .c-ad{background:#FCE7E6;color:#9A2A1E;}
-.tb.off.c-main{background:repeating-linear-gradient(135deg,#C9E6D3 0 3px,#E3F3E9 3px 6px);}
-.tb.off.c-secondary{background:repeating-linear-gradient(135deg,#F1DDB4 0 3px,#FBF0D9 3px 6px);}
-.tb.off.c-nav{background:repeating-linear-gradient(135deg,#D9D2F5 0 3px,#ECE8FB 3px 6px);}
-.tb.off.c-ad{background:repeating-linear-gradient(135deg,#F3D5D2 0 3px,#FCE7E6 3px 6px);}
+.c-main{--cbg:#E3F3E9;--cst:#C9E6D3;background:var(--cbg);color:#155C34;} .c-secondary{--cbg:#FBF0D9;--cst:#F1DDB0;background:var(--cbg);color:#7A4A05;}
+.c-nav{--cbg:#ECE8FB;--cst:#D9D2F5;background:var(--cbg);color:#4B33A8;} .c-ad{--cbg:#FCE7E6;--cst:#F3D5D2;background:var(--cbg);color:#9A2A1E;}
+.tb.off{background:repeating-linear-gradient(135deg,var(--cst) 0 3px,var(--cbg) 3px 6px);}
+/* 合併格部分隱藏（設計稿 18）：上方維持底色，下方依隱藏比例畫斜線 */
+.vb.part{background:linear-gradient(to bottom,var(--cbg) 0 var(--keep),transparent var(--keep)),repeating-linear-gradient(135deg,var(--cst) 0 3px,var(--cbg) 3px 6px);}
+/* 縮圖提示框（設計稿 18）：取代瀏覽器原生提示 */
+.tip{position:fixed;z-index:6;pointer-events:none;font-size:12px;line-height:1.5;color:var(--tipfg);background:var(--tipbg);border-radius:6px;padding:6px 10px;white-space:nowrap;}
 /* 分類列表（FR-08） */
 .list{flex:1;min-height:0;overflow:auto;}
 .ghead{display:flex;align-items:center;gap:8px;height:28px;padding:0 16px;background:var(--sub);font-size:12px;color:var(--fg2);position:sticky;top:0;z-index:1;}
@@ -164,6 +174,7 @@ button{font-family:inherit;}
 .empty p{margin:0;font-size:13px;line-height:1.7;color:var(--fg2);}
 .empty .eacts{display:flex;align-items:center;gap:8px;margin-top:6px;}
 .empty .btn-pri{height:36px;padding:0 16px;}
+.empty .link{font-size:13px;padding:0 4px;height:32px;}
 /* 分析中（UI-04；依設計稿 06-analyzing）：放進畫面後先透明，300ms 後才顯示。
    透明度與旋轉動畫由合成執行緒執行，分析佔住主執行緒時仍會照時間出現；300ms 內完成的分析會在出現前被結果取代 */
 /* 不能寫成 0s 長度加 300ms 延遲：長度為 0 的動畫 Chrome 不交給合成執行緒（compositeFailed 8），分析期間就不會出現 */
@@ -208,6 +219,12 @@ button{font-family:inherit;}
 .glink{margin-left:auto;font-size:12px;height:24px;border:0;background:transparent;color:var(--pri);cursor:pointer;padding:0 8px;}
 /* 狀態列與復原列 */
 .status{padding:6px 16px;font-size:12px;color:var(--mut);border-top:1px solid var(--line);min-height:30px;}
+/* 狀態列語氣（設計稿 14、15）：資訊列與成功列 */
+.status.info,.status.ok{display:flex;align-items:center;gap:6px;padding:8px 12px;line-height:18px;}
+.status.info{background:var(--infobg);color:var(--infofg);}
+.status.ok{background:var(--okbg);color:var(--okfg);}
+/* 鍵帽（設計稿 14、16） */
+.kbd{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:11px;line-height:16px;min-width:16px;text-align:center;padding:0 4px;border-radius:3px;border:1px solid var(--btnline);background:#fff;color:var(--fg2);box-sizing:border-box;display:inline-block;margin:0 2px;}
 .bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--sub);}
 /* 儲存提示（FR-26；依設計稿 02-after-hide） */
 .sprompt{margin:0 12px 12px;padding:12px;border-radius:8px;border:1px solid #B9CDF2;background:#F2F6FD;display:flex;flex-direction:column;gap:8px;}
@@ -231,7 +248,6 @@ button{font-family:inherit;}
 .stat.ok{background:#EFF8F2;} .stat.ok b,.stat.ok span{color:#155C34;}
 .stat.bad{background:#FDF3F2;} .stat.bad b{color:#B42318;} .stat.bad span{color:#9A2A1E;}
 .rlist{flex:1;min-height:0;overflow:auto;}
-.rules-sum{margin:0;padding:16px;color:var(--fg2);line-height:1.6;}
 .rule{display:flex;gap:10px;padding:12px 8px 12px 16px;border-bottom:1px solid #EEEFF1;}
 .rule:hover,.rule:focus-within{background:#EEF3FC;}
 .rule.broken{background:#FDF3F2;}
@@ -258,14 +274,31 @@ button{font-family:inherit;}
 .btn-danger-fill:hover:not(:disabled){background:#912018;}
 .rule .rs .mk{display:none;}
 .rule:hover .rs .mk,.rule:focus-within .rs .mk{display:inline;}
-/* 清除確認：設計稿沒畫 v2 確認視窗，先以面板內的提示區塊呈現（沿用儲存提示的版面、紅色系） */
-.confirm{width:100%;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:8px;border:1px solid #E8B4AE;background:#FDF3F2;font-size:12px;color:#9A2A1E;}
-.confirm .acts{display:flex;gap:6px;}
-.rstatus{padding:6px 16px;font-size:12px;color:var(--mut);border-top:1px solid var(--line);min-height:30px;}
+/* 清除確認視窗（UI-11；設計稿 17）：蓋住整個面板的遮罩加置中視窗 */
+.dlg{position:absolute;inset:0;z-index:5;background:var(--veil);border-radius:12px;}
+.dlg-box{position:absolute;left:32px;right:32px;top:50%;transform:translateY(-50%);box-sizing:border-box;padding:20px;border-radius:12px;background:#fff;border:1px solid var(--frame);box-shadow:0 12px 32px rgba(20,24,32,.24);display:flex;flex-direction:column;gap:10px;}
+.dlg-t{font-size:15px;font-weight:700;}
+.dlg-box p{margin:0;font-size:13px;line-height:1.7;color:var(--fg2);}
+.dlg-box .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;}
+/* 網站規則分頁的訊息在底列右側（設計稿 03、16、17） */
+.rbar .rstatus{margin-left:auto;font-size:12px;color:var(--mut);}
+.rbar .rstatus.ok{color:var(--okfg);}
+.rbar .rstatus:empty{display:none;}
+/* 沒有規則（設計稿 17） */
+.rempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 36px 96px;text-align:center;}
+.rempty .et{font-size:15px;font-weight:700;}
+.rempty p{margin:0;font-size:13px;line-height:1.7;color:var(--fg2);}
+.rempty .btn{margin-top:4px;}
+/* 重新指定中的規則（設計稿 16） */
+.rule.reassigning,.rule.reassigning:hover{background:var(--infobg);box-shadow:inset 0 0 0 1.5px var(--pri);}
+.rule .rs.re{color:var(--infofg);font-weight:500;}
+/* 目標已隱藏的說明（設計稿 18）：只在滑鼠所指或焦點在規則上時出現 */
+.rule .rh{display:none;align-items:center;gap:4px;font-size:12px;color:var(--mut);}
+.rule:hover .rh,.rule:focus-within .rh{display:flex;}
 .hl-rule{position:fixed;pointer-events:none;border:2px dashed var(--sel);background:rgba(194,86,12,.08);border-radius:3px;}
 </style>
 <div class="hl hl-scope"></div><div class="hl hl-sel"></div><div class="hl hl-hover"></div><div class="hl-label"></div><div class="hl-rules"></div>
-<div class="shield" hidden></div><div class="marquee" hidden></div>
+<div class="shield" hidden></div><div class="marquee" hidden></div><div class="tip" role="tooltip" hidden></div>
 <div class="panel" role="dialog" aria-label="頁面整理">
   <div class="head">
     <div class="ttl"><b>頁面整理</b><span class="host"></span></div>
@@ -310,11 +343,22 @@ button{font-family:inherit;}
       </div>
     </section>
     <div class="rlist" role="list" aria-label="網站規則"></div>
-    <p class="rules-sum" hidden></p>
-    <div class="rstatus" role="status" aria-live="polite"></div>
+    <div class="rempty" hidden>${RULES_ART}
+      <div class="et">這個網域還沒有規則</div>
+      <p>在「這個頁面」隱藏或拉伸區塊後，選「儲存為網站規則」，下次造訪就會自動套用。</p>
+      <button class="btn" type="button" data-a="rules-back">回到這個頁面</button>
+    </div>
     <div class="rbar">
       <button class="btn btn-danger" type="button" data-a="clear">清除全部規則</button>
       <span class="hint">滑鼠移到規則上可在頁面標出</span>
+      <span class="rstatus" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <div class="dlg" hidden>
+    <div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="dc-dlg-title" aria-describedby="dc-dlg-desc">
+      <div class="dlg-t" id="dc-dlg-title"></div>
+      <p id="dc-dlg-desc">刪除後，下次造訪不會再自動套用，這個頁面也會恢復原狀。這個動作無法復原。</p>
+      <div class="acts"><button class="btn" type="button" data-a="clear-cancel">取消</button><button class="btn btn-danger-fill" type="button" data-a="clear-confirm"></button></div>
     </div>
   </div>
 </div>`;
@@ -336,7 +380,7 @@ button{font-family:inherit;}
   let running = true;
   let screenMin = false;      // 畫面縮圖是否最小化；只在面板開著期間保留（FR-24）
   let promptDismissed = false; // 按過「只用這次」：本次開啟期間不再出現儲存提示（FR-26）
-  let confirmingClear = false; // 清除全部規則的確認區塊是否開著（UI-11）
+  let confirmingClear = false; // 清除全部規則的確認視窗是否開著（UI-11）
   let reassigning = null;     // 正在重新指定目標的規則 id（FR-21）
   let ruleHoverEls = [];      // 滑鼠所指的規則在頁面上的目標
   // 復原紀錄：{ undo, rules: [規則草稿], label }；一個操作可對應多條規則
@@ -344,7 +388,17 @@ button{font-family:inherit;}
   const undoStack = [];
   const sessionHidden = new Set(); // 本次開啟面板後由使用者隱藏的元素（區分「本次」與「規則」）
 
-  const status = (t) => { statusEl.textContent = t; };
+  /**
+   * 狀態列（UI-05）。tone：'info' 淺藍資訊列（設計稿 14）、'ok' 綠色成功列（設計稿 15），省略為一般灰字。
+   * 資訊列中的「Esc」以鍵帽呈現；文字內容（textContent）維持原句。
+   */
+  function status(t, tone) {
+    statusEl.className = 'status' + (tone ? ' ' + tone : '');
+    if (!tone) { statusEl.textContent = t; return; }
+    const icon = tone === 'ok' ? ICON.check : ICON.pick;
+    const body = tone === 'info' ? esc(t).replace(/\bEsc\b/g, '<span class="kbd">Esc</span>') : esc(t);
+    statusEl.innerHTML = icon + '<span>' + body + '</span>';
+  }
   const allBlocks = () => (analysis ? [...analysis.blocks, ...customBlocks] : customBlocks);
   const blockByEl = (el) => allBlocks().find((b) => b.el === el) || null;
   const blockById = (id) => allBlocks().find((b) => b.id === id) || null;
@@ -462,6 +516,7 @@ button{font-family:inherit;}
   const colHidden = (c) => c.els.every((el) => el.closest('[' + DC.HIDE + ']'));
 
   function renderLayout() {
+    $('.tip').hidden = true; // 格子重畫後原本指著的格子已不存在
     const prevScroll = thumbEl.querySelector('.tscroll') ? thumbEl.querySelector('.tscroll').scrollTop : 0;
     try { renderThumbs(); } finally { const sc = thumbEl.querySelector('.tscroll'); if (sc) sc.scrollTop = prevScroll; }
   }
@@ -491,7 +546,7 @@ button{font-family:inherit;}
       const cls = ['tb', 'c-' + b.category, st.hidden ? 'off' : '', b.el === selectedEl ? 'sel' : '', extra].filter(Boolean).join(' ');
       const text = label + (b.category === 'main' && st.stretched ? '（已拉伸）' : '');
       const grow = Math.max(1, Math.round(b.rect.height));
-      return `<div class="${cls}" data-block="${esc(b.id)}" style="${style || `flex-grow:${grow}`}" title="${esc(b.name)}"><span class="tl">${esc(text)}</span>${pin(b)}</div>`;
+      return `<div class="${cls}" data-block="${esc(b.id)}" style="${style || `flex-grow:${grow}`}" data-tip="${esc(b.name)}" aria-label="${esc(b.name)}"><span class="tl">${esc(text)}</span>${pin(b)}</div>`;
     };
     const topLevel = (c) => blocks.filter((b) => b.columnId === c.id && !b.parentId).sort((a, b) => a.rect.y - b.rect.y);
     const inScope = (c) => scope && scope.kind === 'column' && c.els.includes(scope.el);
@@ -500,11 +555,11 @@ button{font-family:inherit;}
     // 整頁縮圖：每段一列，列高為段落實際高度 × 0.1（最少 14px）；段內欄位依實際寬度左右排，欄內區塊上下堆疊
     const colHtml = (c, single) => {
       const bs = topLevel(c);
-      if (!single && colHidden(c)) return `<div class="tcol off" title="${esc(c.name)}（已隱藏）"></div>`;
+      if (!single && colHidden(c)) return `<div class="tcol off" data-tip="${esc(c.name)}（已隱藏）" aria-label="${esc(c.name)}（已隱藏）"></div>`;
       const flex = `flex:${Math.max(1, c.width)} 1 0`;
       const mark = [inScope(c) ? 'scope' : '', stretchedCol(c) ? 'stretched' : ''].filter(Boolean).join(' ');
       if (bs.length <= 1) {
-        if (!bs.length) return `<div class="tcol" style="${flex}" title="${esc(c.name)}"></div>`;
+        if (!bs.length) return `<div class="tcol" style="${flex}" data-tip="${esc(c.name)}" aria-label="${esc(c.name)}"></div>`;
         // 欄位只有一個區塊時直接畫晶片，以欄位名稱標示；作用範圍虛線畫在晶片外（設計稿 11）
         return chip(bs[0], c.name, mark, flex);
       }
@@ -531,17 +586,21 @@ button{font-family:inherit;}
           const x = Math.max(0, Math.round(i.rect.x * k)), y = Math.max(0, Math.round(i.rect.y * k));
           const w = Math.max(4, Math.min(W - 2 - x, Math.round(i.rect.width * k))), h = Math.max(6, Math.round(i.rect.height * k));
           const top = Math.min(y, H - 2 - h);
-          // 一個黏住元素含多個區塊時只畫一格，提示寫欄位名稱與區塊數（設計稿沒畫到，待補設計）
+          // 一個黏住元素含多個區塊時只畫一格，提示寫欄位名稱與區塊數（設計稿 18）
           const ids = i.blockIds || [i.blockId];
           const members = ids.map(blockById).filter(Boolean);
-          // 格子裡的區塊全部隱藏才畫成已隱藏；只隱藏部分時維持一般樣式（部分隱藏的樣式待補設計）
-          const allHidden = members.length > 0 && members.every((m) => stateOf(m).hidden);
+          // 全部隱藏畫成已隱藏；部分隱藏時下方依隱藏比例畫斜線，不加刪除線（設計稿 18）
+          const nHidden = members.filter((m) => stateOf(m).hidden).length;
+          const allHidden = members.length > 0 && nHidden === members.length;
+          const part = nHidden > 0 && !allHidden;
           const sel = members.some((m) => m.el === selectedEl);
           const col = colOf(i.b);
-          const title = ids.length > 1 && col ? `${col.name}（${ids.length} 個區塊）` : i.b.name;
-          const cls = ['tb', 'vb', 'c-' + i.b.category, allHidden ? 'off' : '', sel ? 'sel' : ''].filter(Boolean).join(' ');
+          const extra = allHidden ? '，已全部隱藏' : part ? `，${nHidden} 個已隱藏` : '';
+          const tip = ids.length > 1 && col ? `${col.name}（${ids.length} 個區塊${extra}）` : i.b.name;
+          const keep = part ? `--keep:${Math.round((1 - nHidden / members.length) * 100)}%;` : '';
+          const cls = ['tb', 'vb', 'c-' + i.b.category, allHidden ? 'off' : '', part ? 'part' : '', sel ? 'sel' : ''].filter(Boolean).join(' ');
           const badge = i.sticky ? `<span class="badge" style="left:${Math.min(W - 10, x + w - 6)}px;top:${Math.max(-4, top - 4)}px">${ICON.pin}</span>` : '';
-          return `<div class="${cls}" data-block="${esc(i.b.id)}" title="${esc(title)}" style="left:${x}px;top:${top}px;width:${w}px;height:${h}px"></div>${badge}`;
+          return `<div class="${cls}" data-block="${esc(i.b.id)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}" style="${keep}left:${x}px;top:${top}px;width:${w}px;height:${h}px"></div>${badge}`;
         }).join('')}</div></div>`;
     }
 
@@ -563,7 +622,7 @@ button{font-family:inherit;}
         <div class="et">這個頁面沒有找到可整理的區塊</div>
         <p>頁面可能還在載入、內容大多是圖片或嵌入的播放器，或版面沒有能分開的區域。</p>
         <p>在頁面上框出一塊區域，它會加入列表，<br>之後就能隱藏或拉伸。</p>
-        <div class="eacts"><button class="btn btn-pri" type="button" data-a="pick">${ICON.pick}框選一塊區域</button></div></div>`;
+        <div class="eacts"><button class="btn btn-pri" type="button" data-a="pick">${ICON.pick}框選一塊區域</button><button class="link" type="button" data-a="reanalyze">重新分析</button></div></div>`;
       return;
     }
     let html = '';
@@ -618,7 +677,9 @@ button{font-family:inherit;}
       h += `<div class="info">${esc(columnInfo(col, b))}</div>`;
     }
     h += `<div class="ops">
-        <button class="btn btn-pri" type="button" data-a="hide"${targetHidden ? ' disabled' : ''}>${isCol ? '隱藏' + esc(col.name) : '隱藏'}</button>
+        ${targetHidden
+    ? `<button class="btn btn-show" type="button" data-a="show">${isCol ? '顯示' + esc(col.name) : '顯示'}</button>`
+    : `<button class="btn btn-pri" type="button" data-a="hide">${isCol ? '隱藏' + esc(col.name) : '隱藏'}</button>`}
         <button class="btn" type="button" data-a="stretch"${canStretch ? '' : ' disabled'}>拉伸</button>
         <button class="btn" type="button" data-a="focus"${targetHidden ? ' disabled' : ''}>只保留</button>
       </div>`;
@@ -686,8 +747,19 @@ button{font-family:inherit;}
       const k = DC.ruleKey(d);
       if (seen.has(k)) return false;
       seen.add(k);
-      return true;
+      return draftInEffect(d);
     });
+  }
+  /**
+   * 草稿的效果是否仍在頁面上：隱藏後又按「顯示」的目標、已取消的拉伸，不再提示存成規則（FR-26）。
+   * 只保留的效果在兄弟元素上，維持以復原堆疊為準。
+   */
+  function draftInEffect(d) {
+    if (d.action === 'focus') return true;
+    let els = [];
+    try { els = DC.resolveTarget(d, analysis); } catch { return true; }
+    if (d.action === 'stretch') return els.some((el) => el.hasAttribute(DC.STRETCH));
+    return els.some(isHidden);
   }
   /** 還沒存成規則的草稿 */
   const unsavedDrafts = () => {
@@ -835,9 +907,39 @@ button{font-family:inherit;}
     return true;
   }
 
+  /**
+   * 顯示整個欄位（FR-12）：移除欄位元素的隱藏屬性（本次或規則加上的皆可），
+   * 正文欄依仍隱藏的側欄調整：沒有側欄隱藏就取消拉伸，否則依剩下的側欄重新拉伸。一筆復原。
+   */
+  function showScope(sc) {
+    const els = sc.els.filter((el) => el.hasAttribute(DC.HIDE));
+    if (!els.length) { status(`${sc.label}是隨上層一起隱藏的，請按復原`); return false; }
+    const side = !!sc.column && sc.column.role === 'side';
+    const prev = side ? unstretch() : null;
+    const was = els.map((el) => ({ el, session: sessionHidden.has(el) }));
+    for (const el of els) { el.removeAttribute(DC.HIDE); sessionHidden.delete(el); }
+    const sideStillHidden = () => !!analysis && analysis.columns.some((c) => c.role === 'side' && c.els.every(isHidden));
+    if (prev && sideStillHidden()) restretch(prev);
+    undoStack.push({
+      label: `顯示${sc.label}`, rules: [],
+      undo() {
+        if (prev) unstretch();
+        for (const { el, session } of was) { el.setAttribute(DC.HIDE, ''); if (session) sessionHidden.add(el); }
+        if (prev) restretch(prev);
+      },
+    });
+    status(`已顯示${sc.label}`);
+    return true;
+  }
+
   /** 執行一個操作並記錄到復原堆疊；回傳是否成功 */
   function perform(kind, b) {
     if (kind === 'show') {
+      const sc = scope && selectedEl === b.el ? scope : blockScope(b);
+      if (sc.kind === 'column') return showScope(sc);
+      kind = 'eye-show';
+    }
+    if (kind === 'eye-show') {
       const el = b.el;
       // 顯示：移除隱藏屬性（本次或規則加上的皆可），可再復原
       if (!el.hasAttribute(DC.HIDE)) {
@@ -934,7 +1036,13 @@ button{font-family:inherit;}
   }
 
   // ============ 網站規則（FR-17～FR-21、FR-26、ADR-007） ============
-  const rstatus = (t) => { $('.rstatus').textContent = t; };
+  /** 網站規則分頁的訊息：顯示在底列右側，取代提示文字；tone 'ok' 為綠色 */
+  function rstatus(t, tone) {
+    const el = $('.rstatus');
+    el.textContent = t;
+    el.className = 'rstatus' + (tone ? ' ' + tone : '');
+    $('.rbar .hint').hidden = !!t;
+  }
   /** 讓 apply.js 依最新的規則重新套用（擴充功能模式才有；inject 測試可另外注入 apply.js） */
   const reapplyRules = () => (window.__dcApply ? window.__dcApply.reapply() : Promise.resolve());
 
@@ -1061,10 +1169,11 @@ button{font-family:inherit;}
     const states = rulesData.rules.map((r) => ({ r, st: ruleState(r) }));
     $('.n-ok').textContent = String(states.filter((x) => x.st.state === 'ok').length);
     $('.n-bad').textContent = String(states.filter((x) => x.st.state === 'broken').length);
+    // 沒有規則：隱藏生效統計與清單，顯示空狀態（設計稿 17）
     const empty = !rulesData.rules.length;
-    const sum = $('.rules-sum');
-    sum.hidden = !empty;
-    sum.textContent = '這個網站還沒有規則。整理頁面後按「儲存為網站規則」，下次開啟就會自動套用。';
+    $('.stats').hidden = empty;
+    $('.rlist').hidden = empty;
+    $('.rempty').hidden = !empty;
     const prefix = pathPrefix();
     $('.rlist').innerHTML = states.map(({ r, st }) => {
       const act = DC.ACTION_LABEL[r.action] || r.action;
@@ -1073,15 +1182,21 @@ button{font-family:inherit;}
       let state;
       // 目標在頁面上看得到時，滑鼠所指會標出它（已隱藏的目標沒有位置可標）
       const markable = st.els.some((el) => el.getClientRects().length);
-      if (st.state === 'ok') state = `<div class="rs">${ICON_OK}生效中${markable ? '<span class="mk">&nbsp;·&nbsp;已在頁面上標出</span>' : ''}</div>`;
-      else if (st.state === 'broken') state = `<div class="rs bad">${ICON_BAD}本頁找不到，網站可能改版</div>`
-        + `<div style="display:flex;gap:6px;margin-top:4px"><button class="btn btn-sm" type="button" data-a="reassign">${reassigning === r.id ? '請在頁面上框選…' : '重新指定'}</button></div>`;
+      if (reassigning === r.id) {
+        // 重新指定中（設計稿 16）
+        state = `<div class="rs re">${ICON.pick}在頁面上框出這條規則的新目標</div>`
+          + '<div style="display:flex;gap:6px;margin-top:4px"><button class="btn btn-sm" type="button" data-a="reassign-cancel">取消<span class="kbd">Esc</span></button></div>';
+      } else if (st.state === 'ok') {
+        state = `<div class="rs">${ICON_OK}生效中${markable ? '<span class="mk">&nbsp;·&nbsp;已在頁面上標出</span>' : ''}</div>`
+          + (markable ? '' : `<div class="rh">${ICON.eyeOffSm}目標已隱藏，頁面上沒有位置可以標出</div>`); // 設計稿 18
+      } else if (st.state === 'broken') state = `<div class="rs bad">${ICON_BAD}本頁找不到，網站可能改版</div>`
+        + '<div style="display:flex;gap:6px;margin-top:4px"><button class="btn btn-sm" type="button" data-a="reassign">重新指定</button></div>';
       else if (st.state === 'paused') state = '<div class="rs off">已暫停自動套用</div>';
       else state = `<div class="rs off">不適用於本頁（只限 ${esc(r.path)}）</div>`;
       const pathRow = r.path
         ? `<span>只限 ${esc(r.path)}</span><button class="link" type="button" data-a="path-all">改為全站</button>`
         : `<span>全站</span>${prefix ? `<button class="link" type="button" data-a="path-limit" data-path="${esc(prefix)}">改為只限 ${esc(prefix)}</button>` : ''}`;
-      return `<div class="rule${st.state === 'broken' ? ' broken' : ''}" role="listitem" data-rule="${esc(r.id)}" tabindex="0">
+      return `<div class="rule${reassigning === r.id ? ' reassigning' : st.state === 'broken' ? ' broken' : ''}" role="listitem" data-rule="${esc(r.id)}" tabindex="0">
         <div class="rb">
           <div class="rn"><span class="chip ${actChip}">${esc(act)}</span><b>${esc(name)}</b></div>
           <div class="rd">${esc(ruleDesc(r, st))}</div>
@@ -1096,16 +1211,39 @@ button{font-family:inherit;}
         <button class="ghost" type="button" data-a="rule-del" aria-label="${esc('刪除規則：' + r.label)}" title="${esc('刪除規則：' + r.label)}">${ICON_DEL}</button>
       </div>`;
     }).join('');
-    // 清除全部規則：面板內確認（UI-11）
-    const bar = $('.rbar');
-    if (confirmingClear && ruleCount) {
-      bar.innerHTML = `<div class="confirm" role="alertdialog" aria-label="確認清除"><div>確定要刪除這個網站的 ${ruleCount} 條規則嗎？刪除後無法復原，本頁已套用的效果會立即還原。</div>
-        <div class="acts"><button class="btn btn-danger-fill" type="button" data-a="clear-confirm">刪除 ${ruleCount} 條規則</button><button class="btn" type="button" data-a="clear-cancel">取消</button></div></div>`;
-    } else {
-      confirmingClear = false;
-      bar.innerHTML = `<button class="btn btn-danger" type="button" data-a="clear"${ruleCount ? '' : ' disabled'}>清除全部規則</button><span class="hint">滑鼠移到規則上可在頁面標出</span>`;
-    }
+    $('[data-a="clear"]').disabled = !ruleCount;
   }
+
+  // ---- 清除全部規則的確認視窗（UI-11；設計稿 17） ----
+  function openClear() {
+    if (!ruleCount) return;
+    confirmingClear = true;
+    $('.dlg-t').textContent = `刪除 ${location.hostname || '這個網站'} 的 ${ruleCount} 條規則？`;
+    $('[data-a="clear-confirm"]').textContent = `刪除 ${ruleCount} 條規則`;
+    $('.dlg').hidden = false;
+    $('[data-a="clear-cancel"]').focus();
+  }
+  /** 關閉確認視窗；refocus 為關閉後要取得焦點的按鈕 */
+  function closeClear(refocus) {
+    if (!confirmingClear) return;
+    confirmingClear = false;
+    $('.dlg').hidden = true;
+    if (refocus) refocus.focus();
+  }
+  // 視窗開著時：Tab 只在兩個按鈕間循環，Esc 等同取消（只處理焦點在面板內的按鍵）
+  root.addEventListener('keydown', (e) => {
+    if (!confirmingClear) return;
+    if (e.key === 'Escape') {
+      e.preventDefault(); e.stopPropagation();
+      closeClear($('[data-a="clear"]'));
+      rstatus('已取消清除');
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const btns = [$('[data-a="clear-cancel"]'), $('[data-a="clear-confirm"]')];
+      const i = btns.indexOf(root.activeElement);
+      btns[(i + (e.shiftKey ? btns.length - 1 : 1)) % btns.length].focus();
+    }
+  });
 
   const ruleById = (id) => rulesData.rules.find((r) => r.id === id) || null;
 
@@ -1132,21 +1270,28 @@ button{font-family:inherit;}
     if (!ruleCount) return;
     await DC.saveRules({ version: 2, paused: false, rules: [] });
     await reapplyWithStretch(async () => { if (window.__dcApply) window.__dcApply.clearEffects(); });
+    const n = ruleCount;
     rulesData = { version: 2, paused: false, rules: [] };
     ruleCount = 0;
-    confirmingClear = false;
     ruleHoverEls = [];
-    rstatus('已清除這個網站的規則，本頁已套用的效果都已還原');
     render();
+    closeClear($('[data-a="rules-back"]'));
+    rstatus(`已刪除 ${n} 條規則`, 'ok');
   }
 
   // ---- 重新指定（FR-21）：以框選在頁面上選新的目標 ----
+  // 停在網站規則分頁（設計稿 16）：規則列顯示提示與「取消」，底列提示 Esc
   function startReassign(id) {
     reassigning = id;
-    setTab('page');
-    startPick();
-    status('在頁面上框出這條規則的新目標，按 Esc 取消');
+    startPick({ quiet: true });
     renderRules();
+    rstatus('按 Esc 取消重新指定');
+  }
+  function cancelReassign(msg) {
+    endPick();
+    reassigning = null;
+    renderRules();
+    rstatus(msg);
   }
 
   /** 框選到的元素對應的區塊：包含它的最小區塊，或它裡面唯一的區塊 */
@@ -1173,7 +1318,6 @@ button{font-family:inherit;}
       target = { kind: 'block', name: DC.targetName(r.target), sel: DC.cssPath(tel), text: DC.fingerprint(tel) };
     }
     await commitRules((d) => { const x = d.rules.find((y) => y.id === r.id); if (x) x.target = target; }, `已重新指定「${r.label}」的目標`);
-    setTab('rules');
     const st = ruleState(ruleById(r.id));
     rstatus(st.state === 'ok' ? `已重新指定「${r.label}」的目標，規則生效中` : `已重新指定「${r.label}」，但本頁仍找不到目標`);
   }
@@ -1181,10 +1325,10 @@ button{font-family:inherit;}
   // ============ 框選 ============
   let drag = null;
   // 框選模式（UI-06）：十字游標、淡色遮罩、拖曳時即時矩形、狀態列提示 Esc；標題列的「框選」維持按下狀態
-  function startPick() {
+  function startPick({ quiet = false } = {}) {
     shield.hidden = false;
     pickBtn.setAttribute('aria-pressed', 'true');
-    status('在頁面上拖曳框出範圍，按 Esc 取消');
+    if (!quiet) status('在頁面上拖曳框出要加入的區域，按 Esc 取消', 'info');
   }
   function endPick() { shield.hidden = true; marquee.hidden = true; drag = null; pickBtn.removeAttribute('aria-pressed'); }
   shield.addEventListener('mousedown', (e) => {
@@ -1204,8 +1348,8 @@ button{font-family:inherit;}
     endPick();
     const el = elementInRect(r);
     if (reassigning) {
-      if (el) finishReassign(el).catch((err) => { setTab('rules'); rstatus('儲存失敗：' + err.message); });
-      else { reassigning = null; status('框選範圍內沒有找到內容'); renderRules(); }
+      if (el) finishReassign(el).catch((err) => { reassigning = null; renderRules(); rstatus('儲存失敗：' + err.message); });
+      else cancelReassign('框選範圍內沒有找到內容');
       return;
     }
     if (el) addCustomBlock(el); else status('框選範圍內沒有找到內容');
@@ -1213,7 +1357,7 @@ button{font-family:inherit;}
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !shield.hidden) {
       endPick();
-      if (reassigning) { reassigning = null; renderRules(); status('已取消重新指定'); } else status('已取消框選');
+      if (reassigning) cancelReassign('已取消重新指定'); else status('已取消框選');
     }
   }, true);
 
@@ -1253,7 +1397,7 @@ button{font-family:inherit;}
     selectedEl = el;
     scope = defaultScope(b);
     render();
-    status(`已加入${b.name}`);
+    status(`已加入「${b.name}」到次要內容`, 'ok');
   }
 
   // ============ 頁面反白（FR-07、UI-07），每個畫面更新位置，跟著捲動走 ============
@@ -1300,22 +1444,25 @@ button{font-family:inherit;}
     const item = t.closest('.item');
     const b = item ? blockById(item.dataset.block) : null;
     if (a === 'select') select(b);
-    else if (a === 'eye') act(stateOf(b).hidden ? 'show' : 'eye-hide', b);
-    else if (a === 'hide' || a === 'stretch' || a === 'focus' || a === 'measure') act(a, b);
+    else if (a === 'eye') act(stateOf(b).hidden ? 'eye-show' : 'eye-hide', b);
+    else if (a === 'hide' || a === 'show' || a === 'stretch' || a === 'focus' || a === 'measure') act(a, b);
     else if (a === 'scope-block' && b) { scope = blockScope(b); render(); }
     else if (a === 'scope-column' && b && colOf(b)) { scope = columnScope(colOf(b)); render(); }
     else if (a === 'batch') { if (batch(t.dataset.cat)) render(); }
     else if (a === 'vp-min' || a === 'vp-max') { screenMin = a === 'vp-min'; renderLayout(); }
     else if (a === 'pick') startPick();
+    else if (a === 'reanalyze') runAnalysis(); // 空狀態的「重新分析」（UI-03）
     else if (a === 'close') toggle();
     else if (a === 'side') panel.classList.toggle('left');
     else if (a === 'undo') undo();
     else if (a === 'reset') reset();
     else if (a === 'save' || a === 'prompt-save') saveRules().catch((err) => status('儲存失敗：' + err.message));
     else if (a === 'prompt-dismiss') { promptDismissed = true; renderPrompt(); status('這次的變更只用在這一次，不會存成規則'); }
-    else if (a === 'clear') { confirmingClear = true; renderRules(); }
-    else if (a === 'clear-cancel') { confirmingClear = false; renderRules(); rstatus('已取消清除'); }
-    else if (a === 'clear-confirm') clearRules().catch((err) => rstatus('清除失敗：' + err.message));
+    else if (a === 'clear') openClear();
+    else if (a === 'clear-cancel') { closeClear($('[data-a="clear"]')); rstatus('已取消清除'); }
+    else if (a === 'clear-confirm') clearRules().catch((err) => { closeClear($('[data-a="clear"]')); rstatus('清除失敗：' + err.message); });
+    else if (a === 'rules-back') setTab('page');
+    else if (a === 'reassign-cancel') cancelReassign('已取消重新指定');
     else if (a === 'pause') togglePause().catch((err) => rstatus('儲存失敗：' + err.message));
     else if (a === 'tech') {
       const open = t.getAttribute('aria-expanded') !== 'true';
@@ -1345,13 +1492,32 @@ button{font-family:inherit;}
   });
   panel.addEventListener('mouseleave', () => { hoverEl = null; ruleHoverEls = []; });
 
+  // ---- 縮圖提示框（FR-24；設計稿 18） ----
+  const tipEl = $('.tip');
+  function showTip(target) {
+    tipEl.textContent = target.dataset.tip;
+    tipEl.hidden = false;
+    const r = target.getBoundingClientRect(), tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+    const left = Math.max(4, Math.min(innerWidth - tw - 4, r.left + r.width / 2 - tw / 2));
+    const top = r.top - th - 6 >= 4 ? r.top - th - 6 : r.bottom + 6;
+    Object.assign(tipEl.style, { left: left + 'px', top: top + 'px' });
+  }
+  const hideTip = () => { tipEl.hidden = true; };
+  root.addEventListener('mouseover', (e) => {
+    const t = e.target.closest('[data-tip]');
+    if (t) showTip(t); else hideTip();
+  });
+  // 縮圖格子目前無法以鍵盤聚焦；鍵盤操作與聚焦時的提示由 keyboard-and-panel-sizing 處理
+  panel.addEventListener('mouseleave', hideTip);
+
   function toggle() {
     const showing = host.style.display !== 'none';
     if (showing) {
       // 關閉後頁面上不留任何反白或遮罩（UI-13）
       host.style.display = 'none'; running = false; endPick(); hoverEl = null; ruleHoverEls = [];
       screenMin = false; // 畫面縮圖的最小化只保留到面板關閉（FR-24）
-      reassigning = null; confirmingClear = false;
+      reassigning = null; closeClear(null);
+      rstatus(''); // 網站規則分頁的訊息（例如「按 Esc 取消重新指定」）不帶到下次開啟
     } else {
       host.style.display = ''; running = true; requestAnimationFrame(loop); runAnalysis(); loadRules();
     }

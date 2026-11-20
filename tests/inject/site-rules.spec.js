@@ -296,12 +296,19 @@ test.describe('網站規則分頁', () => {
     await expect(page.locator(`${P} .n-bad`)).toHaveText('1');
     await r.locator('button[data-a="reassign"]').click();
     await expect(page.locator(`${P} .shield`)).toBeVisible();
+    // 停在網站規則分頁（設計稿 16）
+    await expect(page.locator(`${P} [data-tab="rules"]`)).toHaveAttribute('aria-selected', 'true');
+    await expect(r).toHaveClass(/reassigning/);
+    await expect(r.locator('.rs')).toHaveText('在頁面上框出這條規則的新目標');
+    await expect(page.locator(`${P} .rbar .rstatus`)).toHaveText('按 Esc 取消重新指定');
+    await expect(page.locator(`${P} .head button[data-a="pick"]`)).toHaveAttribute('aria-pressed', 'true');
     const box = await page.locator('.trending').boundingBox();
     await page.mouse.move(box.x + 4, box.y + 4);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width - 4, box.y + box.height - 4, { steps: 4 });
     await page.mouse.up();
     await expect(r.locator('.rs')).toHaveText('生效中');
+    await expect(page.locator(`${P} [data-tab="rules"]`)).toHaveAttribute('aria-selected', 'true');
     expect(await isDisplayed(page.locator('.trending'))).toBe(false);
     const saved = (await memRules.get(page)).rules[0];
     expect(saved).toMatchObject({ action: 'hide', label: '隱藏熱門新聞（3 則連結）', path: null, target: { kind: 'block', name: '熱門新聞（3 則連結）' } });
@@ -313,8 +320,9 @@ test.describe('網站規則分頁', () => {
     await openPanel(page);
     await page.locator(`${P} [data-tab="rules"]`).click();
     await btn(page, 'clear').click();
-    await expect(page.locator(`${P} .confirm`)).toContainText('確定要刪除這個網站的 3 條規則嗎？');
+    await expect(page.locator(`${P} .dlg-t`)).toHaveText('刪除 localhost 的 3 條規則？');
     await btn(page, 'clear-confirm').click();
+    await expect(page.locator(`${P} .dlg`)).toBeHidden();
     await expect(page.locator(`${P} .rule`)).toHaveCount(0);
     await expect(page.locator(`${P} .tab .count`)).toHaveText('0');
     expect(await page.locator('[data-dc-hidden]').count()).toBe(0); // 本頁效果立即還原
@@ -330,9 +338,96 @@ test.describe('網站規則分頁', () => {
     await page.locator(`${P} [data-tab="rules"]`).click();
     await btn(page, 'clear').click();
     await btn(page, 'clear-cancel').click();
-    await expect(page.locator(`${P} .confirm`)).toHaveCount(0);
+    await expect(page.locator(`${P} .dlg`)).toBeHidden();
     await expect(page.locator(`${P} .rule`)).toHaveCount(3);
     expect((await memRules.get(page)).rules).toHaveLength(3);
+    // 焦點回到「清除全部規則」
+    expect(await page.evaluate(() => document.querySelector('#dc-host').shadowRoot.activeElement.dataset.a)).toBe('clear');
+  });
+
+  test('UI-11 確認視窗：標題、預設焦點、Tab 循環', async ({ page }) => {
+    await visit(page, '/t1-news.html', three());
+    await openPanel(page);
+    await page.locator(`${P} [data-tab="rules"]`).click();
+    await btn(page, 'clear').click();
+    const dlg = page.locator(`${P} .dlg`);
+    await expect(dlg).toBeVisible();
+    await expect(dlg.locator('[role="dialog"]')).toHaveAttribute('aria-modal', 'true');
+    await expect(dlg.locator('.dlg-t')).toHaveText('刪除 localhost 的 3 條規則？');
+    await expect(dlg.locator('p')).toHaveText('刪除後，下次造訪不會再自動套用，這個頁面也會恢復原狀。這個動作無法復原。');
+    await expect(btn(page, 'clear-confirm')).toHaveText('刪除 3 條規則');
+    const focused = () => page.evaluate(() => document.querySelector('#dc-host').shadowRoot.activeElement.dataset.a);
+    expect(await focused()).toBe('clear-cancel');
+    await page.keyboard.press('Tab');
+    expect(await focused()).toBe('clear-confirm');
+    await page.keyboard.press('Tab');
+    expect(await focused()).toBe('clear-cancel');
+    // 遮罩蓋住整個面板
+    const [veil, panel] = await Promise.all([dlg.boundingBox(), page.locator(`${P} .panel`).boundingBox()]);
+    expect(Math.abs(veil.height - panel.height)).toBeLessThan(3);
+  });
+
+  test('UI-11 Esc 關閉確認視窗', async ({ page }) => {
+    await visit(page, '/t1-news.html', three());
+    await openPanel(page);
+    await page.locator(`${P} [data-tab="rules"]`).click();
+    await btn(page, 'clear').click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`${P} .dlg`)).toBeHidden();
+    await expect(page.locator(`${P} .rule`)).toHaveCount(3);
+    expect(await page.evaluate(() => document.querySelector('#dc-host').shadowRoot.activeElement.dataset.a)).toBe('clear');
+  });
+
+  test('UI-12 沒有規則時顯示空狀態，回到這個頁面切換分頁', async ({ page }) => {
+    await visit(page, '/t1-news.html', three());
+    await openPanel(page);
+    await page.locator(`${P} [data-tab="rules"]`).click();
+    await btn(page, 'clear').click();
+    await btn(page, 'clear-confirm').click();
+    const empty = page.locator(`${P} .rempty`);
+    await expect(empty).toBeVisible();
+    await expect(empty.locator('.et')).toHaveText('這個網域還沒有規則');
+    await expect(page.locator(`${P} .stats`)).toBeHidden();
+    await expect(btn(page, 'clear')).toBeDisabled();
+    await expect(page.locator(`${P} .rbar .rstatus`)).toHaveText('已刪除 3 條規則');
+    await expect(page.locator(`${P} .rbar .rstatus`)).toHaveClass(/ok/);
+    await expect(page.locator(`${P} .rbar .hint`)).toBeHidden();
+    await empty.locator('button[data-a="rules-back"]').click();
+    await expect(page.locator(`${P} [data-tab="page"]`)).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('FR-19 滑鼠移到目標已隱藏的規則上顯示說明、不畫反白', async ({ page }) => {
+    await visit(page, '/t1-news.html', three());
+    await openPanel(page);
+    await page.locator(`${P} [data-tab="rules"]`).click();
+    const r = ruleRow(page, '右側欄');
+    await expect(r.locator('.rh')).toBeHidden(); // 滑鼠沒指著時不顯示
+    await r.hover();
+    await expect(r.locator('.rh')).toBeVisible();
+    await expect(r.locator('.rh')).toHaveText('目標已隱藏，頁面上沒有位置可以標出');
+    await expect(r.locator('.mk')).toHaveCount(0);
+    await expect(page.locator(`${P} .hl-rule:visible`)).toHaveCount(0);
+  });
+
+  test('FR-21 重新指定可按取消，規則維持失效', async ({ page }) => {
+    await page.goto('/news/');
+    const text = await page.locator('#popular').evaluate((el) => el.textContent.replace(/\s+/g, '').slice(0, 40));
+    await visit(page, '/news/?redesign=1', v2([rule('hide', { kind: 'block', name: '熱門新聞（3 則連結）', sel: '#popular', text })]));
+    await openPanel(page);
+    await page.locator(`${P} [data-tab="rules"]`).click();
+    const r = ruleRow(page, '熱門新聞（3 則連結）');
+    await r.locator('button[data-a="reassign"]').click();
+    await r.locator('button[data-a="reassign-cancel"]').click();
+    await expect(page.locator(`${P} .shield`)).toBeHidden();
+    await expect(r.locator('.rs')).toHaveText('本頁找不到，網站可能改版');
+    await expect(page.locator(`${P} .rbar .rstatus`)).toHaveText('已取消重新指定');
+    await expect(page.locator(`${P} [data-tab="rules"]`)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator(`${P} .head button[data-a="pick"]`)).not.toHaveAttribute('aria-pressed', 'true');
+    // Esc 也可取消
+    await r.locator('button[data-a="reassign"]').click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`${P} .shield`)).toBeHidden();
+    await expect(page.locator(`${P} .rbar .rstatus`)).toHaveText('已取消重新指定');
   });
 });
 
@@ -359,6 +454,60 @@ test('FR-23 正文欄由規則拉伸時隱藏左側欄仍預覽擴展寬度', as
 });
 
 // ---------- 失敗處理與狀態同步（verify、review 後補） ----------
+// ---------- panel-design-followups 審查後補的測試 ----------
+test.describe('清除與重新指定的失敗、關閉面板', () => {
+  const redesign = async (page) => {
+    await page.goto('/news/');
+    const text = await page.locator('#popular').evaluate((el) => el.textContent.replace(/\s+/g, '').slice(0, 40));
+    await visit(page, '/news/?redesign=1', v2([rule('hide', { kind: 'block', name: '熱門新聞（3 則連結）', sel: '#popular', text })]));
+    await openPanel(page);
+    await page.locator(`${P} [data-tab="rules"]`).click();
+    return ruleRow(page, '熱門新聞（3 則連結）');
+  };
+
+  test('UI-11 清除失敗時關閉確認視窗、規則保留、底列說明', async ({ page }) => {
+    await page.goto('/t1-news.html');
+    await memRules.set(page, v2([rule('hide', ADS), rule('hide', RIGHT)]));
+    await page.reload();
+    await injectApply(page);
+    await openPanel(page);
+    await page.locator(`${P} [data-tab="rules"]`).click();
+    // 刪除全部規則時儲存區移除這個網域的資料：讓它失敗
+    await page.evaluate(() => { window.chrome.storage.local.remove = async () => { throw new Error('無法寫入'); }; window.chrome.storage.local.set = async () => { throw new Error('無法寫入'); }; });
+    await btn(page, 'clear').click();
+    await btn(page, 'clear-confirm').click();
+    await expect(page.locator(`${P} .dlg`)).toBeHidden();
+    await expect(page.locator(`${P} .rbar .rstatus`)).toHaveText('清除失敗：無法寫入');
+    await expect(page.locator(`${P} .rule`)).toHaveCount(2);
+  });
+
+  test('FR-21 重新指定時儲存失敗，規則列回到一般樣式並說明', async ({ page }) => {
+    const r = await redesign(page);
+    await page.evaluate(() => { window.chrome.storage.local.set = async () => { throw new Error('無法寫入'); }; });
+    await r.locator('button[data-a="reassign"]').click();
+    const box = await page.locator('.trending').boundingBox();
+    await page.mouse.move(box.x + 4, box.y + 4);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 4, box.y + box.height - 4, { steps: 4 });
+    await page.mouse.up();
+    await expect(page.locator(`${P} .rbar .rstatus`)).toHaveText('儲存失敗：無法寫入');
+    await expect(r).not.toHaveClass(/reassigning/);
+    await expect(r.locator('.rs')).toHaveText('本頁找不到，網站可能改版');
+  });
+
+  test('FR-21 重新指定中關閉面板，重新開啟時底列不留提示', async ({ page }) => {
+    const r = await redesign(page);
+    await r.locator('button[data-a="reassign"]').click();
+    await expect(page.locator(`${P} .rbar .rstatus`)).toHaveText('按 Esc 取消重新指定');
+    await page.evaluate(() => window.__dcUI.toggle()); // 關閉
+    await openPanel(page); // 再開啟
+    await page.locator(`${P} [data-tab="rules"]`).click();
+    await expect(page.locator(`${P} .rbar .rstatus`)).toHaveText('');
+    await expect(page.locator(`${P} .rbar .hint`)).toBeVisible();
+    await expect(page.locator(`${P} .shield`)).toBeHidden();
+  });
+});
+
 test.describe('失敗處理與同步', () => {
   test('FR-17 儲存區寫入失敗時狀態列顯示儲存失敗，不建立規則', async ({ page }) => {
     await page.goto('/t1-news.html');

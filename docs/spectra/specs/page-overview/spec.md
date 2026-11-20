@@ -103,7 +103,7 @@ tests:
 ---
 ### Requirement: Inline expansion (UI-15)
 
-Clicking an item SHALL select it and expand it in place; clicking the expanded item again SHALL collapse it. At most one item SHALL be expanded at a time. The expanded item SHALL show, in order: the scope switch (when the block has a column), one line describing the scope column and its other blocks, the operation buttons, and one line with the expected space change. The primary button SHALL name its target, for example 「隱藏右側欄」 for a column scope and 「隱藏」 for a block scope, followed by 「拉伸」 and 「只保留」.
+Clicking an item SHALL select it and expand it in place; clicking the expanded item again SHALL collapse it. At most one item SHALL be expanded at a time. The expanded item SHALL show, in order: the scope switch (when the block has a column), one line describing the scope column and its other blocks, the operation buttons, and one line with the expected space change. The primary button SHALL name its target, for example 「隱藏右側欄」 for a column scope and 「隱藏」 for a block scope, followed by 「拉伸」 and 「只保留」. When every element of the current scope is hidden, the primary button SHALL instead read 「顯示右側欄」 or 「顯示」, SHALL use a colour different from the hide button (light green background with green text), and SHALL show the scope; 「只保留」 SHALL stay disabled while the scope is hidden.
 
 #### Scenario: Select two items in a row
 
@@ -115,19 +115,48 @@ Clicking an item SHALL select it and expand it in place; clicking the expanded i
 - **WHEN** the user selects 「熱門新聞（3 則連結）」 on T1
 - **THEN** the expanded item shows the scope switch with 「整個右側欄」 selected, the buttons 「隱藏右側欄」, 「拉伸」, 「只保留」, and the line 「隱藏後正文欄可從 620px 擴展到 950px」
 
+#### Scenario: Hidden column offers show
+
+- **WHEN** on T1 the user selects 「熱門新聞（3 則連結）」 and presses 「隱藏右側欄」
+- **THEN** the primary button reads 「顯示右側欄」 with a light green background (`#EFF8F2`) and green text (`#155C34`) instead of the blue hide button, and 「只保留」 is disabled
+
 
 <!-- @trace
-source: column-scoped-actions
-updated: 2026-11-14
+source: panel-design-followups
+updated: 2026-11-20
 code:
-  - tests/pages/t8-float.html
   - app/content.js
-  - tests/pages/t9-absolute.html
-  - CLAUDE.md
-  - app/lib.js
+  - docs/design/20-dark-select.png
+  - docs/design/html/20-dark-select.html
+  - docs/design/html/16-reassign.html
+  - docs/design/18-other-states.png
+  - docs/design/html/14-marquee-active.html
+  - docs/design/html/17-clear-rules.html
+  - docs/design/html/22-dark-states.html
+  - docs/design/12-keyboard-focus.png
+  - docs/design/html/03-site-rules.html
+  - docs/design/14-marquee-active.png
+  - docs/design/設計工作交接.md
+  - docs/design/21-dark-rules.png
+  - docs/design/16-reassign.png
+  - docs/design/17-clear-rules.png
+  - docs/design/README.md
+  - docs/design/13-resize.png
+  - docs/design/html/12-keyboard-focus.html
+  - docs/design/22-dark-states.png
+  - docs/design/html/15-marquee-result.html
+  - docs/頁面整理工具 v1 規格文件.md
+  - docs/design/html/18-other-states.html
+  - docs/design/html/19-dark-palette.html
+  - docs/design/html/21-dark-rules.html
+  - docs/design/15-marquee-result.png
+  - docs/design/19-dark-palette.png
+  - docs/design/03-site-rules.png
+  - docs/design/html/13-resize.html
 tests:
-  - tests/inject/layout-ops.spec.js
+  - tests/inject/marquee-states.spec.js
   - tests/inject/panel.spec.js
+  - tests/inject/site-rules.spec.js
 -->
 
 ---
@@ -237,66 +266,59 @@ No text, tooltip or accessible label anywhere in the 「這個頁面」 tab, inc
 ---
 ### Requirement: Marquee adds a custom block (FR-03)
 
-Pressing 「框選」 SHALL enter marquee mode: the cursor becomes a crosshair, a light mask covers the page, the status line reads that dragging selects an area and `Esc` cancels, and while dragging a rectangle follows the pointer. On release the panel SHALL take the nearest common ancestor of the elements under the rectangle. If that element is already a block it SHALL be selected; otherwise it SHALL be added to 「次要內容」 as a custom block named with the same naming order as the analysis (heading text, content type with a count, position description), with position 「<column> · 框選加入」, and selected. `Esc` SHALL leave marquee mode, remove the mask and report 「已取消框選」.
+Pressing 「框選」 SHALL enter marquee mode: the cursor becomes a crosshair, a light mask covers the page, the status line is shown as an information line reading 「在頁面上拖曳框出要加入的區域，按 Esc 取消」, and while dragging a dashed rectangle follows the pointer. On release the panel SHALL take the nearest common ancestor of the elements under the rectangle. If that element is already a block it SHALL be selected; otherwise it SHALL be added to 「次要內容」 as a custom block named with the same naming order as the analysis (heading text, content type with a count, position description), with position 「<column> · 框選加入」, and selected, and the status line SHALL be shown as a success line reading 「已加入「<name>」到次要內容」. `Esc` SHALL leave marquee mode, remove the mask and report 「已取消框選」.
 
 #### Scenario: Add an unanalysed area (AC-04)
 
 - **WHEN** the user presses 「框選」 and drags a rectangle around the article byline on T1
-- **THEN** 「次要內容」 gains one block whose name comes from the area's heading or position description, and that block is selected and expanded
+- **THEN** 「次要內容」 gains one block whose name comes from the area's heading or position description, that block is selected and expanded, and the status line is a success line reading 「已加入「主欄文章開頭的區塊」到次要內容」
 
 #### Scenario: Cancel with Esc (AC-05)
 
 - **WHEN** the panel is in marquee mode and the user presses `Esc`
-- **THEN** the mask disappears, the status line reads 「已取消框選」, and the list is unchanged
+- **THEN** the mask disappears, the status line reads 「已取消框選」 as a normal line, and the list is unchanged
+
+#### Scenario: Marquee mode prompt
+
+- **WHEN** the user presses 「框選」 on T1
+- **THEN** the status line is an information line reading 「在頁面上拖曳框出要加入的區域，按 Esc 取消」 and the rectangle drawn while dragging has a dashed border
 
 
 <!-- @trace
-source: marquee-and-panel-states
+source: panel-design-followups
 updated: 2026-11-20
 code:
-  - tests/pages/t9-absolute.html
-  - docs/design/11-thumbnail-spec.png
-  - docs/design/html/02-after-hide.html
-  - docs/design/html/10-sticky-select.html
-  - docs/design/06-analyzing.png
-  - app/lib.js
-  - tests/pages/t11-stats.html
-  - docs/design/html/08-narrow-collapsed.html
-  - tests/pages/t13-link-paras.html
-  - docs/design/08-narrow-collapsed.png
-  - tests/pages/t12-cards.html
   - app/content.js
-  - docs/頁面整理工具 v1 規格文件.md
-  - docs/design/10-sticky-select.png
-  - docs/design/html/07-narrow-panel.html
-  - tests/pages/t8-float.html
-  - docs/design/05-empty-state.png
-  - docs/design/html/06-analyzing.html
-  - CLAUDE.md
-  - docs/design/README.md
-  - docs/design/html/05-empty-state.html
-  - docs/design/02-after-hide.png
-  - tests/fixtures.js
-  - docs/實作計畫.md
-  - docs/design/html/11-thumbnail-spec.html
-  - docs/design/html/09-landing-scope.html
-  - docs/adr/0009-page-sections.md
-  - app/manifest.json
-  - tests/pages/t10-landing.html
-  - docs/adr/README.md
-  - docs/design/07-narrow-panel.png
-  - docs/design/html/01-select-scope.html
+  - docs/design/20-dark-select.png
+  - docs/design/html/20-dark-select.html
+  - docs/design/html/16-reassign.html
+  - docs/design/18-other-states.png
+  - docs/design/html/14-marquee-active.html
+  - docs/design/html/17-clear-rules.html
+  - docs/design/html/22-dark-states.html
+  - docs/design/12-keyboard-focus.png
+  - docs/design/html/03-site-rules.html
+  - docs/design/14-marquee-active.png
   - docs/design/設計工作交接.md
-  - app/apply.js
-  - docs/design/01-select-scope.png
-  - app/analyze.js
-  - docs/design/09-landing-scope.png
+  - docs/design/21-dark-rules.png
+  - docs/design/16-reassign.png
+  - docs/design/17-clear-rules.png
+  - docs/design/README.md
+  - docs/design/13-resize.png
+  - docs/design/html/12-keyboard-focus.html
+  - docs/design/22-dark-states.png
+  - docs/design/html/15-marquee-result.html
+  - docs/頁面整理工具 v1 規格文件.md
+  - docs/design/html/18-other-states.html
+  - docs/design/html/19-dark-palette.html
+  - docs/design/html/21-dark-rules.html
+  - docs/design/15-marquee-result.png
+  - docs/design/19-dark-palette.png
+  - docs/design/03-site-rules.png
+  - docs/design/html/13-resize.html
 tests:
-  - tests/inject/panel.spec.js
-  - tests/inject/analysis.spec.js
-  - tests/extension/extension.spec.js
-  - tests/inject/layout-ops.spec.js
   - tests/inject/marquee-states.spec.js
+  - tests/inject/panel.spec.js
   - tests/inject/site-rules.spec.js
 -->
 
@@ -332,93 +354,113 @@ tests:
 ---
 ### Requirement: Sticky elements counted once in the screen thumbnail (FR-24)
 
-The screen thumbnail SHALL draw one box per screen entry, so a sticky element holding several blocks SHALL appear once, and the collapsed screen thumbnail button SHALL count entries, not blocks. Clicking that box SHALL select the entry's first block. The box SHALL be drawn as hidden only when every block of the entry is hidden; when only some of them are hidden it SHALL keep the normal look. When the entry holds more than one block, the box's tooltip SHALL read the column name followed by 「（N 個區塊）」. Every block listed in a sticky entry SHALL show the pin in the category list and SHALL describe its column as sticking to the screen.
+The screen thumbnail SHALL draw one box per screen entry, so a sticky element holding several blocks SHALL appear once, and the collapsed screen thumbnail button SHALL count entries, not blocks. Clicking that box SHALL select the entry's first block. When some but not all blocks of the entry are hidden, the box SHALL draw diagonal stripes over the share of its height equal to the hidden share of its blocks, measured from the bottom, without strike-through; when every block is hidden the box SHALL be drawn as hidden. When the entry holds more than one block, the box's hint SHALL read the column name followed by 「（N 個區塊）」, 「（N 個區塊，M 個已隱藏）」 or 「（N 個區塊，已全部隱藏）」. Thumbnail hints SHALL be shown in the panel's own dark hint box above the box rather than as a browser tooltip. Every block listed in a sticky entry SHALL show the pin in the category list and SHALL describe its column as sticking to the screen.
 
 #### Scenario: Sticky sidebar on T11 (AC-42)
 
 - **WHEN** the panel is opened on T11
-- **THEN** the screen thumbnail has three boxes, the right column's box has a tooltip of the column name followed by 「（N 個區塊）」 with N the number of blocks in that column, and every block of the right column shows the pin in the list
+- **THEN** the screen thumbnail has three boxes, the right column's box has a hint of the column name followed by 「（N 個區塊）」 with N the number of blocks in that column, and every block of the right column shows the pin in the list
 
 #### Scenario: Hide blocks of the sticky sidebar one by one
 
 - **WHEN** on T11 the blocks 「篩選」, 「授權」 and 「支持這個專案」 of the sticky right column are hidden one at a time with the scope 「只有此區塊」
-- **THEN** the right column's box keeps the normal look after the first and second block are hidden, and is drawn as hidden only after the third
+- **THEN** after the first block the box is striped over one third of its height and its hint reads 「第 5 段 · 右欄（3 個區塊，1 個已隱藏）」, after the second over two thirds with 「2 個已隱藏」, and after the third the box is drawn as hidden with 「（3 個區塊，已全部隱藏）」
+
+#### Scenario: Hint box on hover
+
+- **WHEN** the pointer rests on a box of the screen thumbnail
+- **THEN** the panel's dark hint box shows that box's hint above it, and the box has no browser tooltip
+
 
 <!-- @trace
-source: iconoir-analysis-fixes
+source: panel-design-followups
 updated: 2026-11-20
 code:
   - app/content.js
-  - tests/pages/t13-link-paras.html
-  - CLAUDE.md
-  - tests/pages/t11-stats.html
-  - app/analyze.js
-  - tests/pages/t10-landing.html
-  - tests/pages/t12-cards.html
+  - docs/design/20-dark-select.png
+  - docs/design/html/20-dark-select.html
+  - docs/design/html/16-reassign.html
+  - docs/design/18-other-states.png
+  - docs/design/html/14-marquee-active.html
+  - docs/design/html/17-clear-rules.html
+  - docs/design/html/22-dark-states.html
+  - docs/design/12-keyboard-focus.png
+  - docs/design/html/03-site-rules.html
+  - docs/design/14-marquee-active.png
+  - docs/design/設計工作交接.md
+  - docs/design/21-dark-rules.png
+  - docs/design/16-reassign.png
+  - docs/design/17-clear-rules.png
+  - docs/design/README.md
+  - docs/design/13-resize.png
+  - docs/design/html/12-keyboard-focus.html
+  - docs/design/22-dark-states.png
+  - docs/design/html/15-marquee-result.html
   - docs/頁面整理工具 v1 規格文件.md
+  - docs/design/html/18-other-states.html
+  - docs/design/html/19-dark-palette.html
+  - docs/design/html/21-dark-rules.html
+  - docs/design/15-marquee-result.png
+  - docs/design/19-dark-palette.png
+  - docs/design/03-site-rules.png
+  - docs/design/html/13-resize.html
 tests:
-  - tests/inject/analysis.spec.js
+  - tests/inject/marquee-states.spec.js
   - tests/inject/panel.spec.js
+  - tests/inject/site-rules.spec.js
 -->
 
 ---
 ### Requirement: Empty state (UI-03)
 
-When the analysis finds no block, the list area SHALL explain that no block was found and SHALL offer a button that enters marquee mode.
+When the analysis finds no block, the list area SHALL explain that no block was found and SHALL offer a button that enters marquee mode and a 「重新分析」 action that runs the analysis again. When the repeated analysis finds blocks, the list SHALL replace the empty state.
 
 #### Scenario: Blank page
 
 - **WHEN** the panel opens on a page whose body contains no visible content
-- **THEN** the list area explains that nothing was found and its button enters marquee mode
+- **THEN** the list area explains that nothing was found, its button enters marquee mode, and it offers 「重新分析」
+
+#### Scenario: Content arrives after opening
+
+- **WHEN** the panel opens on a blank page, the page then inserts an article with a heading and paragraphs, and the user presses 「重新分析」
+- **THEN** the empty state disappears and the list shows the new article's block
 
 
 <!-- @trace
-source: marquee-and-panel-states
+source: panel-design-followups
 updated: 2026-11-20
 code:
-  - tests/pages/t9-absolute.html
-  - docs/design/11-thumbnail-spec.png
-  - docs/design/html/02-after-hide.html
-  - docs/design/html/10-sticky-select.html
-  - docs/design/06-analyzing.png
-  - app/lib.js
-  - tests/pages/t11-stats.html
-  - docs/design/html/08-narrow-collapsed.html
-  - tests/pages/t13-link-paras.html
-  - docs/design/08-narrow-collapsed.png
-  - tests/pages/t12-cards.html
   - app/content.js
-  - docs/頁面整理工具 v1 規格文件.md
-  - docs/design/10-sticky-select.png
-  - docs/design/html/07-narrow-panel.html
-  - tests/pages/t8-float.html
-  - docs/design/05-empty-state.png
-  - docs/design/html/06-analyzing.html
-  - CLAUDE.md
-  - docs/design/README.md
-  - docs/design/html/05-empty-state.html
-  - docs/design/02-after-hide.png
-  - tests/fixtures.js
-  - docs/實作計畫.md
-  - docs/design/html/11-thumbnail-spec.html
-  - docs/design/html/09-landing-scope.html
-  - docs/adr/0009-page-sections.md
-  - app/manifest.json
-  - tests/pages/t10-landing.html
-  - docs/adr/README.md
-  - docs/design/07-narrow-panel.png
-  - docs/design/html/01-select-scope.html
+  - docs/design/20-dark-select.png
+  - docs/design/html/20-dark-select.html
+  - docs/design/html/16-reassign.html
+  - docs/design/18-other-states.png
+  - docs/design/html/14-marquee-active.html
+  - docs/design/html/17-clear-rules.html
+  - docs/design/html/22-dark-states.html
+  - docs/design/12-keyboard-focus.png
+  - docs/design/html/03-site-rules.html
+  - docs/design/14-marquee-active.png
   - docs/design/設計工作交接.md
-  - app/apply.js
-  - docs/design/01-select-scope.png
-  - app/analyze.js
-  - docs/design/09-landing-scope.png
+  - docs/design/21-dark-rules.png
+  - docs/design/16-reassign.png
+  - docs/design/17-clear-rules.png
+  - docs/design/README.md
+  - docs/design/13-resize.png
+  - docs/design/html/12-keyboard-focus.html
+  - docs/design/22-dark-states.png
+  - docs/design/html/15-marquee-result.html
+  - docs/頁面整理工具 v1 規格文件.md
+  - docs/design/html/18-other-states.html
+  - docs/design/html/19-dark-palette.html
+  - docs/design/html/21-dark-rules.html
+  - docs/design/15-marquee-result.png
+  - docs/design/19-dark-palette.png
+  - docs/design/03-site-rules.png
+  - docs/design/html/13-resize.html
 tests:
-  - tests/inject/panel.spec.js
-  - tests/inject/analysis.spec.js
-  - tests/extension/extension.spec.js
-  - tests/inject/layout-ops.spec.js
   - tests/inject/marquee-states.spec.js
+  - tests/inject/panel.spec.js
   - tests/inject/site-rules.spec.js
 -->
 

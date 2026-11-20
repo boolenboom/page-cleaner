@@ -59,7 +59,7 @@ test.describe('T1', () => {
     expect(ys[0] < ys[1] && ys[1] < ys[2]).toBe(true);
     // 切到網站規則分頁
     await tabs.nth(1).click();
-    await expect(page.locator(`${P} .rules-sum`)).toContainText('還沒有規則');
+    await expect(page.locator(`${P} .rempty .et`)).toHaveText('這個網域還沒有規則');
     await expect(page.locator(`${P} .list`)).toBeHidden();
     // 網站規則分頁：自動套用開關、規則清單、清除全部規則（UI-01）
     await expect(btn(page, 'pause')).toBeVisible();
@@ -603,7 +603,7 @@ test.describe('T10 落地頁', () => {
     expect(box.height).toBe(45); // 1440 : 900
     const chips = page.locator(`${P} .vbox .vb`);
     await expect(chips).toHaveCount(3);
-    const pos = await chips.evaluateAll((els) => els.map((e) => [e.title, e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]));
+    const pos = await chips.evaluateAll((els) => els.map((e) => [e.dataset.tip, e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]));
     const [header, chat, cookie] = ['頁首選單（5 個連結）', '線上客服', 'Cookie 通知'].map((n) => pos.find((p) => p[0] === n));
     expect(header[2]).toBe(0);
     expect(chat[1]).toBeGreaterThan(35);
@@ -612,12 +612,12 @@ test.describe('T10 落地頁', () => {
     await expect(page.locator(`${P} .vbox .badge`)).toHaveCount(1);
     // 黏住的頁首兩邊都畫；固定的只在畫面縮圖
     await expect(page.locator(`${P} .tsecs .tb`, { hasText: '頁首' })).toHaveCount(1);
-    await page.locator(`${P} .vbox .vb[title="線上客服"]`).click();
+    await page.locator(`${P} .vbox .vb[data-tip="線上客服"]`).click();
     await expect(row(page, '線上客服')).toHaveClass(/open/);
     await page.locator(`${P} .tsecs .tb`, { hasText: '頁首' }).click();
     await expect(row(page, '頁首選單（5 個連結）')).toHaveClass(/open/);
     await expect(page.locator(`${P} .tsecs .tb.sel`)).toHaveText('頁首');
-    await expect(page.locator(`${P} .vbox .vb.sel`)).toHaveAttribute('title', '頁首選單（5 個連結）');
+    await expect(page.locator(`${P} .vbox .vb.sel`)).toHaveAttribute('data-tip', '頁首選單（5 個連結）');
   });
 
   test('FR-24 最小化畫面縮圖後保持最小化並可還原', async ({ page }) => {
@@ -699,36 +699,61 @@ test('AC-42 T11 畫面縮圖中黏住的右側欄只有一格', async ({ page })
   await openPanel(page);
   const chips = page.locator(`${P} .vbox .vb`);
   await expect(chips).toHaveCount(3);
-  await expect(page.locator(`${P} .vbox .vb[title="第 5 段 · 右欄（3 個區塊）"]`)).toHaveCount(1);
+  await expect(page.locator(`${P} .vbox .vb[data-tip="第 5 段 · 右欄（3 個區塊）"]`)).toHaveCount(1);
   await page.locator(`${P} [data-a="vp-min"]`).click();
   await expect(page.locator(`${P} [data-a="vp-max"]`)).toHaveText('畫面 3');
   for (const name of ['篩選', '授權', '支持這個專案']) await expect(row(page, name).locator('.ps svg')).toHaveCount(1);
   await page.locator(`${P} [data-a="vp-max"]`).click();
-  await page.locator(`${P} .vbox .vb[title="第 5 段 · 右欄（3 個區塊）"]`).click();
+  await page.locator(`${P} .vbox .vb[data-tip="第 5 段 · 右欄（3 個區塊）"]`).click();
   await expect(row(page, '篩選')).toHaveClass(/open/);
   // 黏住欄位裡不是第一個的區塊，欄位說明也寫出黏住
   await row(page, '授權').locator('.r').click();
   await expect(row(page, '授權').locator('.info')).toContainText('捲動後黏在畫面頂端');
 });
 
-test('FR-24 T11 黏住欄位的格子在欄內區塊全部隱藏時才畫成已隱藏', async ({ page }) => {
+test('FR-24 T11 黏住欄位的格子依隱藏比例畫斜線，全部隱藏才畫成已隱藏', async ({ page }) => {
   await page.goto('/t11-stats.html');
   await openPanel(page);
-  const box = () => page.locator(`${P} .vbox .vb[title="第 5 段 · 右欄（3 個區塊）"]`);
+  // 提示文字隨隱藏數改變，以開頭找格子
+  const box = () => page.locator(`${P} .vbox .vb[data-tip^="第 5 段 · 右欄（3 個區塊"]`);
   const hideBlock = async (name) => {
     await row(page, name).locator('.r').click();
     await row(page, name).locator('[data-a="scope-block"]').click();
     await row(page, name).locator('button[data-a="hide"]').click();
   };
-  // 只隱藏第一個區塊：其他兩個仍看得到，格子不變灰
+  const keep = () => box().evaluate((el) => el.style.getPropertyValue('--keep'));
+  // 隱藏 1 個：下方 1/3 斜線
   await hideBlock('篩選');
+  await expect(box()).toHaveClass(/\bpart\b/);
   await expect(box()).not.toHaveClass(/\boff\b/);
-  // 只剩第一個區塊看得到：格子也不變灰
+  await expect(box()).toHaveAttribute('data-tip', '第 5 段 · 右欄（3 個區塊，1 個已隱藏）');
+  expect(await keep()).toBe('67%');
+  // 隱藏 2 個：下方 2/3 斜線
   await hideBlock('授權');
-  await expect(box()).not.toHaveClass(/\boff\b/);
-  // 三個都隱藏：格子變灰
+  await expect(box()).toHaveAttribute('data-tip', '第 5 段 · 右欄（3 個區塊，2 個已隱藏）');
+  expect(await keep()).toBe('33%');
+  // 三個都隱藏：整格畫成已隱藏
   await hideBlock('支持這個專案');
   await expect(box()).toHaveClass(/\boff\b/);
+  await expect(box()).not.toHaveClass(/\bpart\b/);
+  await expect(box()).toHaveAttribute('data-tip', '第 5 段 · 右欄（3 個區塊，已全部隱藏）');
+});
+
+test('FR-24 滑鼠移到縮圖格子上顯示提示框、沒有原生提示', async ({ page }) => {
+  await page.goto('/t11-stats.html');
+  await openPanel(page);
+  const cell = page.locator(`${P} .vbox .vb[data-tip="第 5 段 · 右欄（3 個區塊）"]`);
+  await expect(cell).not.toHaveAttribute('title', /.*/);
+  expect(await page.locator(`${P} .thumb [title]`).count()).toBe(0);
+  await cell.hover();
+  const tip = page.locator(`${P} .tip`);
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveText('第 5 段 · 右欄（3 個區塊）');
+  const [tb, cb] = await Promise.all([tip.boundingBox(), cell.boundingBox()]);
+  expect(tb.y + tb.height).toBeLessThanOrEqual(cb.y); // 在格子上方
+  expect(await tip.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(27, 29, 33)');
+  await page.mouse.move(5, 5);
+  await expect(tip).toBeHidden();
 });
 
 test('FR-09 T13 正文無法收斂時狀態列寫出未找到明確正文', async ({ page }) => {
@@ -764,4 +789,115 @@ test('FR-24 單欄段落整個隱藏時保持整列寬、加斜線與刪除線�
   await card.locator('.r').click();
   await card.locator('button[data-a="hide"]').click();
   await expect(page.locator(`${P} .tsec`).nth(2).locator('.tcol.off')).toHaveCount(1);
+});
+
+// ---- panel-design-followups：展開列的「顯示」（UI-15、FR-12） ----
+test.describe('展開列的顯示（T1）', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/t1-news.html');
+    await openPanel(page);
+  });
+  const mainWidth = (page) => t(page, 'main-col').evaluate((el) => Math.round(el.getBoundingClientRect().width));
+
+  test('UI-15 隱藏右側欄後按鈕變為綠色的顯示右側欄', async ({ page }) => {
+    const item = row(page, '熱門新聞（3 則連結）');
+    await item.locator('.r').click();
+    await item.locator('button[data-a="hide"]').click();
+    const show = item.locator('button[data-a="show"]');
+    await expect(show).toHaveText('顯示右側欄');
+    await expect(item.locator('button[data-a="hide"]')).toHaveCount(0);
+    await page.mouse.move(5, 5); // 移開滑鼠，避免讀到滑鼠所指的顏色
+    const look =await show.evaluate((el) => { const s = getComputedStyle(el); return [s.backgroundColor, s.color]; });
+    expect(look).toEqual(['rgb(239, 248, 242)', 'rgb(21, 92, 52)']);
+    await expect(item.locator('button[data-a="focus"]')).toBeDisabled();
+    // 只有此區塊範圍時為「顯示」
+    await item.locator('[data-a="scope-block"]').click();
+    await expect(item.locator('button[data-a="show"]')).toHaveText('顯示');
+  });
+
+  test('FR-12 由展開列顯示右側欄，正文欄回到 620px，復原後再隱藏', async ({ page }) => {
+    const item = row(page, '熱門新聞（3 則連結）');
+    await item.locator('.r').click();
+    await item.locator('button[data-a="hide"]').click();
+    expect(await mainWidth(page)).toBe(950);
+    await item.locator('button[data-a="show"]').click();
+    expect(await isDisplayed(t(page, 'sidebar'))).toBe(true);
+    expect(await mainWidth(page)).toBe(620);
+    await expect(status(page)).toHaveText('已顯示右側欄');
+    await expect(item.locator('button[data-a="hide"]')).toHaveText('隱藏右側欄');
+    await btn(page, 'undo').click();
+    expect(await isDisplayed(t(page, 'sidebar'))).toBe(false);
+    expect(await mainWidth(page)).toBe(950);
+  });
+});
+
+// ---- panel-design-followups 審查後補的測試 ----
+test.describe('顯示的其他情況', () => {
+  const colBlock = (page, side) => page.evaluate((side) => {
+    const a = window.__dcUI._debug.getAnalysis();
+    const col = a.columns.find((c) => c.role === 'side' && c.name.startsWith(side));
+    return a.blocks.find((b) => b.columnId === col.id && !b.parentId).name;
+  }, side);
+  const hideCol = async (page, name) => {
+    const item = row(page, name);
+    await item.locator('.r').click();
+    await item.locator('[data-a="scope-column"]').click();
+    await item.locator('button[data-a="hide"]').click();
+  };
+
+  test('FR-12 T2 兩側欄都隱藏時顯示右側欄，正文欄依仍隱藏的左側欄重新拉伸', async ({ page }) => {
+    await page.goto('/t2-grid.html');
+    await openPanel(page);
+    const left = await colBlock(page, '左'), right = await colBlock(page, '右');
+    const art = () => t(page, 'article').evaluate((el) => Math.round(el.getBoundingClientRect().width));
+    await hideCol(page, left);
+    const leftOnly = await art();
+    await hideCol(page, right);
+    expect(await art()).toBeGreaterThan(leftOnly);
+    const item = row(page, right); // 隱藏後仍是展開狀態
+    await item.locator('button[data-a="show"]').click();
+    expect(await isDisplayed(t(page, 'right'))).toBe(true);
+    expect(await isDisplayed(t(page, 'left'))).toBe(false);
+    expect(await art()).toBe(leftOnly);
+  });
+
+  test('FR-12 區塊隨欄位隱藏時，以只有此區塊顯示會被拒絕並說明', async ({ page }) => {
+    await page.goto('/t1-news.html');
+    await openPanel(page);
+    const item = row(page, '熱門新聞（3 則連結）');
+    await item.locator('.r').click();
+    await item.locator('button[data-a="hide"]').click();
+    await item.locator('[data-a="scope-block"]').click();
+    await item.locator('button[data-a="show"]').click();
+    await expect(status(page)).toHaveText('熱門新聞（3 則連結）是隨所在欄位一起隱藏的，請顯示該欄位或按復原');
+    expect(await isDisplayed(t(page, 'sidebar'))).toBe(false);
+  });
+
+  test('FR-12 欄位隨上層一起隱藏時，顯示欄位會被拒絕並說明', async ({ page }) => {
+    await page.goto('/t1-news.html');
+    await openPanel(page);
+    const item = row(page, '熱門新聞（3 則連結）');
+    await item.locator('.r').click();
+    await page.evaluate(() => window.DC.hide(document.querySelector('[data-t="layout"]')));
+    await item.locator('[data-a="scope-block"]').click(); // 重畫展開列
+    await item.locator('[data-a="scope-column"]').click();
+    await item.locator('button[data-a="show"]').click();
+    await expect(status(page)).toHaveText('右側欄是隨上層一起隱藏的，請按復原');
+    expect(await isDisplayed(t(page, 'sidebar'))).toBe(false);
+  });
+
+  test('FR-26 隱藏後又顯示右側欄，儲存提示不再列出', async ({ page }) => {
+    await page.goto('/t1-news.html');
+    await openPanel(page);
+    const item = row(page, '熱門新聞（3 則連結）');
+    await item.locator('.r').click();
+    await item.locator('button[data-a="hide"]').click();
+    await expect(page.locator(`${P} .sprompt`)).toBeVisible();
+    await item.locator('button[data-a="show"]').click();
+    await expect(page.locator(`${P} .sprompt`)).toBeHidden();
+    expect(await page.evaluate(() => window.__dcUI._debug.drafts())).toEqual([]);
+    // 復原「顯示」後，隱藏與拉伸再次生效，提示回來
+    await btn(page, 'undo').click();
+    await expect(page.locator(`${P} .sprompt .d`)).toHaveText('本次有 2 項變更：隱藏右側欄、拉伸正文欄');
+  });
 });
